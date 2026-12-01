@@ -1171,6 +1171,29 @@ svg {
   grid-template-rows: 1fr 1fr;
 }
 
+.preview-grid[data-dir="three"] {
+  flex-direction: column;
+}
+
+.preview-grid[data-dir="three"] > .preview-large {
+  flex: 2;
+  background: #111;
+}
+
+.preview-grid[data-dir="three"] > .preview-pair {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  background: #111;
+}
+
+.preview-grid[data-dir="three"] .preview-pair i {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  background: #f3f3f1;
+}
+
 .preview-grid span {
   display: block;
   flex: 1;
@@ -1755,7 +1778,15 @@ svg {
         .slice(0, 6)
         .map((child) => normalizeNode(child, depth + 1));
       if (children.length >= 2) {
-        return { type: "split", dir: raw.dir, children };
+        const split = { type: "split", dir: raw.dir, children };
+        if (
+          Array.isArray(raw.weights) &&
+          raw.weights.length === children.length &&
+          raw.weights.every((weight) => Number.isFinite(Number(weight)) && Number(weight) > 0)
+        ) {
+          split.weights = raw.weights.map((weight) => Math.min(6, Math.max(0.5, Number(weight))));
+        }
+        return split;
       }
     }
     if (raw.type === "leaf") {
@@ -1905,7 +1936,12 @@ svg {
       wrap.dataset.path = pathKey(path);
 
       node.children.forEach((child, childIndex) => {
-        wrap.append(buildNode(child, cardIndex, [...path, childIndex]));
+        const childElement = buildNode(child, cardIndex, [...path, childIndex]);
+        const weight = Number(node.weights?.[childIndex]);
+        if (Number.isFinite(weight) && weight > 0) {
+          childElement.style.flexGrow = String(weight);
+        }
+        wrap.append(childElement);
       });
 
       const mergeButton = document.createElement("button");
@@ -2350,17 +2386,37 @@ svg {
     const direction = formData.get("splitDir") === "col" ? "col" : "row";
     const count = Math.max(2, Math.min(4, Number(formData.get("splitCount")) || 2));
     const isQuad = count === 4;
+    const isThree = count === 3;
+    const fixedLayout = isQuad || isThree;
 
-    dom.directionOptions.classList.toggle("is-disabled", isQuad);
+    dom.directionOptions.classList.toggle("is-disabled", fixedLayout);
     dom.directionOptions.querySelectorAll('input[name="splitDir"]').forEach((input) => {
-      input.disabled = isQuad;
+      input.disabled = fixedLayout;
     });
-    dom.splitDirectionHint.textContent = isQuad
-      ? "已选择十字四宫格：上下左右各一条分割线。"
-      : "分成 4 格时固定为十字四宫格。";
 
-    dom.splitPreview.dataset.dir = isQuad ? "grid" : direction;
+    if (isQuad) {
+      dom.splitDirectionHint.textContent = "已选择十字四宫格：上下左右各一条分割线。";
+    } else if (isThree) {
+      dom.splitDirectionHint.textContent = "3 格会排成上方一大格 + 下方两小格，不需要选择方向。";
+    } else {
+      dom.splitDirectionHint.textContent = "2 格会按选择的方向均分。";
+    }
+
+    dom.splitPreview.dataset.dir = isQuad ? "grid" : isThree ? "three" : direction;
     dom.splitPreview.replaceChildren();
+
+    if (isThree) {
+      const large = document.createElement("span");
+      large.className = "preview-large";
+      const pair = document.createElement("span");
+      pair.className = "preview-pair";
+      const first = document.createElement("i");
+      const second = document.createElement("i");
+      pair.append(first, second);
+      dom.splitPreview.append(large, pair);
+      return;
+    }
+
     for (let index = 0; index < count; index += 1) {
       dom.splitPreview.append(document.createElement("span"));
     }
@@ -2414,6 +2470,20 @@ svg {
         return;
       }
 
+      if (count === 3) {
+        // 三分固定为上大下二，避免三条窄长格子。
+        setNode(cardIndex, path, {
+          type: "split",
+          dir: "col",
+          weights: [2, 1],
+          children: [
+            preserved,
+            { type: "split", dir: "row", children: [makeLeaf(), makeLeaf()] }
+          ]
+        });
+        return;
+      }
+
       const children = [preserved];
       for (let index = 1; index < count; index += 1) children.push(makeLeaf());
       setNode(cardIndex, path, { type: "split", dir, children });
@@ -2421,7 +2491,9 @@ svg {
 
     dom.splitDialog.close();
     splitTarget = null;
-    showToast(count === 4 ? "已按十字四宫格拆分" : `已拆分为 ${count} 小格`);
+    if (count === 4) showToast("已按十字四宫格拆分");
+    else if (count === 3) showToast("已拆成上方一大格 + 下方两小格");
+    else showToast(`已拆分为 ${count} 小格`);
   }
 
   function findFirstLeaf(node) {

@@ -379,7 +379,7 @@ svg {
   border-left: 1px solid var(--line);
 }
 
-.summary-grid::after {
+.card.tail-card {
   display: none;
 }
 
@@ -1292,56 +1292,6 @@ svg {
   transform: translate(-50%, 0);
 }
 
-/* ---------- 导出用桌面五栏画布 ---------- */
-
-.export-stage {
-  position: fixed;
-  top: 0;
-  left: -20000px;
-  z-index: -1;
-  width: 1180px;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.export-board {
-  width: 1180px !important;
-  margin: 0 !important;
-  padding: 46px 32px 38px !important;
-  box-shadow: none !important;
-}
-
-.export-board .summary-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-}
-
-.export-board .summary-grid::after {
-  display: none !important;
-  content: none !important;
-}
-
-.export-board .board-title {
-  margin: 0 0 34px !important;
-  font-size: 36px !important;
-  letter-spacing: 0.06em !important;
-  line-height: 1.3 !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-}
-
-.export-board .card-head {
-  height: 44px !important;
-  padding: 0 13px !important;
-}
-
-.export-board .card-label {
-  font-size: 14px !important;
-}
-
-.export-board .card-body {
-  aspect-ratio: 63 / 88 !important;
-}
-
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 1120px) {
@@ -1411,16 +1361,16 @@ svg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .summary-grid::after {
+  .card.tail-card {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 0;
     color: #c7c7c3;
     background: var(--paper);
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    content: "2026";
+  }
+
+  .tail-label {
     font-family: var(--mono);
     font-size: 12px;
     font-weight: 600;
@@ -1467,10 +1417,12 @@ svg {
   .export-preview-wrap {
     max-height: 54vh;
     padding: 7px;
+    place-items: start center;
   }
 
   .export-preview-wrap img {
-    max-height: calc(54vh - 14px);
+    width: 100%;
+    max-height: none;
   }
 
   .modal-actions > * {
@@ -1594,7 +1546,7 @@ svg {
     <div class="canvas-toolbar">
       <p class="canvas-hint">点击任意格子添加图片，悬停格子可拆分或添加文字</p>
       <p class="canvas-meta">UA 63×88MM · 2400PX PNG</p>
-      <p class="mobile-scroll-hint">双栏编辑 · 导出五栏海报</p>
+      <p class="mobile-scroll-hint">双栏编辑 · 导出同款长图</p>
     </div>
 
     <div class="board-scroll" id="boardScroll">
@@ -1745,7 +1697,7 @@ svg {
         <img id="exportPreview" alt="导出的年度卡牌总结预览">
       </div>
       <div class="export-meta">
-        <span>PNG · 2400PX WIDE</span>
+        <span>PNG · 高清导出</span>
         <span id="exportSize"></span>
       </div>
       <div class="modal-actions">
@@ -2045,6 +1997,12 @@ svg {
       cardEl.append(head, body);
       fragment.append(cardEl);
     });
+
+    const tailCard = document.createElement("div");
+    tailCard.className = "card tail-card";
+    tailCard.setAttribute("aria-hidden", "true");
+    tailCard.innerHTML = '<span class="tail-label" data-export-text>2026</span>';
+    fragment.append(tailCard);
 
     dom.grid.replaceChildren(fragment);
     updateHistoryControls();
@@ -3279,16 +3237,14 @@ svg {
       drawRule(context, element, boardRect);
     });
 
-    // Masthead / footer text.
-    boardElement.querySelectorAll("[data-export-text]").forEach((element) => {
-      drawTextElement(context, element, boardRect);
-    });
-
+    // Masthead / footer text is drawn after card backgrounds so the mobile
+    // end tile text is not covered by its own white surface.
     // Each card, in visual order.
     boardElement.querySelectorAll(".card").forEach((cardElement) => {
       const cardIndex = Number(cardElement.dataset.card);
       const cardStyle = getComputedStyle(cardElement);
       const cardRect = localRect(cardElement, boardRect);
+      if (cardRect.width <= 0 || cardRect.height <= 0) return;
       context.fillStyle = cardStyle.backgroundColor;
       context.fillRect(cardRect.x, cardRect.y, cardRect.width, cardRect.height);
 
@@ -3323,6 +3279,10 @@ svg {
       drawElementBorder(context, cardElement, boardRect);
     });
 
+    boardElement.querySelectorAll("[data-export-text]").forEach((element) => {
+      drawTextElement(context, element, boardRect);
+    });
+
     // Grid frame, pill and masthead rule.
     boardElement.querySelectorAll("[data-export-box]").forEach((element) => {
       drawElementBorder(context, element, boardRect);
@@ -3351,24 +3311,14 @@ svg {
     const labelSpan = dom.exportBtn.querySelector("span");
     dom.exportBtn.disabled = true;
     if (labelSpan) labelSpan.textContent = "生成中…";
-    let exportStage = null;
 
     try {
       await document.fonts.ready;
 
-      // 始终以桌面五栏版本导出：手机上仍是双栏编辑，但成图保持 5 × 3 海报。
-      exportStage = document.createElement("div");
-      exportStage.className = "export-stage";
-      exportStage.setAttribute("aria-hidden", "true");
-      const exportBoard = dom.board.cloneNode(true);
-      exportBoard.classList.add("export-board");
-      exportBoard.removeAttribute("id");
-      exportBoard.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
-      exportStage.append(exportBoard);
-      document.body.append(exportStage);
-
-      const boardRect = exportBoard.getBoundingClientRect();
-      const targetWidth = 2400;
+      // 编辑时是什么排版，导出就使用什么排版。
+      // 手机双栏长图用 1600px 宽，避免超长画布触发移动端 canvas 面积限制。
+      const boardRect = dom.board.getBoundingClientRect();
+      const targetWidth = window.innerWidth <= 760 ? 1600 : 2400;
       const scale = targetWidth / boardRect.width;
       const canvasWidth = Math.round(boardRect.width * scale);
       const canvasHeight = Math.round(boardRect.height * scale);
@@ -3395,7 +3345,7 @@ svg {
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = "high";
       context.scale(scale, scale);
-      drawBoardToCanvas(context, exportBoard, boardRect, images);
+      drawBoardToCanvas(context, dom.board, boardRect, images);
 
       const blob = await new Promise((resolve) => {
         canvas.toBlob(resolve, "image/png");
@@ -3413,7 +3363,6 @@ svg {
       console.error("Export failed.", error);
       showToast("导出失败，请刷新页面后再试一次");
     } finally {
-      exportStage?.remove();
       exporting = false;
       dom.exportBtn.disabled = false;
       if (labelSpan) labelSpan.textContent = originalLabel;

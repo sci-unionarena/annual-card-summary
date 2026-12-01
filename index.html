@@ -1,0 +1,3229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>2026 个人年度卡牌总结</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMTExMTExIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIzMiIgeT0iNDIiIGZpbGw9IiMxMTExMTEiIGZvbnQtZmFtaWx5PSJIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI3IiBmb250LXdlaWdodD0iNzAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBsZXR0ZXItc3BhY2luZz0iLTEiPjI2PC90ZXh0Pgo8L3N2Zz4K">
+  <style>
+/* =========================================================
+   2026 个人年度卡牌总结 — 极简白
+   ========================================================= */
+
+:root {
+  --bg: #f5f5f3;
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #777777;
+  --faint: #a3a3a0;
+  --line: #111111;
+  --soft: #e6e6e3;
+  --hover: #f7f7f5;
+  --danger: #b42318;
+  --sans: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --mono: "SFMono-Regular", "Cascadia Mono", "Roboto Mono", "Consolas", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+a {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+[contenteditable]:focus-visible,
+.board-scroll:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+svg {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+::selection {
+  color: #fff;
+  background: #111;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 8px 12px;
+  color: #fff;
+  background: #111;
+  transform: translateY(-150%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ---------- 顶栏 ---------- */
+
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--soft);
+  backdrop-filter: blur(12px);
+}
+
+.appbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: min(1280px, calc(100% - 48px));
+  min-height: 62px;
+  margin: 0 auto;
+}
+
+.bar-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.bar-mark {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.appbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.save-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.save-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: #9a9a96;
+  border-radius: 50%;
+  transition: background 180ms ease;
+}
+
+.save-indicator.is-saving .save-dot {
+  background: #c1861a;
+  animation: save-pulse 900ms ease-in-out infinite;
+}
+
+.save-indicator.is-error {
+  color: var(--danger);
+}
+
+.save-indicator.is-error .save-dot {
+  background: var(--danger);
+}
+
+@keyframes save-pulse {
+  50% { opacity: 0.35; }
+}
+
+.tool-cluster {
+  display: flex;
+  gap: 1px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #555;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.icon-button:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.icon-button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.icon-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button,
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.primary-button {
+  color: #fff;
+  background: #111;
+  border: 1px solid #111;
+}
+
+.primary-button:hover {
+  background: #333;
+  border-color: #333;
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.primary-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.secondary-button {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d6d6d2;
+}
+
+.secondary-button:hover {
+  border-color: #999;
+}
+
+.text-button {
+  height: 30px;
+  padding: 0 9px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.text-button:hover {
+  color: var(--ink);
+  background: var(--hover);
+  border-color: var(--soft);
+}
+
+.danger-button {
+  color: var(--danger);
+  background: #fff;
+  border: 1px solid #d6d6d2;
+}
+
+.danger-button:hover {
+  border-color: var(--danger);
+}
+
+/* ---------- 工作区 ---------- */
+
+.workspace {
+  width: min(1280px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 18px 0 42px;
+}
+
+.canvas-toolbar {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 0 2px 13px;
+}
+
+.canvas-hint,
+.canvas-meta,
+.mobile-scroll-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.canvas-meta {
+  margin-left: auto;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+}
+
+.mobile-scroll-hint {
+  display: none;
+  margin-left: auto;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.board-scroll {
+  width: 100%;
+  padding: 1px 1px 16px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: #c4c4c0 transparent;
+  scrollbar-width: thin;
+}
+
+.board-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.board-scroll::-webkit-scrollbar-thumb {
+  background: #c4c4c0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 10px;
+}
+
+/* ---------- 画布 ---------- */
+
+.board {
+  position: relative;
+  width: 1180px;
+  margin: 0 auto;
+  padding: 46px 32px 38px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px #ececea, 0 18px 50px rgba(0, 0, 0, 0.045);
+}
+
+.board-title {
+  margin: 0 0 34px;
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--line);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  flex: none;
+  padding: 0 13px;
+  overflow: hidden;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.card-index {
+  display: none;
+}
+
+.card-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-body {
+  position: relative;
+  aspect-ratio: 63 / 88;
+  min-height: 0;
+  background: var(--paper);
+}
+
+.card-body > .node-wrap {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 格子与拆分 ---------- */
+
+.node-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.split-node {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.split-node[data-dir="col"] {
+  flex-direction: column;
+}
+
+.cell-leaf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+.cell-leaf.is-empty {
+  cursor: pointer;
+}
+
+.leaf-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #f2f2f0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cell-leaf.is-contain .leaf-image {
+  padding: 8px;
+  object-fit: contain;
+  background: #fafaf9;
+}
+
+.empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px;
+  color: #b1b1ad;
+  text-align: center;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.cell-leaf.is-empty:hover .empty-hint {
+  color: var(--ink);
+  background: #fafafa;
+}
+
+.empty-plus {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  color: currentColor;
+  border: 1px solid #d3d3cf;
+  border-radius: 50%;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.cell-leaf.is-empty:hover .empty-plus {
+  border-color: var(--ink);
+  transform: scale(1.04);
+}
+
+.empty-text {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.empty-sub {
+  color: #c2c2be;
+  font-family: var(--mono);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.cell-leaf.is-drop-target::after {
+  position: absolute;
+  inset: 3px;
+  z-index: 9;
+  pointer-events: none;
+  content: "";
+  border: 1.5px solid var(--ink);
+}
+
+.cell-leaf.is-loading .empty-hint::before,
+.cell-leaf.is-loading .leaf-image {
+  opacity: 0.35;
+}
+
+.cell-leaf.is-loading::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 12;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  content: "";
+  border: 1.5px solid #d8d8d4;
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 格子内工具栏 */
+
+.leaf-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 8;
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #111;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.cell-leaf:hover .leaf-toolbar,
+.cell-leaf:focus-within .leaf-toolbar,
+.cell-leaf.menu-open .leaf-toolbar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.leaf-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: #333;
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.leaf-toolbar button:hover,
+.leaf-toolbar button:focus-visible {
+  color: #000;
+  background: #f0f0ed;
+  outline: none;
+}
+
+.leaf-toolbar svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 图上文字 */
+
+.leaf-caption {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 5;
+  display: none;
+  max-height: 50px;
+  padding: 4px 7px;
+  overflow: auto;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+  cursor: text;
+  backdrop-filter: blur(4px);
+}
+
+.leaf-caption::-webkit-scrollbar {
+  display: none;
+}
+
+.cell-leaf.has-caption .leaf-caption,
+.cell-leaf.caption-active .leaf-caption {
+  display: block;
+}
+
+.leaf-caption:empty::before {
+  color: #999;
+  content: "添加文字…";
+}
+
+/* 拆分后的合并入口 */
+
+.merge-action {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 6px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 2px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+  font-size: 8.5px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+.merge-action svg {
+  width: 10px;
+  height: 10px;
+}
+
+.split-node:hover > .merge-action,
+.split-node:focus-within > .merge-action {
+  opacity: 1;
+}
+
+.merge-action:hover {
+  background: #f0f0ed;
+}
+
+/* 小格子适配 */
+
+@container (max-width: 150px) {
+  .empty-hint {
+    gap: 3px;
+    padding: 8px;
+  }
+
+  .empty-plus {
+    width: 23px;
+    height: 23px;
+    font-size: 15px;
+  }
+
+  .empty-text {
+    font-size: 9px;
+  }
+
+  .empty-sub {
+    display: none;
+  }
+
+  .leaf-caption {
+    right: 5px;
+    bottom: 5px;
+    left: 5px;
+    padding: 3px 5px;
+    font-size: 9.5px;
+    line-height: 1.4;
+  }
+
+  .leaf-toolbar {
+    top: 4px;
+    right: 4px;
+    padding: 1px;
+  }
+
+  .leaf-toolbar button {
+    width: 21px;
+    height: 21px;
+  }
+
+  .leaf-toolbar svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@container (max-width: 92px) {
+  .empty-text {
+    display: none;
+  }
+
+  .empty-plus {
+    width: 21px;
+    height: 21px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .leaf-caption {
+    font-size: 8.5px;
+  }
+
+  .leaf-toolbar button {
+    width: 19px;
+    height: 19px;
+  }
+
+  .leaf-toolbar button[data-action="more"] {
+    display: none;
+  }
+
+  .merge-action {
+    height: 19px;
+    padding: 0 5px;
+    font-size: 0;
+  }
+
+  .merge-action svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@container (max-width: 68px) {
+  .empty-plus {
+    width: 19px;
+    height: 19px;
+    font-size: 13px;
+  }
+
+  .leaf-toolbar {
+    top: 3px;
+    right: 3px;
+  }
+
+  .leaf-toolbar button {
+    width: 17px;
+    height: 17px;
+  }
+
+  .leaf-toolbar button[data-action="split"] {
+    display: none;
+  }
+}
+
+/* ---------- 页脚提示 ---------- */
+
+.footnote {
+  margin: 0;
+  padding: 0 2px;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* ---------- 右键/更多菜单 ---------- */
+
+.context-menu {
+  position: fixed;
+  z-index: 100;
+  width: 182px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.context-menu[hidden] {
+  display: none;
+}
+
+.context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 2px;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.context-menu button:hover {
+  background: var(--hover);
+}
+
+.context-menu button:disabled {
+  color: #b9b9b5;
+  cursor: default;
+}
+
+.context-menu button:disabled:hover {
+  background: transparent;
+}
+
+.context-menu svg {
+  width: 14px;
+  height: 14px;
+}
+
+.context-menu .danger-item {
+  color: var(--danger);
+}
+
+.context-menu .danger-item:disabled {
+  color: #d3b4b0;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 5px;
+  background: var(--soft);
+}
+
+/* ---------- 弹窗 ---------- */
+
+.modal {
+  width: min(520px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  padding: 0;
+  overflow: visible;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(2px);
+}
+
+.modal-sheet {
+  max-height: calc(100vh - 28px);
+  padding: 22px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 4px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
+}
+
+.compact-sheet {
+  width: min(420px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.modal-kicker {
+  margin: 0 0 6px;
+  color: #888;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+}
+
+.modal-close {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  padding: 0;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--ink);
+  border-color: #999;
+}
+
+.modal-close svg {
+  width: 13px;
+  height: 13px;
+}
+
+.modal-intro {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+.fieldset {
+  padding: 0;
+  margin: 22px 0 0;
+  border: 0;
+}
+
+.fieldset legend {
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: -1px 0 9px;
+  color: var(--faint);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.direction-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  transition: opacity 140ms ease;
+}
+
+.direction-options.is-disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.direction-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.direction-option input,
+.count-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.direction-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 64px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #dcdcd8;
+  border-radius: 3px;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.direction-option:hover .direction-card {
+  border-color: #aaa;
+}
+
+.direction-option input:checked + .direction-card {
+  border-color: #111;
+  box-shadow: inset 0 0 0 1px #111;
+}
+
+.direction-option input:focus-visible + .direction-card {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.direction-diagram {
+  display: flex;
+  width: 36px;
+  height: 32px;
+  flex: none;
+  gap: 1px;
+  padding: 2px;
+  background: #111;
+  border-radius: 1px;
+}
+
+.direction-diagram i {
+  flex: 1;
+  background: #fff;
+}
+
+.direction-rows {
+  flex-direction: column;
+}
+
+.direction-diagram i:first-child {
+  background: #111;
+}
+
+.direction-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.direction-copy strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.direction-copy small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.count-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.count-options label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.count-options span {
+  display: grid;
+  place-items: center;
+  height: 37px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid #dcdcd8;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.count-options label:hover span {
+  border-color: #aaa;
+}
+
+.count-options input:checked + span {
+  color: #fff;
+  background: #111;
+  border-color: #111;
+}
+
+.count-options input:focus-visible + span {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.split-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 18px;
+  background: #fafafa;
+  border: 1px solid #ececea;
+  border-radius: 3px;
+}
+
+.preview-caption {
+  color: #999;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
+}
+
+.preview-frame {
+  width: 162px;
+  height: 74px;
+  margin: 0 auto;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #d8d8d4;
+}
+
+.preview-grid {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  background: #111;
+}
+
+.preview-grid[data-dir="col"] {
+  flex-direction: column;
+}
+
+.preview-grid[data-dir="grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.preview-grid span {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #f3f3f1;
+}
+
+.preview-grid span:first-child {
+  background: #111;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.modal-actions .primary-button,
+.modal-actions .secondary-button,
+.modal-actions .danger-button {
+  height: 36px;
+}
+
+/* 导出 */
+
+.export-modal {
+  width: min(820px, calc(100vw - 28px));
+}
+
+.export-sheet {
+  padding: 20px;
+}
+
+.export-preview-wrap {
+  display: grid;
+  place-items: center;
+  max-height: 62vh;
+  padding: 12px;
+  margin-top: 14px;
+  overflow: auto;
+  background: #f7f7f5;
+  border: 1px solid #e4e4e1;
+}
+
+.export-preview-wrap img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(62vh - 24px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+}
+
+.export-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 9px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 提示 ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 150;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px;
+  color: #fff;
+  background: rgba(17, 17, 17, 0.94);
+  border-radius: 3px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1120px) {
+  .save-indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .appbar-inner {
+    width: calc(100% - 24px);
+    min-height: 58px;
+    gap: 8px;
+  }
+
+  .workspace {
+    width: calc(100% - 20px);
+    padding-top: 14px;
+  }
+
+  .bar-title {
+    font-size: 11.5px;
+  }
+
+  .appbar-actions {
+    gap: 5px;
+  }
+
+  .primary-button {
+    height: 33px;
+    padding: 0 11px;
+  }
+
+  .canvas-hint,
+  .canvas-meta {
+    display: none;
+  }
+
+  .mobile-scroll-hint {
+    display: block;
+  }
+
+  .canvas-toolbar {
+    padding-bottom: 10px;
+  }
+
+  .board-scroll {
+    padding-bottom: 12px;
+  }
+
+  .modal-sheet {
+    padding: 18px;
+  }
+
+  .modal-head h2 {
+    font-size: 19px;
+  }
+
+  .direction-options {
+    grid-template-columns: 1fr;
+  }
+
+  .direction-card {
+    min-height: 56px;
+  }
+
+  .split-preview {
+    display: none;
+  }
+
+  .export-sheet {
+    padding: 15px;
+  }
+
+  .export-preview-wrap {
+    max-height: 54vh;
+    padding: 7px;
+  }
+
+  .export-preview-wrap img {
+    max-height: calc(54vh - 14px);
+  }
+
+  .modal-actions > * {
+    flex: 1;
+  }
+
+  .footnote {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 560px) {
+  .bar-title span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .appbar-inner {
+    width: calc(100% - 18px);
+  }
+
+  .appbar-actions .primary-button span {
+    display: none;
+  }
+
+  .appbar-actions .primary-button {
+    width: 34px;
+    padding: 0;
+  }
+
+  .appbar-actions .primary-button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .workspace {
+    width: calc(100% - 12px);
+  }
+
+  .direction-options {
+    gap: 6px;
+  }
+}
+
+@media (hover: none) {
+  .leaf-toolbar {
+    opacity: 1;
+    transform: none;
+  }
+
+  .merge-action {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#board">跳到编辑画布</a>
+
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="bar-title">
+        <span class="bar-mark" aria-hidden="true"></span>
+        <span>2026 个人年度卡牌总结</span>
+      </div>
+      <div class="appbar-actions">
+        <div class="save-indicator" id="saveIndicator" role="status" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="saveText">已自动保存</span>
+        </div>
+        <div class="tool-cluster" aria-label="历史操作">
+          <button class="icon-button" id="undoBtn" type="button" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 6 6"/></svg>
+          </button>
+          <button class="icon-button" id="redoBtn" type="button" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a6 6 0 0 0-6 6"/></svg>
+          </button>
+        </div>
+        <button class="text-button" id="resetBtn" type="button">清空</button>
+        <button class="primary-button" id="exportBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>导出图片</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="canvas-toolbar">
+      <p class="canvas-hint">点击任意格子添加图片，悬停格子可拆分或添加文字</p>
+      <p class="canvas-meta">UA 63×88MM · 2400PX PNG</p>
+      <p class="mobile-scroll-hint">画布可左右滑动 →</p>
+    </div>
+
+    <div class="board-scroll" id="boardScroll">
+      <section class="board" id="board" aria-label="2026 个人年度卡牌总结画布">
+        <h1 class="board-title" data-export-text>2026 个人年度卡牌总结</h1>
+        <div class="summary-grid" id="grid" aria-label="年度总结格子"></div>
+      </section>
+    </div>
+
+    <p class="footnote">每格按携战之境 63×88mm 卡片比例排版，可继续拆分。内容自动保存在本机浏览器。</p>
+  </main>
+
+  <input id="imageInput" type="file" accept="image/*" hidden>
+
+  <div class="context-menu" id="leafMenu" hidden role="menu" aria-label="格子操作">
+    <button type="button" role="menuitem" data-menu-action="image">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+      <span data-menu-label="image">更换图片</span>
+    </button>
+    <button type="button" role="menuitem" data-menu-action="caption">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v13"/><path d="M9 19h6"/></svg>
+      <span>添加文字</span>
+    </button>
+    <button type="button" role="menuitem" data-menu-action="fit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/></svg>
+      <span data-menu-label="fit">完整显示图片</span>
+    </button>
+    <div class="menu-separator" role="separator"></div>
+    <button type="button" role="menuitem" class="danger-item" data-menu-action="remove-image">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>
+      <span>删除图片</span>
+    </button>
+    <button type="button" role="menuitem" class="danger-item" data-menu-action="clear-caption">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14"/><path d="M19 5 5 19"/></svg>
+      <span>清空文字</span>
+    </button>
+  </div>
+
+  <dialog class="modal" id="splitDialog">
+    <form class="modal-sheet" method="dialog" id="splitForm">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">拆分格子</p>
+          <h2>拆分「<span id="splitCategory">格子</span>」</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-dialog="splitDialog" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14"/><path d="M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <p class="modal-intro">把一格分成更细的画面。原有内容会保留在第一小格里，之后还能继续拆分。</p>
+
+      <fieldset class="fieldset">
+        <legend>排列方向</legend>
+        <p class="field-hint" id="splitDirectionHint">分成 4 格时固定为十字四宫格。</p>
+        <div class="direction-options" id="directionOptions">
+          <label class="direction-option">
+            <input type="radio" name="splitDir" value="row" checked>
+            <span class="direction-card">
+              <span class="direction-diagram direction-columns" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="direction-copy"><strong>左右并排</strong><small>横向展开</small></span>
+            </span>
+          </label>
+          <label class="direction-option">
+            <input type="radio" name="splitDir" value="col">
+            <span class="direction-card">
+              <span class="direction-diagram direction-rows" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="direction-copy"><strong>上下排列</strong><small>纵向堆叠</small></span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>分成几格</legend>
+        <div class="count-options" role="radiogroup" aria-label="拆分成几格">
+          <label><input type="radio" name="splitCount" value="2" checked><span>2 格</span></label>
+          <label><input type="radio" name="splitCount" value="3"><span>3 格</span></label>
+          <label><input type="radio" name="splitCount" value="4"><span>4 格</span></label>
+        </div>
+      </fieldset>
+
+      <div class="split-preview">
+        <span class="preview-caption">预览</span>
+        <div class="preview-frame"><div class="preview-grid" id="splitPreview"></div></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog="splitDialog">取消</button>
+        <button class="primary-button" id="confirmSplit" type="button">确认拆分</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="mergeDialog">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">合并格子</p>
+          <h2>合并这一格？</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-dialog="mergeDialog" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14"/><path d="M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <p class="modal-intro">合并后会保留第一小格的内容，其余小格会被移除。可以用撤销找回。</p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog="mergeDialog">取消</button>
+        <button class="danger-button" id="confirmMerge" type="button">确认合并</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="resetDialog">
+    <div class="modal-sheet compact-sheet">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">清空画布</p>
+          <h2>清空整张画布？</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-dialog="resetDialog" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14"/><path d="M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <p class="modal-intro">所有图片、文字和拆分都会消失。确认前可以用撤销找回。</p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog="resetDialog">取消</button>
+        <button class="danger-button" id="confirmReset" type="button">清空画布</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal export-modal" id="exportDialog">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">导出图片</p>
+          <h2>年度总结已生成</h2>
+        </div>
+        <button class="modal-close" type="button" data-close-dialog="exportDialog" aria-label="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14"/><path d="M19 5 5 19"/></svg>
+        </button>
+      </div>
+      <div class="export-preview-wrap">
+        <img id="exportPreview" alt="导出的年度卡牌总结预览">
+      </div>
+      <div class="export-meta">
+        <span>PNG · 2400PX WIDE</span>
+        <span id="exportSize"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" data-close-dialog="exportDialog">继续编辑</button>
+        <a class="primary-button" id="downloadExport" download="2026个人年度卡牌总结.png">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          下载图片
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+/* =========================================================
+   2026 个人年度卡牌总结 — 编辑台
+   ========================================================= */
+(() => {
+  "use strict";
+
+  const CARD_LABELS = [
+    "入坑卡组", "最喜欢的卡组", "玩最多的卡组", "组过最贵的卡组", "最喜欢的combo",
+    "最喜欢的卡", "最好看的卡", "买过最贵的单卡", "最希望出狱的卡", "最期待的新卡",
+    "最强力的卡", "最讨厌的卡", "最不想遇到的卡组", "最希望进表的卡", "最喜欢的选手/up"
+  ];
+
+  const DB_NAME = "card-yearbook-2026";
+  const DB_STORE = "state";
+  const DB_KEY = "main";
+  const LS_KEY = "card-yearbook-2026-state";
+  const MAX_HISTORY = 24;
+  const MAX_IMAGE_EDGE = 1600;
+
+  const ICONS = {
+    image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>',
+    caption: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v13"/><path d="M9 19h6"/></svg>',
+    split: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 3v18"/><path d="M16.5 8.5h1"/><path d="M16.5 12h1"/><path d="M16.5 15.5h1"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+    merge: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8"/><path d="m12 9 4 4-4 4"/><path d="M16 13H5"/></svg>'
+  };
+
+  const dom = {
+    grid: document.getElementById("grid"),
+    board: document.getElementById("board"),
+    boardScroll: document.getElementById("boardScroll"),
+    imageInput: document.getElementById("imageInput"),
+    undoBtn: document.getElementById("undoBtn"),
+    redoBtn: document.getElementById("redoBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    exportBtn: document.getElementById("exportBtn"),
+    saveIndicator: document.getElementById("saveIndicator"),
+    saveText: document.getElementById("saveText"),
+    leafMenu: document.getElementById("leafMenu"),
+    splitDialog: document.getElementById("splitDialog"),
+    splitForm: document.getElementById("splitForm"),
+    splitCategory: document.getElementById("splitCategory"),
+    splitPreview: document.getElementById("splitPreview"),
+    directionOptions: document.getElementById("directionOptions"),
+    splitDirectionHint: document.getElementById("splitDirectionHint"),
+    confirmSplit: document.getElementById("confirmSplit"),
+    mergeDialog: document.getElementById("mergeDialog"),
+    confirmMerge: document.getElementById("confirmMerge"),
+    resetDialog: document.getElementById("resetDialog"),
+    confirmReset: document.getElementById("confirmReset"),
+    exportDialog: document.getElementById("exportDialog"),
+    exportPreview: document.getElementById("exportPreview"),
+    exportSize: document.getElementById("exportSize"),
+    downloadExport: document.getElementById("downloadExport"),
+    toast: document.getElementById("toast")
+  };
+
+  const clone = (value) => {
+    if (typeof structuredClone === "function") return structuredClone(value);
+    return JSON.parse(JSON.stringify(value));
+  };
+
+  const makeLeaf = () => ({ type: "leaf", image: "", caption: "", fit: "contain" });
+
+  const createState = () => ({
+    version: 1,
+    cards: CARD_LABELS.map((label) => ({ label, root: makeLeaf() }))
+  });
+
+  let state = createState();
+  let history = [];
+  let redoStack = [];
+  let saveTimer = null;
+  let saveSequence = 0;
+  let db = null;
+  let exporting = false;
+  let pendingImage = null;
+  let activeMenu = null;
+  let splitTarget = null;
+  let mergeTarget = null;
+  let textEdit = null;
+  let toastTimer = null;
+  let currentExportUrl = "";
+  let wasMobileViewport = null;
+
+  const imageCache = new Map();
+
+  /* ---------------------------------------------------------
+     Utilities
+     --------------------------------------------------------- */
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function parsePath(value) {
+    if (!value) return [];
+    return value.split("/").filter((part) => part !== "").map(Number);
+  }
+
+  function pathKey(path) {
+    return path.join("/");
+  }
+
+  function getNode(cardIndex, path) {
+    let node = state.cards[cardIndex]?.root;
+    if (!node) return null;
+    for (const index of path) {
+      if (node.type !== "split" || !node.children?.[index]) return null;
+      node = node.children[index];
+    }
+    return node;
+  }
+
+  function setNode(cardIndex, path, nextNode) {
+    if (!state.cards[cardIndex]) return;
+    if (path.length === 0) {
+      state.cards[cardIndex].root = nextNode;
+      return;
+    }
+    const parent = getNode(cardIndex, path.slice(0, -1));
+    if (!parent || parent.type !== "split") return;
+    parent.children[path[path.length - 1]] = nextNode;
+  }
+
+  function findLeafElement(cardIndex, path) {
+    return dom.grid.querySelector(
+      `.cell-leaf[data-card="${cardIndex}"][data-path="${pathKey(path)}"]`
+    );
+  }
+
+  function normalizeNode(raw, depth = 0) {
+    if (depth > 10 || !raw || typeof raw !== "object") return makeLeaf();
+    if (raw.type === "split" && (raw.dir === "row" || raw.dir === "col") && Array.isArray(raw.children)) {
+      const children = raw.children
+        .slice(0, 6)
+        .map((child) => normalizeNode(child, depth + 1));
+      if (children.length >= 2) {
+        return { type: "split", dir: raw.dir, children };
+      }
+    }
+    if (raw.type === "leaf") {
+      return {
+        type: "leaf",
+        image: typeof raw.image === "string" && raw.image.startsWith("data:image/") ? raw.image : "",
+        caption: typeof raw.caption === "string" ? raw.caption.slice(0, 300) : "",
+        fit: raw.fit === "cover" ? "cover" : "contain"
+      };
+    }
+    return makeLeaf();
+  }
+
+  function normalizeState(raw) {
+    if (!raw || !Array.isArray(raw.cards) || raw.cards.length !== CARD_LABELS.length) return null;
+    return {
+      version: 1,
+      cards: CARD_LABELS.map((defaultLabel, index) => {
+        const saved = raw.cards[index] || {};
+        return {
+          label: typeof saved.label === "string" && saved.label.trim() ? saved.label : defaultLabel,
+          root: normalizeNode(saved.root)
+        };
+      })
+    };
+  }
+
+  function collectLeafImages(node, result = []) {
+    if (!node) return result;
+    if (node.type === "leaf") {
+      if (node.image) result.push(node.image);
+    } else if (node.type === "split") {
+      node.children.forEach((child) => collectLeafImages(child, result));
+    }
+    return result;
+  }
+
+  function hasAnyContent() {
+    return state.cards.some((card) => {
+      const walk = (node) => {
+        if (node.type === "leaf") return Boolean(node.image || node.caption.trim());
+        return node.children.some(walk);
+      };
+      return walk(card.root);
+    });
+  }
+
+  function centerBoardOnMobile() {
+    const isMobile = window.innerWidth <= 760;
+    if (isMobile && !wasMobileViewport) {
+      window.requestAnimationFrame(() => {
+        const scroller = dom.boardScroll;
+        const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+        if (maxScroll > 0) scroller.scrollLeft = maxScroll / 2;
+      });
+    }
+    wasMobileViewport = isMobile;
+  }
+
+  function showToast(message, duration = 2200) {
+    window.clearTimeout(toastTimer);
+    dom.toast.textContent = message;
+    dom.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => {
+      dom.toast.classList.remove("is-visible");
+    }, duration);
+  }
+
+  function updateHistoryControls() {
+    dom.undoBtn.disabled = history.length === 0;
+    dom.redoBtn.disabled = redoStack.length === 0;
+  }
+
+  function pushHistory(snapshot) {
+    history.push(snapshot);
+    if (history.length > MAX_HISTORY) history.shift();
+    redoStack = [];
+    updateHistoryControls();
+  }
+
+  function commit(mutator) {
+    pushHistory(clone(state));
+    mutator();
+    render();
+    scheduleSave();
+  }
+
+  function undo() {
+    if (!history.length) return;
+    closeLeafMenu();
+    redoStack.push(clone(state));
+    state = history.pop();
+    render();
+    scheduleSave();
+    showToast("已撤销");
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    closeLeafMenu();
+    history.push(clone(state));
+    state = redoStack.pop();
+    render();
+    scheduleSave();
+    showToast("已重做");
+  }
+
+  /* ---------------------------------------------------------
+     Rendering
+     --------------------------------------------------------- */
+
+  function render() {
+    const fragment = document.createDocumentFragment();
+
+    state.cards.forEach((card, cardIndex) => {
+      const cardEl = document.createElement("article");
+      cardEl.className = "card";
+      cardEl.dataset.card = String(cardIndex);
+
+      const head = document.createElement("div");
+      head.className = "card-head";
+      const label = document.createElement("span");
+      label.className = "card-label";
+      label.textContent = card.label;
+      head.append(label);
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+      body.append(buildNode(card.root, cardIndex, []));
+
+      cardEl.append(head, body);
+      fragment.append(cardEl);
+    });
+
+    dom.grid.replaceChildren(fragment);
+    updateHistoryControls();
+  }
+
+  function buildNode(node, cardIndex, path) {
+    const wrap = document.createElement("div");
+    wrap.className = "node-wrap";
+
+    if (node.type === "split") {
+      wrap.classList.add("split-node");
+      wrap.dataset.dir = node.dir;
+      wrap.dataset.card = String(cardIndex);
+      wrap.dataset.path = pathKey(path);
+
+      node.children.forEach((child, childIndex) => {
+        wrap.append(buildNode(child, cardIndex, [...path, childIndex]));
+      });
+
+      const mergeButton = document.createElement("button");
+      mergeButton.type = "button";
+      mergeButton.className = "merge-action";
+      mergeButton.dataset.action = "merge";
+      mergeButton.dataset.card = String(cardIndex);
+      mergeButton.dataset.path = pathKey(path);
+      mergeButton.title = "合并这一格";
+      mergeButton.setAttribute("aria-label", "合并这一格");
+      mergeButton.innerHTML = `${ICONS.merge}<span>合并</span>`;
+      wrap.append(mergeButton);
+      return wrap;
+    }
+
+    const leaf = document.createElement("div");
+    leaf.className = "cell-leaf";
+    leaf.dataset.card = String(cardIndex);
+    leaf.dataset.path = pathKey(path);
+    if (!node.image) leaf.classList.add("is-empty");
+    if (node.caption.trim()) leaf.classList.add("has-caption");
+    if (node.fit === "contain") leaf.classList.add("is-contain");
+
+    if (node.image) {
+      const img = document.createElement("img");
+      img.className = "leaf-image";
+      img.src = node.image;
+      img.alt = `${state.cards[cardIndex].label} 的图片`;
+      img.draggable = false;
+      img.decoding = "async";
+      leaf.append(img);
+    } else {
+      const empty = document.createElement("div");
+      empty.className = "empty-hint";
+      empty.innerHTML = `
+        <span class="empty-plus" aria-hidden="true">+</span>
+        <span class="empty-text">点击添加图片</span>
+        <span class="empty-sub">CLICK OR DROP</span>
+      `;
+      empty.title = "点击添加图片，也可以把图片拖进来";
+      leaf.append(empty);
+    }
+
+    const caption = document.createElement("div");
+    caption.className = "leaf-caption";
+    caption.contentEditable = "true";
+    caption.spellcheck = false;
+    caption.setAttribute("role", "textbox");
+    caption.setAttribute("aria-label", "格子文字");
+    caption.setAttribute("data-placeholder", "添加文字…");
+    caption.textContent = node.caption;
+    leaf.append(caption);
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "leaf-toolbar";
+    toolbar.innerHTML = `
+      <button type="button" data-action="image" title="添加 / 更换图片" aria-label="添加或更换图片">${ICONS.image}</button>
+      <button type="button" data-action="caption" title="添加文字" aria-label="添加文字">${ICONS.caption}</button>
+      <button type="button" data-action="split" title="拆分这一格" aria-label="拆分这一格">${ICONS.split}</button>
+      <button type="button" data-action="more" title="更多操作" aria-label="更多操作">${ICONS.more}</button>
+    `;
+    leaf.append(toolbar);
+    wrap.append(leaf);
+    return wrap;
+  }
+
+  /* ---------------------------------------------------------
+     Saving
+     --------------------------------------------------------- */
+
+  function setSaveStatus(kind, message) {
+    dom.saveIndicator.classList.toggle("is-saving", kind === "saving");
+    dom.saveIndicator.classList.toggle("is-error", kind === "error");
+    dom.saveText.textContent = message;
+  }
+
+  function scheduleSave() {
+    window.clearTimeout(saveTimer);
+    setSaveStatus("saving", "保存中…");
+    const sequence = ++saveSequence;
+    saveTimer = window.setTimeout(() => {
+      persistState(sequence);
+    }, 320);
+  }
+
+  async function persistState(sequence = saveSequence) {
+    window.clearTimeout(saveTimer);
+    saveTimer = null;
+    const data = clone(state);
+
+    if (db) {
+      try {
+        await idbPut(data);
+        if (sequence === saveSequence) setSaveStatus("saved", "已自动保存");
+        return;
+      } catch (error) {
+        console.warn("IndexedDB save failed, trying localStorage.", error);
+      }
+    }
+
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+      if (sequence === saveSequence) setSaveStatus("saved", "已自动保存");
+    } catch (error) {
+      console.warn("Local save failed.", error);
+      if (sequence === saveSequence) setSaveStatus("error", "本地保存失败");
+    }
+  }
+
+  function openDatabase() {
+    return new Promise((resolve) => {
+      if (!("indexedDB" in window)) {
+        resolve(null);
+        return;
+      }
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      const timeout = window.setTimeout(() => finish(null), 2600);
+
+      try {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains(DB_STORE)) {
+            request.result.createObjectStore(DB_STORE);
+          }
+        };
+        request.onsuccess = () => {
+          window.clearTimeout(timeout);
+          db = request.result;
+          finish(db);
+        };
+        request.onerror = () => {
+          window.clearTimeout(timeout);
+          finish(null);
+        };
+        request.onblocked = () => {
+          window.clearTimeout(timeout);
+          finish(null);
+        };
+      } catch (error) {
+        window.clearTimeout(timeout);
+        finish(null);
+      }
+    });
+  }
+
+  function idbGet() {
+    return new Promise((resolve, reject) => {
+      try {
+        const request = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get(DB_KEY);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  function idbPut(value) {
+    return new Promise((resolve, reject) => {
+      try {
+        const transaction = db.transaction(DB_STORE, "readwrite");
+        transaction.objectStore(DB_STORE).put(value, DB_KEY);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error || new Error("Save aborted"));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
+
+  async function restoreSavedState() {
+    let saved = null;
+    await openDatabase();
+
+    if (db) {
+      try {
+        saved = await idbGet();
+      } catch (error) {
+        console.warn("Could not read saved state from IndexedDB.", error);
+      }
+    }
+
+    if (!saved) {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (error) {
+        console.warn("Could not read saved state from localStorage.", error);
+      }
+    }
+
+    const normalized = normalizeState(saved);
+    if (normalized) {
+      state = normalized;
+      render();
+      setSaveStatus("saved", "已恢复上次编辑");
+      window.setTimeout(() => {
+        if (!dom.saveIndicator.classList.contains("is-saving")) {
+          setSaveStatus("saved", "已自动保存");
+        }
+      }, 2400);
+    } else {
+      setSaveStatus("saved", "已自动保存");
+      scheduleSave();
+    }
+    centerBoardOnMobile();
+  }
+
+  /* ---------------------------------------------------------
+     Images
+     --------------------------------------------------------- */
+
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error || new Error("Read failed"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImageElement(src) {
+    if (imageCache.has(src)) return imageCache.get(src);
+    const promise = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error("Image failed to load"));
+      image.src = src;
+    });
+    imageCache.set(src, promise);
+    return promise;
+  }
+
+  async function optimizeImage(file) {
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Not an image");
+    }
+    if (file.size > 30 * 1024 * 1024) {
+      throw new Error("Image is too large");
+    }
+
+    const dataUrl = await readFileAsDataUrl(file);
+    const image = await loadImageElement(dataUrl);
+    const width = image.naturalWidth || image.width;
+    const height = image.naturalHeight || image.height;
+    if (!width || !height) throw new Error("Invalid image");
+
+    const maxEdge = Math.max(width, height);
+    const isSmallOriginal =
+      file.size < 520 * 1024 &&
+      maxEdge <= MAX_IMAGE_EDGE &&
+      ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type);
+
+    if (isSmallOriginal) return dataUrl;
+
+    const scale = Math.min(1, MAX_IMAGE_EDGE / maxEdge);
+    const targetWidth = Math.max(1, Math.round(width * scale));
+    const targetHeight = Math.max(1, Math.round(height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#f7f2e7";
+    context.fillRect(0, 0, targetWidth, targetHeight);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, targetWidth, targetHeight);
+    return canvas.toDataURL("image/jpeg", 0.88);
+  }
+
+  function requestImage(cardIndex, path) {
+    pendingImage = { cardIndex, path };
+    dom.imageInput.value = "";
+    dom.imageInput.click();
+  }
+
+  async function applyImageFile(file, cardIndex, path) {
+    if (!file) return;
+    const leafElement = findLeafElement(cardIndex, path);
+    leafElement?.classList.add("is-loading");
+
+    try {
+      const dataUrl = await optimizeImage(file);
+      const node = getNode(cardIndex, path);
+      if (!node || node.type !== "leaf") throw new Error("Cell no longer exists");
+      commit(() => {
+        const target = getNode(cardIndex, path);
+        if (target && target.type === "leaf") {
+          target.image = dataUrl;
+        }
+      });
+      showToast("图片已添加");
+    } catch (error) {
+      console.warn("Image could not be added.", error);
+      leafElement?.classList.remove("is-loading");
+      showToast("这张图片读不出来，换一张 JPG / PNG 试试");
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Leaf actions, menu and caption
+     --------------------------------------------------------- */
+
+  function handleLeafAction(action, button, leafElement) {
+    const cardIndex = Number(leafElement.dataset.card);
+    const path = parsePath(leafElement.dataset.path);
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "leaf") return;
+
+    if (action === "image") {
+      closeLeafMenu();
+      requestImage(cardIndex, path);
+    } else if (action === "caption") {
+      closeLeafMenu();
+      focusCaption(cardIndex, path);
+    } else if (action === "split") {
+      closeLeafMenu();
+      openSplitDialog(cardIndex, path);
+    } else if (action === "more") {
+      openLeafMenu(button, cardIndex, path, leafElement);
+    }
+  }
+
+  function openLeafMenu(button, cardIndex, path, leafElement) {
+    if (activeMenu && activeMenu.cardIndex === cardIndex && pathKey(activeMenu.path) === pathKey(path)) {
+      closeLeafMenu();
+      return;
+    }
+    closeLeafMenu();
+
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "leaf") return;
+
+    activeMenu = { cardIndex, path, leafElement };
+    leafElement.classList.add("menu-open");
+
+    const imageLabel = dom.leafMenu.querySelector('[data-menu-label="image"]');
+    const fitLabel = dom.leafMenu.querySelector('[data-menu-label="fit"]');
+    const fitButton = dom.leafMenu.querySelector('[data-menu-action="fit"]');
+    const removeImageButton = dom.leafMenu.querySelector('[data-menu-action="remove-image"]');
+    const clearCaptionButton = dom.leafMenu.querySelector('[data-menu-action="clear-caption"]');
+
+    imageLabel.textContent = node.image ? "更换图片" : "添加图片";
+    fitLabel.textContent = node.fit === "contain" ? "铺满并裁切图片" : "完整显示图片";
+    fitButton.disabled = !node.image;
+    removeImageButton.disabled = !node.image;
+    clearCaptionButton.disabled = !node.caption.trim();
+
+    dom.leafMenu.hidden = false;
+    dom.leafMenu.style.visibility = "hidden";
+    dom.leafMenu.style.left = "0px";
+    dom.leafMenu.style.top = "0px";
+
+    const buttonRect = button.getBoundingClientRect();
+    const menuRect = dom.leafMenu.getBoundingClientRect();
+    const margin = 8;
+    let left = Math.min(buttonRect.right - menuRect.width, window.innerWidth - menuRect.width - margin);
+    left = Math.max(margin, left);
+    let top = buttonRect.bottom + 6;
+    if (top + menuRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, buttonRect.top - menuRect.height - 6);
+    }
+    dom.leafMenu.style.left = `${Math.round(left)}px`;
+    dom.leafMenu.style.top = `${Math.round(top)}px`;
+    dom.leafMenu.style.visibility = "";
+  }
+
+  function closeLeafMenu() {
+    if (activeMenu?.leafElement) activeMenu.leafElement.classList.remove("menu-open");
+    activeMenu = null;
+    dom.leafMenu.hidden = true;
+  }
+
+  function focusCaption(cardIndex, path) {
+    const leafElement = findLeafElement(cardIndex, path);
+    if (!leafElement) return;
+    leafElement.classList.add("caption-active");
+    const caption = leafElement.querySelector(".leaf-caption");
+    if (!caption) return;
+    caption.focus();
+    const range = document.createRange();
+    range.selectNodeContents(caption);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function handleMenuAction(action) {
+    if (!activeMenu) return;
+    const { cardIndex, path } = activeMenu;
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "leaf") {
+      closeLeafMenu();
+      return;
+    }
+
+    closeLeafMenu();
+
+    if (action === "image") {
+      requestImage(cardIndex, path);
+    } else if (action === "caption") {
+      window.requestAnimationFrame(() => focusCaption(cardIndex, path));
+    } else if (action === "fit") {
+      commit(() => {
+        const target = getNode(cardIndex, path);
+        if (target && target.type === "leaf") {
+          target.fit = target.fit === "contain" ? "cover" : "contain";
+        }
+      });
+      showToast(node.fit === "contain" ? "已改为铺满裁切" : "已改为完整显示");
+    } else if (action === "remove-image") {
+      if (!node.image) return;
+      commit(() => {
+        const target = getNode(cardIndex, path);
+        if (target && target.type === "leaf") target.image = "";
+      });
+      showToast("图片已删除");
+    } else if (action === "clear-caption") {
+      if (!node.caption) return;
+      commit(() => {
+        const target = getNode(cardIndex, path);
+        if (target && target.type === "leaf") target.caption = "";
+      });
+      showToast("文字已清空");
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Split / merge / reset dialogs
+     --------------------------------------------------------- */
+
+  function updateSplitPreview() {
+    const formData = new FormData(dom.splitForm);
+    const direction = formData.get("splitDir") === "col" ? "col" : "row";
+    const count = Math.max(2, Math.min(4, Number(formData.get("splitCount")) || 2));
+    const isQuad = count === 4;
+
+    dom.directionOptions.classList.toggle("is-disabled", isQuad);
+    dom.directionOptions.querySelectorAll('input[name="splitDir"]').forEach((input) => {
+      input.disabled = isQuad;
+    });
+    dom.splitDirectionHint.textContent = isQuad
+      ? "已选择十字四宫格：上下左右各一条分割线。"
+      : "分成 4 格时固定为十字四宫格。";
+
+    dom.splitPreview.dataset.dir = isQuad ? "grid" : direction;
+    dom.splitPreview.replaceChildren();
+    for (let index = 0; index < count; index += 1) {
+      dom.splitPreview.append(document.createElement("span"));
+    }
+  }
+
+  function openSplitDialog(cardIndex, path) {
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "leaf") return;
+    splitTarget = { cardIndex, path };
+    dom.splitCategory.textContent = state.cards[cardIndex].label;
+    const rowRadio = dom.splitForm.querySelector('input[name="splitDir"][value="row"]');
+    if (rowRadio) rowRadio.checked = true;
+    const twoRadio = dom.splitForm.querySelector('input[name="splitCount"][value="2"]');
+    if (twoRadio) twoRadio.checked = true;
+    updateSplitPreview();
+    dom.splitDialog.showModal();
+  }
+
+  function confirmSplit() {
+    if (!splitTarget) return;
+    const formData = new FormData(dom.splitForm);
+    const dir = formData.get("splitDir") === "col" ? "col" : "row";
+    const count = Math.max(2, Math.min(4, Number(formData.get("splitCount")) || 2));
+    const { cardIndex, path } = splitTarget;
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "leaf") {
+      dom.splitDialog.close();
+      return;
+    }
+
+    commit(() => {
+      const current = getNode(cardIndex, path);
+      if (!current || current.type !== "leaf") return;
+      const preserved = {
+        type: "leaf",
+        image: current.image,
+        caption: current.caption,
+        fit: current.fit
+      };
+
+      if (count === 4) {
+        // 四等分固定为十字四宫格，避免变成四条细长格子。
+        setNode(cardIndex, path, {
+          type: "split",
+          dir: "col",
+          children: [
+            { type: "split", dir: "row", children: [preserved, makeLeaf()] },
+            { type: "split", dir: "row", children: [makeLeaf(), makeLeaf()] }
+          ]
+        });
+        return;
+      }
+
+      const children = [preserved];
+      for (let index = 1; index < count; index += 1) children.push(makeLeaf());
+      setNode(cardIndex, path, { type: "split", dir, children });
+    });
+
+    dom.splitDialog.close();
+    splitTarget = null;
+    showToast(count === 4 ? "已按十字四宫格拆分" : `已拆分为 ${count} 小格`);
+  }
+
+  function findFirstLeaf(node) {
+    if (!node) return makeLeaf();
+    if (node.type === "leaf") return node;
+    for (const child of node.children) {
+      const leaf = findFirstLeaf(child);
+      if (leaf) return leaf;
+    }
+    return makeLeaf();
+  }
+
+  function openMergeDialog(cardIndex, path) {
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "split") return;
+    mergeTarget = { cardIndex, path };
+    dom.mergeDialog.showModal();
+  }
+
+  function confirmMerge() {
+    if (!mergeTarget) return;
+    const { cardIndex, path } = mergeTarget;
+    const node = getNode(cardIndex, path);
+    if (!node || node.type !== "split") {
+      dom.mergeDialog.close();
+      return;
+    }
+
+    commit(() => {
+      const current = getNode(cardIndex, path);
+      if (!current || current.type !== "split") return;
+      const first = findFirstLeaf(current);
+      setNode(cardIndex, path, {
+        type: "leaf",
+        image: first.image,
+        caption: first.caption,
+        fit: first.fit
+      });
+    });
+
+    dom.mergeDialog.close();
+    mergeTarget = null;
+    showToast("已合并为 1 格，撤销可找回");
+  }
+
+  function confirmReset() {
+    commit(() => {
+      state = createState();
+    });
+    dom.resetDialog.close();
+    showToast("画布已清空");
+  }
+
+  /* ---------------------------------------------------------
+     Event wiring
+     --------------------------------------------------------- */
+
+  function bindEvents() {
+    dom.grid.addEventListener("click", (event) => {
+      const actionButton = event.target.closest("button[data-action]");
+      if (actionButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        const action = actionButton.dataset.action;
+        if (action === "merge") {
+          openMergeDialog(Number(actionButton.dataset.card), parsePath(actionButton.dataset.path));
+          return;
+        }
+        const leafElement = actionButton.closest(".cell-leaf");
+        if (leafElement) handleLeafAction(action, actionButton, leafElement);
+        return;
+      }
+
+      if (event.target.closest(".leaf-caption")) return;
+      const leafElement = event.target.closest(".cell-leaf");
+      if (!leafElement || !leafElement.classList.contains("is-empty")) return;
+      requestImage(Number(leafElement.dataset.card), parsePath(leafElement.dataset.path));
+    });
+
+    dom.imageInput.addEventListener("change", () => {
+      const file = dom.imageInput.files?.[0];
+      const target = pendingImage;
+      pendingImage = null;
+      if (file && target) {
+        applyImageFile(file, target.cardIndex, target.path);
+      }
+    });
+
+    // Drag & drop images directly onto any cell.
+    let dragTarget = null;
+    const hasFiles = (event) => Array.from(event.dataTransfer?.types || []).includes("Files");
+
+    dom.grid.addEventListener("dragenter", (event) => {
+      if (!hasFiles(event)) return;
+      const leaf = event.target.closest(".cell-leaf");
+      if (!leaf) return;
+      event.preventDefault();
+      if (dragTarget !== leaf) {
+        dragTarget?.classList.remove("is-drop-target");
+        dragTarget = leaf;
+        dragTarget.classList.add("is-drop-target");
+      }
+    });
+
+    dom.grid.addEventListener("dragover", (event) => {
+      if (!hasFiles(event)) return;
+      const leaf = event.target.closest(".cell-leaf");
+      if (!leaf) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+    });
+
+    dom.grid.addEventListener("dragleave", (event) => {
+      const leaf = event.target.closest(".cell-leaf");
+      if (leaf && !leaf.contains(event.relatedTarget)) {
+        leaf.classList.remove("is-drop-target");
+        if (dragTarget === leaf) dragTarget = null;
+      }
+    });
+
+    dom.grid.addEventListener("drop", (event) => {
+      const leaf = event.target.closest(".cell-leaf");
+      if (!leaf || !hasFiles(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dragTarget?.classList.remove("is-drop-target");
+      dragTarget = null;
+      const file = event.dataTransfer.files?.[0];
+      if (file) {
+        applyImageFile(file, Number(leaf.dataset.card), parsePath(leaf.dataset.path));
+      }
+    });
+
+    document.addEventListener("dragover", (event) => {
+      if (hasFiles(event)) event.preventDefault();
+    });
+    document.addEventListener("drop", (event) => {
+      if (hasFiles(event) && !event.target.closest(".cell-leaf")) {
+        event.preventDefault();
+        showToast("把图片拖到任意格子里");
+      }
+    });
+
+    // Caption editing.
+    dom.grid.addEventListener("focusin", (event) => {
+      const caption = event.target.closest(".leaf-caption");
+      if (!caption) return;
+      const leaf = caption.closest(".cell-leaf");
+      if (!leaf) return;
+      leaf.classList.add("caption-active");
+      if (!textEdit) {
+        textEdit = {
+          cardIndex: Number(leaf.dataset.card),
+          path: parsePath(leaf.dataset.path),
+          element: caption,
+          before: clone(state)
+        };
+      }
+    });
+
+    dom.grid.addEventListener("input", (event) => {
+      const caption = event.target.closest(".leaf-caption");
+      if (!caption) return;
+      const leaf = caption.closest(".cell-leaf");
+      if (!leaf) return;
+      const cardIndex = Number(leaf.dataset.card);
+      const node = getNode(cardIndex, parsePath(leaf.dataset.path));
+      if (!node || node.type !== "leaf") return;
+      node.caption = caption.innerText.replace(/\n{2,}/g, "\n").slice(0, 300);
+      leaf.classList.toggle("has-caption", Boolean(node.caption.trim()));
+      scheduleSave();
+    });
+
+    dom.grid.addEventListener("focusout", (event) => {
+      const caption = event.target.closest(".leaf-caption");
+      if (!caption) return;
+      const leaf = caption.closest(".cell-leaf");
+      if (!leaf) return;
+      leaf.classList.remove("caption-active");
+
+      const cardIndex = Number(leaf.dataset.card);
+      const node = getNode(cardIndex, parsePath(leaf.dataset.path));
+      if (node && node.type === "leaf" && !node.caption.trim()) {
+        node.caption = "";
+        caption.textContent = "";
+        leaf.classList.remove("has-caption");
+      }
+
+      if (textEdit && textEdit.element === caption) {
+        if (JSON.stringify(textEdit.before) !== JSON.stringify(state)) {
+          pushHistory(textEdit.before);
+        }
+        textEdit = null;
+      }
+      scheduleSave();
+    });
+
+    dom.grid.addEventListener("keydown", (event) => {
+      const caption = event.target.closest(".leaf-caption");
+      if (!caption) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        caption.blur();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        caption.blur();
+      }
+    });
+
+    dom.grid.addEventListener("paste", (event) => {
+      const caption = event.target.closest(".leaf-caption");
+      if (!caption) return;
+      event.preventDefault();
+      const text = (event.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+      const clean = text.replace(/[\r\n]+/g, " ");
+      document.execCommand("insertText", false, clean);
+    });
+
+    // Menu actions.
+    dom.leafMenu.addEventListener("click", (event) => {
+      const item = event.target.closest("button[data-menu-action]");
+      if (!item || item.disabled) return;
+      handleMenuAction(item.dataset.menuAction);
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (dom.leafMenu.hidden) return;
+      if (dom.leafMenu.contains(event.target)) return;
+      if (event.target.closest('[data-action="more"]')) return;
+      closeLeafMenu();
+    });
+
+    window.addEventListener("scroll", closeLeafMenu, true);
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      closeLeafMenu();
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(centerBoardOnMobile, 160);
+    });
+
+    // Split dialog.
+    dom.splitForm.addEventListener("change", updateSplitPreview);
+    dom.confirmSplit.addEventListener("click", confirmSplit);
+    dom.splitForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      confirmSplit();
+    });
+
+    // Merge / reset.
+    dom.confirmMerge.addEventListener("click", confirmMerge);
+    dom.confirmReset.addEventListener("click", confirmReset);
+    dom.resetBtn.addEventListener("click", () => dom.resetDialog.showModal());
+
+    // Close buttons on all modal dialogs.
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const dialog = document.getElementById(button.dataset.closeDialog);
+        dialog?.close();
+      });
+    });
+
+    document.querySelectorAll("dialog.modal").forEach((dialog) => {
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+
+    dom.splitDialog.addEventListener("close", () => {
+      splitTarget = null;
+    });
+    dom.mergeDialog.addEventListener("close", () => {
+      mergeTarget = null;
+    });
+
+    // History.
+    dom.undoBtn.addEventListener("click", undo);
+    dom.redoBtn.addEventListener("click", redo);
+
+    // Export.
+    dom.exportBtn.addEventListener("click", handleExport);
+    dom.exportDialog.addEventListener("close", () => {
+      dom.exportBtn.focus({ preventScroll: true });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeLeafMenu();
+        return;
+      }
+      const modifier = event.ctrlKey || event.metaKey;
+      if (!modifier) return;
+      const key = event.key.toLowerCase();
+      const isEditingText = Boolean(event.target.closest?.('[contenteditable="true"]'));
+
+      if (key === "z" && !isEditingText) {
+        event.preventDefault();
+        if (event.shiftKey) redo();
+        else undo();
+      } else if (key === "y" && !isEditingText) {
+        event.preventDefault();
+        redo();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && saveTimer) {
+        window.clearTimeout(saveTimer);
+        saveTimer = null;
+        persistState();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (currentExportUrl) URL.revokeObjectURL(currentExportUrl);
+    });
+  }
+
+  /* ---------------------------------------------------------
+     PNG export
+     --------------------------------------------------------- */
+
+  function localRect(element, boardRect) {
+    const rect = element.getBoundingClientRect();
+    return {
+      x: rect.left - boardRect.left,
+      y: rect.top - boardRect.top,
+      width: rect.width,
+      height: rect.height
+    };
+  }
+
+  function roundedRectPath(context, x, y, width, height, radius) {
+    const safeRadius = Math.max(0, Math.min(radius, width / 2, height / 2));
+    context.beginPath();
+    if (safeRadius <= 0.01) {
+      context.rect(x, y, width, height);
+      return;
+    }
+    context.moveTo(x + safeRadius, y);
+    context.lineTo(x + width - safeRadius, y);
+    context.quadraticCurveTo(x + width, y, x + width, y + safeRadius);
+    context.lineTo(x + width, y + height - safeRadius);
+    context.quadraticCurveTo(x + width, y + height, x + width - safeRadius, y + height);
+    context.lineTo(x + safeRadius, y + height);
+    context.quadraticCurveTo(x, y + height, x, y + height - safeRadius);
+    context.lineTo(x, y + safeRadius);
+    context.quadraticCurveTo(x, y, x + safeRadius, y);
+    context.closePath();
+  }
+
+  function parseRadius(style) {
+    const raw = style.borderTopLeftRadius || "0px";
+    return parseFloat(raw) || 0;
+  }
+
+  function drawElementBorder(context, element, boardRect) {
+    const style = getComputedStyle(element);
+    const rect = localRect(element, boardRect);
+    const radius = parseRadius(style);
+    const widths = {
+      top: parseFloat(style.borderTopWidth) || 0,
+      right: parseFloat(style.borderRightWidth) || 0,
+      bottom: parseFloat(style.borderBottomWidth) || 0,
+      left: parseFloat(style.borderLeftWidth) || 0
+    };
+
+    if (!widths.top && !widths.right && !widths.bottom && !widths.left) return;
+
+    if (radius > 1.5) {
+      const width = Math.max(widths.top, widths.right, widths.bottom, widths.left);
+      if (width > 0) {
+        context.save();
+        context.strokeStyle = style.borderTopColor;
+        context.lineWidth = width;
+        roundedRectPath(
+          context,
+          rect.x + width / 2,
+          rect.y + width / 2,
+          Math.max(0, rect.width - width),
+          Math.max(0, rect.height - width),
+          Math.max(0, radius - width / 2)
+        );
+        context.stroke();
+        context.restore();
+      }
+      return;
+    }
+
+    const sides = [
+      { width: widths.top, color: style.borderTopColor, start: [rect.x, rect.y + widths.top / 2], end: [rect.x + rect.width, rect.y + widths.top / 2] },
+      { width: widths.right, color: style.borderRightColor, start: [rect.x + rect.width - widths.right / 2, rect.y], end: [rect.x + rect.width - widths.right / 2, rect.y + rect.height] },
+      { width: widths.bottom, color: style.borderBottomColor, start: [rect.x, rect.y + rect.height - widths.bottom / 2], end: [rect.x + rect.width, rect.y + rect.height - widths.bottom / 2] },
+      { width: widths.left, color: style.borderLeftColor, start: [rect.x + widths.left / 2, rect.y], end: [rect.x + widths.left / 2, rect.y + rect.height] }
+    ];
+
+    context.save();
+    sides.forEach((side) => {
+      if (!side.width || side.color === "rgba(0, 0, 0, 0)") return;
+      context.beginPath();
+      context.strokeStyle = side.color;
+      context.lineWidth = side.width;
+      context.moveTo(side.start[0], side.start[1]);
+      context.lineTo(side.end[0], side.end[1]);
+      context.stroke();
+    });
+    context.restore();
+  }
+
+  function drawTextElement(context, element, boardRect) {
+    const text = (element.innerText || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    const style = getComputedStyle(element);
+    const rect = localRect(element, boardRect);
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const fontSize = parseFloat(style.fontSize) || 12;
+    const letterSpacing = style.letterSpacing === "normal" ? 0 : parseFloat(style.letterSpacing) || 0;
+    const align = style.textAlign === "center" ? "center" : style.textAlign === "right" ? "right" : "left";
+
+    context.save();
+    context.font = `${style.fontStyle} ${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
+    context.fillStyle = style.color;
+    context.textBaseline = "middle";
+    const y = rect.y + rect.height / 2;
+
+    if (letterSpacing > 0.05 && text.length < 120) {
+      const widths = Array.from(text).map((char) => context.measureText(char).width);
+      const total = widths.reduce((sum, width) => sum + width, 0) + letterSpacing * Math.max(0, widths.length - 1);
+      let cursor = rect.x;
+      if (align === "center") cursor = rect.x + (rect.width - total) / 2;
+      else if (align === "right") cursor = rect.x + rect.width - total;
+      context.textAlign = "left";
+      Array.from(text).forEach((char, index) => {
+        context.fillText(char, cursor, y);
+        cursor += widths[index] + letterSpacing;
+      });
+    } else {
+      context.textAlign = align;
+      let x = rect.x;
+      if (align === "center") x = rect.x + rect.width / 2;
+      else if (align === "right") x = rect.x + rect.width;
+      context.fillText(text, x, y);
+    }
+    context.restore();
+  }
+
+  function drawBackgroundBox(context, element, boardRect) {
+    const style = getComputedStyle(element);
+    const rect = localRect(element, boardRect);
+    const backgroundColor = style.backgroundColor;
+    if (!backgroundColor || backgroundColor === "rgba(0, 0, 0, 0)" || backgroundColor === "transparent") return;
+    context.save();
+    roundedRectPath(context, rect.x, rect.y, rect.width, rect.height, parseRadius(style));
+    context.fillStyle = backgroundColor;
+    context.fill();
+    context.restore();
+  }
+
+  function drawRule(context, element, boardRect) {
+    const style = getComputedStyle(element);
+    const rect = localRect(element, boardRect);
+    context.save();
+    context.fillStyle = style.backgroundColor;
+    context.fillRect(rect.x, rect.y, rect.width, rect.height);
+    context.restore();
+  }
+
+  function wrapText(context, text, maxWidth, maxLines = 3) {
+    const characters = Array.from(text.replace(/\r/g, ""));
+    const lines = [];
+    let current = "";
+
+    for (const char of characters) {
+      if (char === "\n") {
+        lines.push(current);
+        current = "";
+        if (lines.length >= maxLines) break;
+        continue;
+      }
+      const candidate = current + char;
+      if (current && context.measureText(candidate).width > maxWidth) {
+        lines.push(current);
+        current = char;
+        if (lines.length >= maxLines) break;
+      } else {
+        current = candidate;
+      }
+    }
+
+    if (lines.length < maxLines && current) lines.push(current);
+    if (!lines.length) return [""];
+
+    const combined = lines.join("");
+    if (lines.length >= maxLines && combined.length < text.replace(/\s+/g, "").length) {
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && context.measureText(`${last}…`).width > maxWidth) {
+        last = last.slice(0, -1);
+      }
+      lines[maxLines - 1] = `${last}…`;
+    }
+    return lines.slice(0, maxLines);
+  }
+
+  function drawImageFit(context, image, rect, fit) {
+    if (!image) return;
+    const imageWidth = image.naturalWidth || image.width;
+    const imageHeight = image.naturalHeight || image.height;
+    if (!imageWidth || !imageHeight) return;
+
+    if (fit === "contain") {
+      const padding = rect.width < 150 ? 6 : 8;
+      const innerX = rect.x + padding;
+      const innerY = rect.y + padding;
+      const innerWidth = Math.max(1, rect.width - padding * 2);
+      const innerHeight = Math.max(1, rect.height - padding * 2);
+      const scale = Math.min(innerWidth / imageWidth, innerHeight / imageHeight);
+      const drawWidth = imageWidth * scale;
+      const drawHeight = imageHeight * scale;
+      context.drawImage(
+        image,
+        innerX + (innerWidth - drawWidth) / 2,
+        innerY + (innerHeight - drawHeight) / 2,
+        drawWidth,
+        drawHeight
+      );
+      return;
+    }
+
+    const imageRatio = imageWidth / imageHeight;
+    const boxRatio = rect.width / rect.height;
+    let sourceX = 0;
+    let sourceY = 0;
+    let sourceWidth = imageWidth;
+    let sourceHeight = imageHeight;
+
+    if (imageRatio > boxRatio) {
+      sourceWidth = imageHeight * boxRatio;
+      sourceX = (imageWidth - sourceWidth) / 2;
+    } else {
+      sourceHeight = imageWidth / boxRatio;
+      sourceY = (imageHeight - sourceHeight) / 2;
+    }
+    context.drawImage(
+      image,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height
+    );
+  }
+
+  function drawCaption(context, node, rect) {
+    const text = node.caption.trim();
+    if (!text) return;
+
+    const compact = rect.width < 150;
+    const margin = compact ? 5 : 8;
+    const maxWidth = Math.max(16, rect.width - margin * 2 - 14);
+    if (maxWidth <= 10) return;
+
+    const fontSize = compact ? Math.max(7.5, Math.min(9.5, rect.width * 0.08)) : 10.5;
+    const lineHeight = fontSize * 1.45;
+    const paddingX = compact ? 5 : 7;
+    const paddingY = compact ? 3 : 4;
+
+    context.save();
+    context.font = `500 ${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+    const lines = wrapText(context, text, maxWidth, 3);
+    const boxWidth = Math.max(18, rect.width - margin * 2);
+    const boxHeight = lines.length * lineHeight + paddingY * 2;
+    const boxX = rect.x + margin;
+    const boxY = rect.y + rect.height - margin - boxHeight;
+
+    roundedRectPath(context, boxX, boxY, boxWidth, boxHeight, compact ? 1.5 : 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.93)";
+    context.fill();
+    context.strokeStyle = "rgba(0, 0, 0, 0.18)";
+    context.lineWidth = 1;
+    context.stroke();
+
+    context.fillStyle = "#111111";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    const centerX = boxX + boxWidth / 2;
+    lines.forEach((line, index) => {
+      context.fillText(line, centerX, boxY + paddingY + lineHeight * (index + 0.5));
+    });
+    context.restore();
+  }
+
+  function drawSplitLines(context, splitElement, boardRect) {
+    const children = Array.from(splitElement.children).filter((child) =>
+      child.classList.contains("node-wrap")
+    );
+    if (children.length < 2) return;
+
+    const style = getComputedStyle(splitElement);
+    const gap = parseFloat(style.gap) || 2;
+    const direction = splitElement.dataset.dir === "col" ? "col" : "row";
+    const splitRect = localRect(splitElement, boardRect);
+
+    context.save();
+    context.strokeStyle = style.backgroundColor;
+    context.lineWidth = gap;
+    for (let index = 1; index < children.length; index += 1) {
+      const childRect = localRect(children[index], boardRect);
+      context.beginPath();
+      if (direction === "row") {
+        const x = childRect.x - gap / 2;
+        context.moveTo(x, splitRect.y);
+        context.lineTo(x, splitRect.y + splitRect.height);
+      } else {
+        const y = childRect.y - gap / 2;
+        context.moveTo(splitRect.x, y);
+        context.lineTo(splitRect.x + splitRect.width, y);
+      }
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function drawLeaf(context, leafElement, node, boardRect, images) {
+    const rect = localRect(leafElement, boardRect);
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    context.save();
+    roundedRectPath(context, rect.x, rect.y, rect.width, rect.height, 0);
+    context.clip();
+
+    context.fillStyle = node.fit === "contain" ? "#fafaf9" : "#ffffff";
+    context.fillRect(rect.x, rect.y, rect.width, rect.height);
+
+    if (node.image) {
+      const image = images.get(node.image);
+      if (image) drawImageFit(context, image, rect, node.fit);
+    }
+
+    context.restore();
+    drawCaption(context, node, rect);
+  }
+
+  function drawBoardToCanvas(context, boardRect, images) {
+    const style = getComputedStyle(dom.board);
+    context.fillStyle = style.backgroundColor;
+    context.fillRect(0, 0, boardRect.width, boardRect.height);
+
+    // Decorative boxes and rules.
+    dom.board.querySelectorAll("[data-export-box]").forEach((element) => {
+      drawBackgroundBox(context, element, boardRect);
+    });
+    dom.board.querySelectorAll("[data-export-line]").forEach((element) => {
+      drawRule(context, element, boardRect);
+    });
+
+    // Masthead / footer text.
+    dom.board.querySelectorAll("[data-export-text]").forEach((element) => {
+      drawTextElement(context, element, boardRect);
+    });
+
+    // Each card, in visual order.
+    dom.board.querySelectorAll(".card").forEach((cardElement) => {
+      const cardIndex = Number(cardElement.dataset.card);
+      const cardStyle = getComputedStyle(cardElement);
+      const cardRect = localRect(cardElement, boardRect);
+      context.fillStyle = cardStyle.backgroundColor;
+      context.fillRect(cardRect.x, cardRect.y, cardRect.width, cardRect.height);
+
+      const headElement = cardElement.querySelector(".card-head");
+      if (headElement) {
+        const headStyle = getComputedStyle(headElement);
+        const headRect = localRect(headElement, boardRect);
+        context.fillStyle = headStyle.backgroundColor;
+        context.fillRect(headRect.x, headRect.y, headRect.width, headRect.height);
+        drawTextElement(context, headElement.querySelector(".card-label"), boardRect);
+      }
+
+      cardElement.querySelectorAll(".split-node").forEach((splitElement) => {
+        const splitStyle = getComputedStyle(splitElement);
+        const splitRect = localRect(splitElement, boardRect);
+        context.fillStyle = splitStyle.backgroundColor;
+        context.fillRect(splitRect.x, splitRect.y, splitRect.width, splitRect.height);
+      });
+
+      cardElement.querySelectorAll(".cell-leaf").forEach((leafElement) => {
+        const path = parsePath(leafElement.dataset.path);
+        const node = getNode(cardIndex, path);
+        if (!node || node.type !== "leaf") return;
+        drawLeaf(context, leafElement, node, boardRect, images);
+      });
+
+      cardElement.querySelectorAll(".split-node").forEach((splitElement) => {
+        drawSplitLines(context, splitElement, boardRect);
+      });
+
+      if (headElement) drawElementBorder(context, headElement, boardRect);
+      drawElementBorder(context, cardElement, boardRect);
+    });
+
+    // Grid frame, pill and masthead rule.
+    dom.board.querySelectorAll("[data-export-box]").forEach((element) => {
+      drawElementBorder(context, element, boardRect);
+    });
+    const gridElement = dom.board.querySelector(".summary-grid");
+    if (gridElement) drawElementBorder(context, gridElement, boardRect);
+    const mastheadBottom = dom.board.querySelector(".masthead-bottom");
+    if (mastheadBottom) drawElementBorder(context, mastheadBottom, boardRect);
+
+    // Outer board border last.
+    drawElementBorder(context, dom.board, boardRect);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  async function handleExport() {
+    if (exporting) return;
+    exporting = true;
+    closeLeafMenu();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+
+    const originalLabel = dom.exportBtn.querySelector("span")?.textContent || "导出图片";
+    const labelSpan = dom.exportBtn.querySelector("span");
+    dom.exportBtn.disabled = true;
+    if (labelSpan) labelSpan.textContent = "生成中…";
+
+    try {
+      await document.fonts.ready;
+      const boardRect = dom.board.getBoundingClientRect();
+      const targetWidth = 2400;
+      const scale = targetWidth / boardRect.width;
+      const canvasWidth = Math.round(boardRect.width * scale);
+      const canvasHeight = Math.round(boardRect.height * scale);
+
+      const imageSources = [];
+      state.cards.forEach((card) => collectLeafImages(card.root, imageSources));
+      const uniqueSources = Array.from(new Set(imageSources));
+      const images = new Map();
+      await Promise.all(
+        uniqueSources.map(async (src) => {
+          try {
+            const image = await loadImageElement(src);
+            images.set(src, image);
+          } catch (error) {
+            console.warn("One image could not be drawn.", error);
+          }
+        })
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const context = canvas.getContext("2d");
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.scale(scale, scale);
+      drawBoardToCanvas(context, boardRect, images);
+
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob(resolve, "image/png");
+      });
+      if (!blob) throw new Error("Canvas export returned no data");
+
+      if (currentExportUrl) URL.revokeObjectURL(currentExportUrl);
+      currentExportUrl = URL.createObjectURL(blob);
+      dom.exportPreview.src = currentExportUrl;
+      dom.downloadExport.href = currentExportUrl;
+      dom.downloadExport.download = "2026个人年度卡牌总结.png";
+      dom.exportSize.textContent = `${canvasWidth} × ${canvasHeight} PX · ${formatBytes(blob.size)}`;
+      dom.exportDialog.showModal();
+    } catch (error) {
+      console.error("Export failed.", error);
+      showToast("导出失败，请刷新页面后再试一次");
+    } finally {
+      exporting = false;
+      dom.exportBtn.disabled = false;
+      if (labelSpan) labelSpan.textContent = originalLabel;
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Boot
+     --------------------------------------------------------- */
+
+  function boot() {
+    render();
+    bindEvents();
+    restoreSavedState();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@ import {Layers,ChevronDown,Search,SlidersHorizontal,Check,Grid2X2,List,ArrowDown
 import {COLORS,KINDS,TRIGGER_NAMES,LIMITED,tally,HUES,displayId,clean,dominant,type Card,type Deck,type Stats} from './cards.ts'
 import {db,useApp,sorting,extraCount,fresh} from './state.tsx'
 import {Picture,Qty,Tile,Empty,ModalBox,SelectBox,toggle,SearchField,cssVar,ColorDot} from './ui.tsx'
-import {probability,pct} from './analysis.ts'
+import {exactDraw,printChance} from './exact.ts'
+import {Adviser} from './Adviser.tsx'
 import horizon from '../public/art/horizon.webp'
 
 function Banner(){
@@ -75,9 +76,12 @@ function Breakdown(){
   const {stats:s,deck,open,launch}=useApp()
   const [goal,setGoal]=useState('start'),[threshold,setThreshold]=useState(1)
   const options:[string,string][]=[['start','零费产能牌'],['trig','含触发的牌'],['raid','突袭牌'],['cost','0–2 费牌'],...s.entries.flatMap(({card:c}):[string,string][]=>c.kind==='AP'?[]:[[c.id,c.name+' · '+displayId(c)]])]
-  const hits=goal==='start'?s.producers:goal==='trig'?s.triggered:goal==='raid'?s.raid:goal==='cost'?s.powers[0]+s.powers[1]+s.powers[2]:deck.cards[goal]||0
   const main=dominant(s)
   const select=options.some(([k])=>goal===k)?goal:'start'
+  const targets=s.entries.map(x=>x.card).filter(c=>c.kind!=='AP'&&(select==='start'?c.cost===0&&c.ap===1&&c.gen>0&&c.kind!=='事件':select==='trig'?!!c.trigger:select==='raid'?c.keywords.includes('突袭'):select==='cost'?c.cost<=2:c.id===select))
+  const hits=targets.reduce((n,c)=>n+deck.cards[c.id],0)
+  const single=exactDraw(s.total,hits,0,7,threshold)
+  const second=exactDraw(s.total,hits,0,7,threshold,0,true)
   const notes=[
     s.total<50?'还差 '+(50-s.total)+' 张主卡。':'主卡组通过 50 张构筑检查。',
     ...(s.total>=20&&s.producers/s.total<.2?['零费产能牌占比偏低，试着加入能在前期提供能量的角色。']:[]),
@@ -90,8 +94,10 @@ function Breakdown(){
     <div className="stat-heading"><b>起手概率</b><small>{s.total} 张中命中 {hits} 张</small></div>
     <div className="row draw-settings">
     <SelectBox value={select} options={options} change={setGoal} label="命中条件"/><SelectBox value={''+threshold} options={[1,2,3,4].map(t=>[String(t),'至少 '+t+' 张'])} change={v=>setThreshold(+v)} label="起手张数"/></div>
-    <div className="odds"><div><b>{pct(probability(s.total,hits,threshold))}</b>起手 7 张</div><div><b>{pct(probability(s.total,hits,threshold,7,true))}</b>未命中后换牌一次</div></div>
+    <div className="odds"><div><b>{printChance(single)}</b>起手 7 张</div><div><b>{printChance(second)}</b>未命中后换牌一次</div></div>
     <p className="hint">按当前主卡数计算，换牌时先放置原手牌。{s.total<14?'牌数不足时不计算。':''}</p>
+    {single&&<p className="hint">起手 {single.fraction}{second?'，可换一次 '+second.fraction:''}</p>}
+    {s.total>0&&<Adviser deck={deck} base={deck} groups={{a:targets.map(c=>c.id),b:[],draw:7,minA:threshold,minB:1,retry:false}}/>}
     <div className="stat-heading"><b>触发分布</b><small>共 {s.triggered} 张</small></div>
     <div className="caps">{LIMITED.map(t=><div key={t}><small>{t}</small><b>{s.triggers[t]} <em>/ 4</em></b></div>)}</div>
     <div className="stat-heading"><b>构筑提醒</b><Lightbulb size={16}/></div>

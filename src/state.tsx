@@ -5,7 +5,17 @@ import {type Card,type Deck,type Print,type Work,type Color,type Kind,type Saved
  makeCatalog,initialDeck,emptyDeck,tally,change,validate,blockReason,clean,rarityRank} from './cards.ts'
 import {parseList,readDeck,title} from './io.ts'
 import {dropPool} from './vault.ts'
+import {gunzipSync,strFromU8} from 'fflate'
+import {installEvidence} from './evidence.ts'
 export const db=makeCatalog(raw,titles)
+const localText=typeof document==='undefined'?null:document.getElementById('localText')
+if(localText?.textContent){
+  const raw=atob(localText.textContent)
+  const bytes=new Uint8Array(raw.length)
+  for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i)
+  installEvidence(db,JSON.parse(strFromU8(gunzipSync(bytes))))
+  localText.remove()
+}
 export type Filter={
   text:string; colors:Color[]; kind:Kind|''; energy:number[]; ap:number[]; triggers:Trigger[]
   rarities:string[]; pack:string; trait:string; skill:string; bp:number; favorite:boolean; added:boolean
@@ -80,8 +90,8 @@ export const makeID=()=>Date.now().toString(36)+'-'+Math.random().toString(36).s
 export function useStudio(unavailable=false){
   const [store,setStore]=useState(restore)
   const [storageError,warnStorage]=useState(firstMessage.error)
-  const [page,pageTo]=useState<Page>('builder')
-  const [arenaRequest,requestMatch]=useState<{deck:Deck;id:string;mode:'auto'|'play';opponent?:Deck}|null>(null)
+  const [page,pageTo]=useState<Page>(()=>document.documentElement.dataset.start==='arena'?'arena':document.documentElement.dataset.start==='lab'?'lab':'builder')
+  const [arenaRequest,requestMatch]=useState<{deck:Deck;id:string;mode:'auto'|'play';opponent?:Deck;compare?:boolean}|null>(null)
   const [labId,labFocus]=useState('')
   const [modelWork,focusModel]=useState<Work|null>(null)
   const goModels=(w:Work)=>{focusModel(w);open('models')}
@@ -110,8 +120,8 @@ export function useStudio(unavailable=false){
   const close=()=>{show(modal==='detail'?from.current.modal:null);setNotice(null)}
   const resetFilters=()=>{refine(fresh);setMore(30);setSort(0)}
   const navigate=(p:Page)=>{pageTo(p);show(null);window.scrollTo(0,0)}
-  const launch=(d:Deck,mode:'auto'|'play'='play',opponent?:Deck)=>{
-    requestMatch({deck:d,mode,id:makeID(),opponent})
+  const launch=(d:Deck,mode:'auto'|'play'='play',opponent?:Deck,compare=false)=>{
+    requestMatch({deck:d,mode,id:makeID(),opponent,compare})
     navigate('arena')
   }
   const goLab=(w:Work)=>{navigate('lab');labFocus(w.id)}

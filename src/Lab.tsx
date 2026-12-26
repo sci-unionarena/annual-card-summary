@@ -4,7 +4,7 @@ import templateURL from '../public/data/template.xlsx'
 import {cardModel} from './model.ts'
 import {db,useApp} from './state.tsx'
 import {ColorDot,Empty,ModalBox,Picture,cssVar} from './ui.tsx'
-import {HUES,MAIN,capacity,displayId,tally,type Card,type Deck,type Work} from './cards.ts'
+import {HUES,MAIN,capacity,displayId,tally,validate,type Card,type Deck,type Work} from './cards.ts'
 import {pct,jointProbability,type Profile} from './analysis.ts'
 import {plansFor,type Plan} from './engines.ts'
 import {compilePool,detect,fieldName,fields,type Field,type PoolReport,type Remap} from './pools.ts'
@@ -13,6 +13,7 @@ import {acceptGroups} from './vault.ts'
 import {parseList} from './io.ts'
 import {sampleRows} from './sample.ts'
 import './lab.css'
+import {DeckTuner,useTune} from './DeckTuner.tsx'
 
 function TemplateLink(){
   return <a href={templateURL} download="全卡表导入模板.xlsx" className="lab-inline"><FileDown size={16}/>下载 Excel 模板</a>
@@ -268,12 +269,13 @@ function PlanActions({p,other}:{p:Plan;other?:Deck}){
   const {keepPlan,load,launch,store}=useApp()
   const {deck}=p
   if(!deck)return null
+  const incomplete=validate(db,deck,true).length>0
   const saved=store.saved.some(s=>s.name===deck.name&&s.series===deck.series&&s.format===deck.format&&JSON.stringify(s.cards)===JSON.stringify(deck.cards))
   return <div className="lab-actions">
-    <button className="btn primary" onClick={()=>load(deck,'已在工坊打开「'+deck.name+'」')}>用这套牌<ArrowRight size={16}/></button>
-    <button className="btn subtle" disabled={saved} onClick={()=>keepPlan(deck)}>{saved?<BookmarkCheck size={16}/>:<Bookmark size={16}/>}{saved?'已保存':'保存方案'}</button>
-    <button className="btn subtle" onClick={()=>launch(deck,'play',other)}><Swords size={16}/>人机练习</button>
-    <button className="btn subtle" onClick={()=>launch(deck,'auto',other)}><Bot size={17}/>AI 自对弈</button>
+    <button disabled={incomplete} className="btn primary" onClick={()=>load(deck,'已在工坊打开「'+deck.name+'」')}>用这套牌<ArrowRight size={16}/></button>
+    <button className="btn subtle" disabled={saved||incomplete} onClick={()=>keepPlan(deck)}>{saved?<BookmarkCheck size={16}/>:<Bookmark size={16}/>}{saved?'已保存':'保存方案'}</button>
+    <button className="btn subtle" disabled={incomplete} onClick={()=>launch(deck,'play',other)}><Swords size={16}/>人机练习</button>
+    <button className="btn subtle" disabled={incomplete} onClick={()=>launch(deck,'auto',other)}><Bot size={17}/>AI 自对弈</button>
   </div>
 }
 function PlanHeader({p,w,other}:{p:Plan;w:Work;other?:Deck}){
@@ -281,7 +283,7 @@ function PlanHeader({p,w,other}:{p:Plan;w:Work;other?:Deck}){
   return <div className="lab-highlight">
     <div className="lab-feature">
       <div className="lab-headline">
-        <div className="lab-kicker"><span><ColorDot color={p.palette}/>{p.mixed?'混色':p.palette==='全'?'通用':p.palette+'色'}</span><span>{p.profile}构筑</span>{stats&&<em><Check size={14}/>50 张</em>}</div>
+        <div className="lab-kicker"><span><ColorDot color={p.palette}/>{p.mixed?'混色':p.palette==='全'?'通用':p.palette+'色'}</span><span>{p.profile}构筑</span>{stats&&<em>{p.deck&&!validate(db,p.deck,true).length&&<Check size={14}/>}{stats.total} 张</em>}</div>
         <h2>{p.label}</h2>
         <p>{w.name} · {p.members.length} 种候选 · {p.pairs.length} 组联动</p>
       </div>
@@ -377,14 +379,18 @@ function PairList({p}:{p:Plan}){
   </div>
 }
 function PlanDetail({p,w,other}:{p:Plan;w:Work;other?:Deck}){
-  const [view,setView]=useState('方案分析')
-  const choices=['方案分析',...(p.deck?['完整牌表']:[]),'体系候选',...(p.pairs.length?['联动关系']:[])]
-  return <section className="lab-detail" style={cssVar('lab-accent',HUES[p.palette])}>
-    <PlanHeader p={p} w={w} other={other}/>
+  const [view,setView]=useState(p.deck?'完整牌表':'方案分析')
+  const edit=useTune(p)
+  const current=edit.deck&&edit.changed?{...p,deck:edit.deck,stats:tally(db,edit.deck)}:p
+  const choices=[...(p.deck?['完整牌表']:[]),'方案分析','体系候选',...(p.pairs.length?['联动关系']:[])]
+  return <section className={'lab-detail'+(view==='完整牌表'?' tune-active':'')} style={cssVar('lab-accent',HUES[p.palette])}>
+    <PlanHeader p={current} w={w} other={other}/>
     <div className="lab-view">
       {choices.map(label=><button key={label} aria-pressed={view===label} onClick={()=>setView(label)}>{label}</button>)}
     </div>
-    {view==='方案分析'?<PlanAnalytics p={p}/>:view==='联动关系'?<PairList p={p}/>:<PlanList p={p} all={view==='体系候选'} key={view}/>}
+    {edit.changed&&view!=='完整牌表'&&<p className="lab-instructions" style={{padding:'10px 20px'}}>以下展示系统原始构筑。上方保存和练习使用你的微调版，实时概率见完整牌表。</p>}
+    <div hidden={view!=='完整牌表'}>{p.deck&&<DeckTuner p={p} w={w} edit={edit}/>}</div>
+    {view==='完整牌表'?null:view==='方案分析'?<PlanAnalytics p={p}/>:view==='联动关系'?<PairList p={p}/>:<PlanList p={p} all={view==='体系候选'} key={view}/>}
   </section>
 }
 
@@ -433,7 +439,7 @@ export function Lab(){
           {plans.map(p=><Candidate key={p.key} p={p} active={p===selected} pick={()=>choosePlan(p.key)}/>)}
         </div>
       </div>
-      <PlanDetail key={selected.key+'-'+profile} p={selected} w={w} other={opponent||undefined}/>
+      <PlanDetail key={w.id+'-'+deck.format+'-'+selected.key+'-'+profile} p={selected} w={w} other={opponent||undefined}/>
     </div>}
     <div className="lab-footnote">
       <p><ShieldCheck size={16}/>构筑按{deck.format==='asia'?'亚洲限卡表':'基础规则'}校验，同一作品内优先组单色，最多展示 12 个方案。触发和复杂技能请核对原文。</p>

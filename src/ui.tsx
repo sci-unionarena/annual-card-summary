@@ -114,7 +114,7 @@ function Art({c,p,small,eager}:{c:Card;p:Print;small:boolean;eager:boolean}){
 
   ]
   const g=emblem(c)
-  const fail=!!(c.sourceId&&!c.official)||tried>=urls.length
+  const fail=!!document.documentElement.dataset.start||!!(c.sourceId&&!c.official)||tried>=urls.length
   return <span className={'picture '+(ready?'ready ':'')+(fail?'no-art ':'')+(small?'tiny-art':'')} ref={root} style={cssVar('ink',HUES[c.color])}>
     {!ready&&<span className="tile-info emblem-info" title="功能示意插图" aria-hidden="true">
       <i className="emblem" style={{backgroundPosition:(g%4)*100/3+'% '+Math.floor(g/4)*50+'%'}}/>

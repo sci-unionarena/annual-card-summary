@@ -1,6 +1,7 @@
 // 棱镜战线 is a standalone deck-profile experiment. The three relays, round
 // economy and abilities below are original. No external card assets or rules.
 import {shuffle} from './analysis.ts'
+import {evidenceFor} from './evidence.ts'
 import {tally,validate,clean,type Card,type Deck,type Catalog} from './cards.ts'
 export const RULE=1
 export const ROUNDS=6
@@ -32,7 +33,7 @@ export const ROLES:Record<Skill,string>={
 }
 export type Token={name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
 export type Force={label:string;series:string;tokens:Token[];custom:boolean;origin:string;recipe:Record<string,number>}
-export type Setup={v:1;sides:Pair<Force>;styles:Pair<Style>;seed:number;first:Side;mode:'auto'|'play';trained:boolean;batch?:string}
+export type Setup={v:1;sides:Pair<Force>;styles:Pair<Style>;seed:number;first:Side;mode:'auto'|'play';trained:boolean;batch?:string;thinking?:boolean}
 export type Field={hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
 export type Board={round:number;turn:Side;focus:Lane;state:Pair<Field>;over:boolean}
 export type Action={token:number;lane:number}
@@ -56,7 +57,24 @@ export function seeded(seed:number){
     return ((x^(x>>>14))>>>0)/4294967296
   }
 }
+// Pick a single practice role. Quoted abilities, costs and life-trigger text
+// cannot establish that an action belongs to this unit.
+export function practiceSignal(c:Card){
+  if(c.kind==='场地')return
+  const body=evidenceFor(c)?.body
+  if(!body)return
+  const table:[string,string,Skill][]=[
+    ['对方','退场','压制'],['对方','BP下降','压制'],['对方','转为休息','压制'],
+    ['己方','查看牌库顶','侦察'],['己方','增加产能','充能'],['己方','抽牌','补给'],
+  ]
+  for(const [owner,label,skill] of table){
+    const span=body.evidence.find(v=>v.field==='actions'&&!v.scope&&v.label===label&&v.owner===owner)
+    if(span)return {skill,reason:'正文 · '+owner+label+(span.optional?'（可选）':'')}
+  }
+}
 export function mappedSkill(c:Card):Skill{
+  const signal=practiceSignal(c)
+  if(signal)return signal.skill
   const text=c.keywords.join(' ')
   if(c.kind==='场地')return '驻留'
   if(/压制|狙击|伤害/.test(text)||c.trigger==='SPECIAL')return '压制'
@@ -76,11 +94,13 @@ export function mappedSkill(c:Card):Skill{
   if(/移动|退场时/.test(text))return '强化'
   return '部署'
 }
-export function toForce(db:Catalog,deck:Deck):Force{
+export function toForce(db:Catalog,deck:Deck,legacy=false):Force{
   if(validate(db,deck,true).length)throw Error('请使用已通过构筑检查的 50 张牌组')
   const tags=new Map<string,number>()
   const work=db.titles.get(deck.series)!
-  const tokens=tally(db,deck).entries.filter(e=>e.card.kind!=='AP').map(({card:c,qty},i):Token=>{
+  const tokens=tally(db,deck).entries.filter(e=>e.card.kind!=='AP').map(({card,qty},i):Token=>{
+    const previous=legacy&&!card.sourceId?evidenceFor(card)?.index:undefined
+    const c=previous?{...card,gen:previous.gen,traits:previous.traits??card.traits}:card
     const skill=mappedSkill(c)
     const cost=Math.max(1,Math.min(6,Math.round(c.cost*.84)+1+Math.max(0,c.ap-1)))
     const bp=c.bp?Math.min(10,Math.round(c.bp/650)):cost

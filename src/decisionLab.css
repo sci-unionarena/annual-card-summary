@@ -1,0 +1,82 @@
+.decision-lab{
+  grid-column:1/-1;
+  min-width:0;
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+}
+.decision-lab :is(header,header>div,.dl-gain,.dl-controls,.dl-setup,.dl-situation){
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.decision-lab header h3 svg,.decision-lab .dl-turn :is(svg,b){color:var(--pr-hi)}
+.decision-lab header>div{font-size:13px;color:#dedee9}
+.decision-lab header>div span{color:var(--pr-sub)}
+.decision-lab header>div b{font-size:18px;color:#fff}
+.decision-lab .dl-setup{
+  padding:9px 0 15px;border-bottom:1px solid var(--pr-line);margin-bottom:18px;
+}
+.decision-lab .dl-setup small{color:#c6c7d8}
+.decision-lab .dl-grid{
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  grid-template-rows:auto 1fr;column-gap:clamp(18px,3cqw,42px);row-gap:15px;
+}
+.decision-lab .dl-inputs,.decision-lab .dl-results{min-width:0}
+.decision-lab .dl-controls{position:relative}
+.decision-lab .dl-controls button{position:absolute;right:0;top:0;font-size:12px}
+.decision-lab .dl-pick{display:grid;position:relative;min-width:0;gap:7px;width:100%}
+.decision-lab .dl-pick>span{font-size:13px;font-weight:550}
+.decision-lab .dl-pick select{
+  font:inherit;font-size:14px;line-height:21px;border-radius:9px;background:#10111b;
+  border:1px solid #414254;padding:10px 36px 10px 12px;
+  width:100%;min-width:0;text-overflow:ellipsis;cursor:pointer;appearance:none;
+}
+.decision-lab .dl-pick select:hover{border-color:#9470da}
+.decision-lab .dl-pick>svg{position:absolute;right:12px;bottom:13px;pointer-events:none;color:var(--pr-sub)}
+.decision-lab .dl-situation{justify-content:flex-start;gap:5px 14px;margin:9px 0 18px;font-size:12px;color:#c0bfd3}
+.decision-lab .dl-situation span:last-child{color:var(--pr-gold)}
+.decision-lab .dl-unit{margin:9px 0 15px}
+.decision-lab .dl-unit b{color:#c7b4f9;font-weight:550;margin-right:9px}
+.decision-lab .dl-notice{display:block}
+.decision-lab .dl-results{
+  grid-area:1/2/3/3;align-self:start;padding:14px 16px;
+  background:#12131d;border:1px solid #323344;border-radius:13px;
+}
+.decision-lab .dl-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.decision-lab .dl-scores>div{
+  padding:10px 6px;display:flex;gap:3px 9px;align-items:center;justify-content:center;
+  flex-wrap:wrap;font-size:12px;background:#212330;border-radius:9px;color:#bfc0d4;
+}
+.decision-lab .dl-scores>div:last-child{background:#302448;color:#d2bffe}
+.decision-lab .dl-scores strong{
+  line-height:1.25;display:block;font-size:25px;color:#f8f7ff;
+  white-space:nowrap;flex-basis:100%;text-align:center;
+}
+.decision-lab .dl-scores small{color:inherit}
+.decision-lab .dl-gain{margin:12px 0 6px;font-size:13px;gap:2px 10px}
+.decision-lab table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:13px}
+.decision-lab :is(th,td){padding:5px 2px;text-align:center;font-weight:500}
+.decision-lab :is(th:first-child,thead th){font-size:12px;color:var(--pr-sub)}
+.decision-lab th:first-child{width:15%}
+.decision-lab th:last-child{width:34%}
+.decision-lab td{border-top:1px solid #ffffff09;white-space:nowrap}
+.decision-lab .dl-peak{background:#342a4b}
+.decision-lab .dl-peak th{color:#d7c4ff}
+.decision-lab .dl-positive{color:#67ded6}
+.decision-lab .dl-negative{color:#ffadb1}
+.decision-lab .dl-results p{display:flex;gap:6px;margin-top:11px;color:#c0c1d4}
+.decision-lab .dl-turn svg{flex:none;margin-top:3px}
+.decision-lab .dl-action{align-self:start}
+.decision-lab .dl-action .btn{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:40px}
+.decision-lab .dl-idle{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+@container (max-width:740px){
+  .decision-lab .dl-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .decision-lab .dl-results{grid-area:auto;padding:12px 9px}
+  .decision-lab .dl-action .btn{width:100%}
+  .decision-lab .dl-setup{padding-bottom:12px;margin-bottom:14px}
+}
+@container (max-width:375px){
+  .decision-lab header>div{gap:5px}
+  .decision-lab header>div b{font-size:15px}
+  .decision-lab .dl-situation{gap:5px 9px}
+  .decision-lab .dl-scores strong{font-size:22px}
+  .decision-lab .dl-gain small{display:none}
+}

@@ -12,18 +12,21 @@ import {plansFor} from './engines.ts'
 import {download} from './io.ts'
 import {editRows,listRows} from './vault.ts'
 import {
-  PASS,ROUNDS,RULE,SITES,STYLES,apply,awardAt,describe,instructions,lanes,legal,other,place,
+  PASS,ROUNDS,RULE,SITES,STYLES,apply,awardAt,describe,instructions,lanes,legal,other,place,practiceSignal,
   reconstruct,resultOf,sameAction,scores,seats,toForce,type Action,type Board,type Force,type Frame,
   type Pair,type RecordGame,type Setup,type Side,type Step,type Style,type Token,
 } from './battle.ts'
 import {rank,lesson,simulate,type Lesson,type Advice} from './coach.ts'
+import {League} from './League.tsx'
+import {DecisionLab} from './DecisionLab.tsx'
+import {tacticalRank} from './tactical.ts'
 import {ArenaReport} from './ArenaReport.tsx'
 import {rememberForce} from './arenaReport.ts'
 import './arena.css'
 
 type Mode=Setup['mode']
-type View='lobby'|'game'|'records'|'lessons'
-type Config={styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side}
+type View='lobby'|'game'|'records'|'lessons'|'league'
+type Config={thinking:boolean;styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side}
 type Option={deck:Deck;source:string;key:string}
 type Challenge={deck:Deck;opponent?:Deck}
 type Pending={id:string;game:RecordGame;guide:boolean}
@@ -72,16 +75,16 @@ function saveCSV(games:RecordGame[]){
     const s=String(v)
     return '"'+(/^[\s]*[=+@\-\t\r]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'
   }
-  const items=[['时间','模式','A 方','A 卡组','A 策略','B 方','B 卡组','B 策略','先手','A 得分','B 得分','结果','行动数','纠正动作','应用指导','随机种子','对局标识','批次'],
+  const items=[['时间','模式','A 方','A 卡组','A 策略','B 方','B 卡组','B 策略','先手','A 得分','B 得分','结果','行动数','纠正动作','应用指导','随机种子','对局标识','批次','思考方式'],
     ...games.map(g=>{
       const {sides:[a,b],styles,first,seed,mode,batch,trained}=g.setup
       return [new Date(g.date).toISOString(),label(mode),a.series,a.label,styles[0],b.series,b.label,styles[1],first?'B':'A',...g.score,outcome(g),
-        g.steps.length,g.steps.filter(v=>v.by==='coach').length,trained?'开启':'关闭',seed,g.id,batch||'']
+        g.steps.length,g.steps.filter(v=>v.by==='coach').length,trained?'开启':'关闭',seed,g.id,batch||'',g.setup.thinking?'深思':'标准']
     })]
   download('棱镜战线-战绩.csv','\ufeff'+items.map(r=>r.map(safe).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 }
 
-function available(deck:Deck,item:Challenge|null,saved:Deck[]){
+function available(deck:Deck,item:Challenge|null,saved:Deck[],pools:string[]){
   const all:Option[]=[],seen=new Set<string>()
   const register=(d:Deck|undefined,source:string)=>{
     if(!d||validate(db,d,true).length)return
@@ -98,7 +101,7 @@ function available(deck:Deck,item:Challenge|null,saved:Deck[]){
     const built=fill(db,deck,color)??fill(db,deck,color,'均衡',{mixed:true})
     if(built)register(built.deck,'草稿补全')
   }
-  const works=new Set([item?.deck.series,item?.opponent?.series,deck.series])
+  const works=new Set([item?.deck.series,item?.opponent?.series,deck.series,...pools])
   for(const id of works){
     const work=id&&db.titles.get(id)
     if(work)for(const p of plansFor(db,work,deck.format))if(p.deck)register(p.deck,'自动组牌')
@@ -111,7 +114,10 @@ function available(deck:Deck,item:Challenge|null,saved:Deck[]){
 export function Arena(){
   const {store,deck,page,modal,alert,arenaRequest,requestMatch}=useApp()
   const [view,setView]=useState<View>('lobby')
-  const [config,setConfig]=useState<Config>({mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false})
+  const [config,setConfig]=useState<Config>({thinking:false,mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false})
+  const [playingLeague,leagueRunning]=useState(false)
+  const [returnTo,rememberPage]=useState<'league'|'records'>('records')
+  const [poolIds,selectPools]=useState<string[]>([])
   const [challenge,setChallenge]=useState<Challenge|null>(arenaRequest)
   const [choose,setChoose]=useState<Pair<string>>(['',''])
   const [loaded,setLoaded]=useState(false)
@@ -131,11 +137,22 @@ export function Arena(){
   const visible=useRef(active)
   visible.current=active
   const live=useMemo(()=>isLive(game),[game])
-  const opts=useMemo(()=>available(deck,challenge,store.saved),[deck,challenge,store.saved,db.works.length])
+  const opts=useMemo(()=>available(deck,challenge,store.saved,poolIds),[deck,challenge,store.saved,db.works.length,poolIds])
   const firstChoice=opts.find(o=>o.key===choose[0])??opts[0]
   const secondChoice=opts.find(o=>o.key===choose[1])??opts.find(o=>o.key!==firstChoice?.key)??firstChoice
   const choices:Pair<Option>=[firstChoice,secondChoice]
   function failure(){warn(true)}
+  async function saveLeagueGames(games:RecordGame[]){
+    setRecords(old=>[...games,...old])
+    try{await editRows('matches',games)}catch{failure()}
+  }
+  function pickPool(side:Side,id:string){
+    const pools=Array.from(new Set([...poolIds,id]))
+    const item=available(deck,challenge,store.saved,pools).find(o=>o.deck.series===id)
+    if(!item){alert('该作品目前没有足够的合法主卡。');return}
+    selectPools(pools)
+    setChoose(replace([firstChoice.key,secondChoice.key],side,item.key))
+  }
   useEffect(()=>{
     let here=true
     void Promise.allSettled([listRows<RecordGame>('matches'),listRows<Lesson>('lessons'),listRows<Pending>('scratch')]).then(([m,l,p])=>{
@@ -158,18 +175,19 @@ export function Arena(){
     return ()=>{here=false}
   },[])
   useEffect(()=>{
-    if(!active||!arenaRequest||batch)return
+    if(!active||!arenaRequest||batch||playingLeague)return
     setChallenge(arenaRequest);setView('lobby');setReplay(null)
-    setConfig(c=>({...c,mode:arenaRequest.mode,count:1}))
+    setConfig(c=>arenaRequest.compare?{...c,mode:'auto',count:50,first:0,styles:['均衡','均衡'],trained:false,guide:false}:{...c,mode:arenaRequest.mode,count:1})
     setChoose([deckKey(arenaRequest.deck),arenaRequest.opponent?deckKey(arenaRequest.opponent):''])
     requestMatch(null)
-  },[arenaRequest,active,batch])
+  },[arenaRequest,active,batch,playingLeague])
   function go(v:View){
     setView(v);setReplay(null);show(null);setAutoplay(false);screenTop()
     if(v==='records')setFilter('')
   }
   function resume(){go('game')}
   function watch(g:RecordGame,at=0){
+    rememberPage(view==='league'?'league':'records')
     setAutoplay(false);setReplay({game:g,at});setView('game');screenTop()
   }
   function saveScratch(g:RecordGame,teaching:boolean){
@@ -234,7 +252,7 @@ export function Arena(){
   function launch(){
     if(!loaded||batch||!choices.every(Boolean))return
     if(choices.some(c=>validate(db,c.deck,true).length)){alert('卡池已变动，请重新选择有效卡组');return}
-    const s:Setup={v:RULE,mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
+    const s:Setup={v:RULE,thinking:config.thinking&&!(config.mode==='auto'&&config.count>1),mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
       sides:[rememberForce(db,choices[0].deck),rememberForce(db,choices[1].deck)]}
     if(config.mode==='auto'&&config.count>1)void runMany(s,config.count)
     else protect(()=>start(s,config.guide))
@@ -255,17 +273,18 @@ export function Arena(){
   }
   const removeAsk=(item:DeleteAsk)=>show({name:'remove',item})
   const match=replay?.game??game
-  const tabs=[['lobby','对局设置',Swords],['records','对局记录',History],['lessons','指导记录',GraduationCap]] as const
+  const tabs=[['lobby','对局设置',Swords],['league','循环赛',Trophy],['records','对局记录',History],['lessons','指导记录',GraduationCap]] as const
   return <section className="prism">
     <div className="prism-head">
-      {view==='game'?<button className="prism-text" onClick={()=>replay?setView('records'):go('lobby')}><ArrowLeft size={17}/>{replay?'返回记录':live?'暂停并返回':'返回设置'}</button>:<h1>对局室</h1>}
-      {view!=='game'&&<div className="prism-tabs">{tabs.map(([v,t,Icon])=><button key={v} disabled={!!batch} onClick={()=>go(v)} aria-current={v===view?'page':undefined}><Icon size={16}/>{t}{v!=='lobby'&&<span>{v==='records'?records.length:lessons.length}</span>}</button>)}</div>}
+      {view==='game'?<button className="prism-text" onClick={()=>replay?setView(returnTo):go('lobby')}><ArrowLeft size={17}/>{replay?(returnTo==='league'?'返回循环赛':'返回记录'):live?'暂停并返回':'返回设置'}</button>:<h1>对局室</h1>}
+      {view!=='game'&&<div className="prism-tabs">{tabs.map(([v,t,Icon])=><button key={v} disabled={!!batch||playingLeague||!loaded} onClick={()=>go(v)} aria-current={v===view?'page':undefined}><Icon size={16}/>{t}{(v==='records'||v==='lessons')&&<span>{v==='records'?records.length:lessons.length}</span>}</button>)}</div>}
       <button className="prism-text prism-guide" onClick={()=>show({name:'guide'})}><CircleHelp size={17}/>练习规则</button>
     </div>
     {offline&&<p className="prism-warning"><CloudOff size={17}/>本地记录读取或保存失败。请在关闭页面前导出需要保留的战绩。</p>}
+    {view==='league'&&<League options={opts} lessons={lessons} records={records} watch={watch} onAdd={saveLeagueGames} busy={leagueRunning}/>}
     {view==='lobby'&&<>
       {live&&game&&!batch&&<div className="prism-resume"><Clock3 size={16}/><span>未结束 · {desc(game)} · 已走 {game.steps.length} 步</span><button onClick={resume}>继续对局 <ArrowRight size={15}/></button></div>}
-      <Lobby {...{opts,choices,config,setConfig,batch,launch,records,lessons,watch,loaded}}
+      <Lobby {...{opts,pickPool,choices,config,setConfig,batch,launch,records,lessons,watch,loaded}}
         onRecords={()=>go('records')} onLearn={()=>go('lessons')}
         change={(i,key)=>setChoose(replace([firstChoice.key,secondChoice.key],i,key))}
         swap={()=>{setChoose([secondChoice.key,firstChoice.key]);setConfig({...config,styles:flip(config.styles)})}}
@@ -289,11 +308,11 @@ function Switch({value,toggle,children,sub}:{value:boolean;toggle:(v:boolean)=>v
 }
 
 type LobbyProps={
-  opts:Option[];choices:Pair<Option>;config:Config;setConfig:(c:Config)=>void
+  pickPool:(i:Side,work:string)=>void;opts:Option[];choices:Pair<Option>;config:Config;setConfig:(c:Config)=>void
   change:(i:Side,k:string)=>void;swap:()=>void;launch:()=>void;openUnit:(f:Force)=>void;batch:Progress|null;stop:()=>void
   records:RecordGame[];lessons:Lesson[];watch:(g:RecordGame)=>void;onRecords:()=>void;onLearn:()=>void;loaded:boolean
 }
-function Lobby({opts,choices,config,setConfig,change,swap,launch,openUnit,batch,stop,records,lessons,watch,onRecords,onLearn,loaded}:LobbyProps){
+function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUnit,batch,stop,records,lessons,watch,onRecords,onLearn,loaded}:LobbyProps){
   const {mode,styles,trained,first,guide}=config
   const auto=mode==='auto',many=auto&&config.count>1
   const summary=matchStats(records.filter(g=>g.setup.mode===mode))
@@ -316,9 +335,14 @@ function Lobby({opts,choices,config,setConfig,change,swap,launch,openUnit,batch,
               <div className="prism-role"><span className="prism-avatar">{!auto&&!i?<UserRound/>:<Bot/>}</span><span>{role}<small>{work.name}</small></span>
                 <button className="prism-text" onClick={()=>openUnit(toForce(db,opt.deck))}><Eye size={15}/>映射</button>
               </div>
+              <label className="prism-pick"><span>作品</span>
+                <span><select aria-label={role+'作品'} value={work.id} onChange={e=>pickPool(i,e.target.value)}>
+                  {db.works.filter(w=>w.available||w.id===work.id||opts.some(o=>o.deck.series===w.id)).map(w=><option value={w.id} key={w.id}>{w.name} · {w.id}</option>)}
+                </select><ChevronDown size={16}/></span>
+              </label>
               <label className="prism-pick"><span>卡组 <small>{opt.source}</small></span>
                 <span><select aria-label={role+'卡组'} value={opt.key} onChange={e=>change(i,e.target.value)}>
-                  {opts.map((o,index)=><option key={o.key} value={o.key}>{o.deck.name}{o.key===opt.key?'':' · '+db.titles.get(o.deck.series)?.name+' / '+o.source+' '+(index+1)}</option>)}
+                  {opts.filter(o=>o.deck.series===work.id).map((o,index)=><option key={o.key} value={o.key}>{o.deck.name}{o.key===opt.key?'':' · '+db.titles.get(o.deck.series)?.name+' / '+o.source+' '+(index+1)}</option>)}
                 </select><ChevronDown size={16}/></span>
               </label>
               <div className="prism-pick"><span>{!auto&&!i?'建议风格':'AI 风格'}</span>
@@ -335,9 +359,10 @@ function Lobby({opts,choices,config,setConfig,change,swap,launch,openUnit,batch,
           </div></div>}
           {!many?<div className="prism-pick"><span>第一轮先手</span><div className="prism-choices">
             {seats.map(i=><button key={i} aria-pressed={first===i} onClick={()=>patch({first:i})}>{auto?(i?'AI B':'AI A'):heading[i]}</button>)}
-          </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>每两局沿用同一组起手牌并交换先后手，批量模式自动完成全部行动。</p>}
+          </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>批量使用标准 AI。每两局沿用同一组起手牌并交换先后手。</p>}
           {!many&&<Switch value={guide} toggle={v=>patch({guide:v})} sub="在每次 AI 出牌前暂停，允许你纠正">指导 AI</Switch>}
         </div>
+        {!many&&<Switch value={config.thinking} toggle={v=>patch({thinking:v})} sub="从公开牌表估算应对。人机建议和本局 AI 同时生效">深思模式</Switch>}
         <Switch value={trained} toggle={v=>patch({trained:v})} sub={lessons.length?'已有 '+lessons.length+' 条指导，会影响相似局面的选择':'纠正会保存在本机，供相似局面参考'}>应用指导记录</Switch>
       </fieldset>
       {batch?<div className="prism-progress" role="status"><span>正在对弈 {batch.done} / {batch.goal} 局</span><progress max={batch.goal} value={batch.done}/><button className="btn subtle" onClick={stop}><Square size={14}/>停止</button></div>:
@@ -392,7 +417,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
   const end=b.over,me=isMe(b,s)
   const coach=guide&&!me&&!end&&!replay
   const input=!end&&!replay&&(me||coach)
-  const predictions=useMemo(()=>end||replay?[]:rank(s,b,lessons),[b,s,lessons,replay])
+  const predictions=useMemo(()=>end||replay?[]:(s.thinking?tacticalRank:rank)(s,b,lessons),[b,s,lessons,replay])
   const best:Advice|undefined=predictions[0]
   const party=auto||replay||coach?t:0
   const side=b.state[party],tokens=s.sides[party].tokens
@@ -413,7 +438,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
     const moves=steps.slice()
     let board=b
     while(!board.over){
-      const m=rank(s,board,lessons,false)[0]
+      const m=(s.thinking?tacticalRank:rank)(s,board,lessons,false)[0]
       const move:Step={...m.a,by:'ai',trained:m.bias>.01}
       moves.push(move)
       board=apply(s,board,move).board
@@ -466,7 +491,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
   return <div className="prism-match">
     <section className="prism-field">
       <div className="prism-matchtop">
-        <b><span>{replay?'对局回放':label(s.mode)}</span><small>第 {b.round} / {ROUNDS} 轮</small></b>
+        <b><span>{replay?'对局回放':label(s.mode)}</span><small>第 {b.round} / {ROUNDS} 轮{s.thinking?' · 深思':''}</small></b>
         {(!end&&!replay)&&<Switch value={guide} toggle={toggleGuide}><GraduationCap size={17}/>指导 AI</Switch>}
         {replay&&<small>{stamp(game.date)}</small>}
         {!replay&&end&&<button className="prism-text" onClick={()=>watch(game)}><Play size={14}/>逐步回放</button>}
@@ -551,7 +576,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
             </button>
           })}
         </div>
-        {card&&<div className="prism-tip"><b>{card.name} · {card.skill}</b> {instructions[card.skill]} {!chosen&&<strong>能量不足</strong>}</div>}
+        {card&&<div className="prism-tip"><b>{card.name} · {card.skill}</b> {instructions[card.skill]} {!chosen&&<strong>能量不足</strong>} <small>{db.byId.has(card.key)?displayId(db.byId.get(card.key)!):card.key}</small></div>}
         {input&&<div className="prism-buttons">
           <span>{armed&&pick?(pick.token<0?'结束本轮':describe(s,t,pick)):canPass?'能量不足，可结束本轮':chosen?'请选择上方战线':coach?'选其他手牌和战线即可纠正':'先选手牌，再选战线'}</span>
           {me?<button className="prism-text" onClick={()=>prompt(!hint)} aria-expanded={hint}><Lightbulb size={16}/>{hint?'收起建议':'AI 建议'}</button>:null}
@@ -587,6 +612,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
         </div>
       </div>
     </aside>
+    {replay&&<DecisionLab game={game} pos={pos} lessons={lessons} onFork={steps=>correct({...s,mode:'play'},steps)}/>}
   </div>
 }
 
@@ -720,10 +746,11 @@ function Popup({pop,close,remove}:{pop:Pop;close:()=>void;remove:(ask:DeleteAsk)
         {Object.entries(instructions).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}
       </>:pop.name==='units'?<>
         <p>{pop.force.series} · {pop.force.label} · 50 张</p>
-        <p>费用与 AP 折算为 1 至 6 点能量，战力由 BP、费用和类型估算。每张牌仅映射一个技能。官方索引卡以战术代号参战。</p>
+        <p>费用与 AP 折算为 1 至 6 点能量，战力由 BP、费用和类型估算。每张牌仅映射一个练习技能，优先采用正文中归属明确的资源或压制动作。时点、代价和完整效果不在本练习中执行。</p>
         {pop.force.tokens.map(t=><div key={t.key} style={unitHue(t)} className="prism-unit">
           <div><b>{t.name} × {t.count}</b><span><Zap size={14}/>{t.cost} <ChevronsUp size={14}/>{t.power}</span></div>
           <small>{db.byId.has(t.key)?displayId(db.byId.get(t.key)!):t.key} · {t.skill} · {instructions[t.skill]}</small>
+          <small>依据　{db.byId.has(t.key)&&practiceSignal(db.byId.get(t.key)!)?.reason||'类型、关键词、触发或基础参数'}</small>
         </div>)}
       </>:<>
         <p>{pop.name==='remove'?pop.item.text+' 删除后无法恢复。':'开始后，当前未完成的练习会被新局替换。已经保存的战绩和指导记录不会改变。'}</p>

@@ -1,8 +1,29 @@
 import { build, context } from 'esbuild'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
+import {createHash} from 'node:crypto'
+import {dirname} from 'node:path'
 import { join } from 'node:path'
 const dev=process.argv.includes('--watch')
+const studio=process.argv.includes('--studio')
+let embedded=''
+if(studio){
+  const file=process.env.UA_CARD_TEXT
+  if(!file)throw Error('请将 UA_CARD_TEXT 指向完整的 card-text.jsonl')
+  const bytes=await readFile(file)
+  const verification=JSON.parse(await readFile(join(dirname(file),'audit.json'),'utf8'))
+  if(verification.missing.length||createHash('sha256').update(bytes).digest('hex')!==verification.sha256)
+    throw Error('卡文批次校验失败')
+  const data=bytes.toString('utf8').trimEnd().split('\n').map(line=>{
+    const x=JSON.parse(line)
+    delete x.references
+    delete x.index.prints
+    delete x.index.keywords
+    if(x.raid)delete x.raid.groups
+    return x
+  })
+  embedded=gzipSync(JSON.stringify(data),{level:9}).toString('base64')
+}
 await mkdir('dist',{recursive:true})
 const suffix=`<noscript>请打开浏览器的 JavaScript 来使用组牌工坊。</noscript>`
 const fonts=[['inter',400],['inter',500],['inter',600],['inter',700],['barlow-condensed',600],['barlow-condensed',700]]
@@ -17,8 +38,15 @@ async function assemble(result){
   const js=result.outputFiles.find(f=>f.path.endsWith('.js')).text.replace(/<\/script/gi,'<\\/script')
   const css=result.outputFiles.find(f=>f.path.endsWith('.css')).text
   // Use replacement functions: '$&' in the app is data, not a substitution.
-  const data=markup.replace('<!--styles-->',()=>'<style>'+fc+css+'</style>').replace('<!--app-->',()=>suffix+'<script>'+js+'</script>')
+  const payload=embedded?'<script type="application/octet-stream" id="localText">'+embedded+'</script>':''
+  const data=markup.replace('<!--styles-->',()=>'<style>'+fc+css+'</style>').replace('<!--app-->',()=>suffix+payload+'<script>'+js+'</script>')
     .replace('<!--licenses-->',()=>'<!--\n'+licenses.join('\n').replaceAll('--','—')+'\n-->')
+  if(studio){
+    await writeFile('dist/arena.html',data.replace('<html lang="zh-CN"','<html data-start="arena" lang="zh-CN"'))
+    await writeFile('dist/lab.html',data.replace('<html lang="zh-CN"','<html data-start="lab" lang="zh-CN"'))
+    console.log('Built offline practice and deck editor',Buffer.byteLength(data),'bytes')
+    return
+  }
   await writeFile('dist/.index.tmp',data)
   await rename('dist/.index.tmp','dist/index.html')
   const zipped=gzipSync(data,{level:8})

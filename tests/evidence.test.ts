@@ -117,3 +117,26 @@ test('分区查询和反向底座索引可用，Unicode 位置与原文一致',(
     assert.equal(sql.prepare("SELECT excerpt FROM mentions WHERE section='触发'").get()!.excerpt,'抽牌')
   }finally{sql.close()}
 })
+
+test('练习技能使用己方资源或对方受影响动作，忽略引用、触发动作和错误的归属',async()=>{
+  const {mappedSkill,practiceSignal}=await import('../src/battle.ts')
+  for(const [owner,label,expected] of [
+    ['己方','抽牌','补给'],['对方','抽牌',null],['己方','退场',null],['对方','退场','压制'],
+    ['己方','查看牌库顶','侦察'],['己方','增加产能','充能'],['对方','增加产能',null],
+    ['对方','转为休息','压制'],['对方','BP下降','压制']
+  ] as const){
+    const {db,items,a,b}=sample()
+    for(const r of [a,b]){
+      r.body=fact(label,0,label.length,owner)
+      r.detail.effect=label
+      r.status='effect_only'
+    }
+    b.body!.evidence[0].scope='引用'
+    installEvidence(db,items)
+    const [main,quoted,life]=db.all
+    assert.equal(practiceSignal(main)?.skill??null,expected)
+    assert.equal(mappedSkill(main),expected??'突进')
+    assert.equal(practiceSignal(quoted),undefined)
+    assert.equal(practiceSignal(life),undefined)
+  }
+})

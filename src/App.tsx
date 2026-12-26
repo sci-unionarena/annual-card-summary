@@ -14,6 +14,8 @@ function App({error}:{error:string}){
   const state=useStudio(!!error)
   const {page,modal,deck,storageError,poolError}=state
   const [seen,setSeen]=useState(false)
+  const [keepLab,keep]=useState(false)
+  useEffect(()=>{if(page==='lab')keep(true)},[page])
   useEffect(()=>{if(page==='arena')setSeen(true)},[page])
   useEffect(()=>{
     document.title='携战之境 · '+({builder:'组牌工坊',shelf:'我的卡组',arena:'对局室',favorites:'我的收藏',lab:'智能组牌'})[page]
@@ -21,7 +23,8 @@ function App({error}:{error:string}){
   return <Workspace.Provider value={state}>
     <Header/>
     {(error||storageError||poolError)&&<div role="alert" className="storage-warning">{error||storageError||poolError}</div>}
-    {page==='builder'?<Builder/>:page!=='arena'&&<main className="frame subpage">{page==='favorites'?<Favorites/>:page==='lab'?<Lab/>:<Shelf/>}</main>}
+    {page==='builder'?<Builder/>:(page==='favorites'||page==='shelf')&&<main className="frame subpage">{page==='favorites'?<Favorites/>:<Shelf/>}</main>}
+    {(keepLab||page==='lab')&&<main className="frame subpage" hidden={page!=='lab'}><Lab/></main>}
     {(seen||page==='arena')&&<main className="frame subpage" hidden={page!=='arena'}><Arena/></main>}
     {modal==='deck'?<ModalBox className="dock-modal" title="当前卡组"><DeckPanel mobile/></ModalBox>:modal==='models'?<Models/>:modal==='import'?<ImportDialog/>:modal?<Dialogs key={modal}/>:null}
     <Notice/>

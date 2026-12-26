@@ -30,7 +30,10 @@ export function recoverDeck(db:Catalog,f:DeckSnapshot):{deck:Deck|null;status:st
   const d:Deck={series:f.origin,name:f.label,cards:{...f.recipe},format:f.original?.format??'asia',art:{...f.original?.art}}
   const problems=validate(db,d,true)
   if(problems.length)return {deck:null,status:'构筑校验未通过。'+problems[0]+(f.original?'':'。旧记录按亚洲限卡规则核对。')}
-  if(signature(f)!==signature(toForce(db,d)))return {deck:null,status:'当前卡池与战斗快照中的单位映射不同。请检查是否导入了原版卡表。'}
+  if(signature(f)!==signature(toForce(db,d))){
+    if(signature(f)===signature(toForce(db,d,true)))return {deck:d,status:'已按历史快照还原数量。新对局会使用当前卡文的技能映射，原回放保留旧规则。'}
+    return {deck:null,status:'当前卡池与战斗快照中的单位映射不同。请检查是否导入了原版卡表。'}
+  }
   return {deck:d,status:f.original?'沿用最近一次出场的卡组名、卡牌版本和构筑规则。':'早期记录按卡号与数量还原，使用亚洲限卡规则和默认版本。'}
 }
 const tally=()=>({n:0,wins:0,draws:0,scored:0,against:0})
@@ -75,7 +78,7 @@ export function analyzeGames(games:RecordGame[]){
       const d=actors[i],j=other(i)
       d.names.add(setup.sides[i].label)
       d.opponents.add(keys[j])
-      d.styles.add(setup.mode==='play'&&i===0?'玩家':setup.styles[i])
+      d.styles.add(setup.mode==='play'&&i===0?'玩家':setup.styles[i]+(setup.thinking?' · 深思':''))
       d.seeds.add(setup.seed)
       if(setup.mode==='play'&&i===0)d.human++
       if(keys[i]===keys[j]&&i===0)d.mirrors++

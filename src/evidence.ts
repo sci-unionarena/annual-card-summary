@@ -1,4 +1,4 @@
-// An optional local layer. Only the CLI loads this file. Keep the public index,
+// Optional evidence for the CLI or a locally assembled studio. Keep the public index,
 // offline labels, authoritative fields and user-provided text independent.
 import {clean,type Card,type Catalog} from './cards.ts'
 import type {Clause} from './model.ts'
@@ -9,7 +9,7 @@ type Span={field:Tag;label:string;start:number;end:number;owner?:string;optional
 type Facts=Record<Tag,string[]>&{review:boolean;evidence:Span[]}
 export type Evidence={
   id:string;name:string;language:'tc'|'jp';work:string;type:Card['kind']
-  index:{cost:number;ap:number;bp:number;gen:number;color:string;triggerType:string}
+  index:{cost:number;ap:number;bp:number;gen:number;color:string;triggerType:string;traits?:string[]}
   status:'both'|'effect_only'|'trigger_only'|'neither'
   detail:{id:string;printing:string;effect:string;trigger:string;url:string;collected?:string;generatedEnergy:string;attribute:string}
   body:Facts|null;life:Facts|null;review:string[]
@@ -44,7 +44,7 @@ export function installEvidence(db:Catalog,rows:Evidence[],allowPartial=false){
     const print=c.prints.find(p=>p.code===d.printing)
     if(!print||!['tc','jp'].includes(r.language)||(r.language==='tc'&&!print.tc)||
       page.origin!=='https://www.unionarena-tcg.com'||page.pathname!=='/'+r.language+'/cardlist/detail_iframe.php'||
-      page.searchParams.get('card_no')!==d.printing||page.searchParams.size!==1)
+      page.searchParams.get('card_no')!==d.printing||Array.from(page.searchParams).length!==1)
       throw Error('卡文来源与印刷编号不符　'+r.id)
     const status=rawText(d.effect)?(rawText(d.trigger)?'both':'effect_only'):(rawText(d.trigger)?'trigger_only':'neither')
     if(status!==r.status||!checkedSignals(r.body,d.effect)||!checkedSignals(r.life,d.trigger))

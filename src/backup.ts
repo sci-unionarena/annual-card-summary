@@ -138,15 +138,16 @@ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
   }
   requireValid(ap<=3,'行动点卡超出限制')
   if(work){
-    const canonical=toForce(db,{series:f.origin,name:f.label,format:f.original?.format??'basic',cards:main,art:{}})
-    requireValid(same(canonical.tokens,f.tokens),'对局快照与卡牌数据不一致')
+    const d:Deck={series:f.origin,name:f.label,format:f.original?.format??'basic',cards:main,art:{}}
+    requireValid(same(toForce(db,d).tokens,f.tokens)||same(toForce(db,d,true).tokens,f.tokens),'对局快照与卡牌数据不一致')
   }
 }
 function checkGame(db:Catalog,g:RecordGame,over:boolean){
   keys(g,'id date setup steps score title')
   stamp(g)
   const s=g.setup
-  keys(s,'v sides styles seed first mode trained batch')
+  keys(s,'v sides styles seed first mode trained batch thinking')
+  requireValid(absent(s.thinking)||bool(s.thinking),'AI 思考选项无效')
   requireValid(s.v===RULE&&(s.mode==='play'||s.mode==='auto')&&bool(s.trained)&&number(s.first,1)&&number(s.seed,4294967295)&&(absent(s.batch)||id(s.batch)),'对局设置有误')
   requireValid(list(s.styles,2,2)&&s.styles.every(v=>STYLES.includes(v))&&list(s.sides,2,2)&&list(g.steps,ROUNDS*4)&&list(g.score,2,2)&&(absent(g.title)||isText(g.title,180)),'对局结构不正确')
   for(const f of s.sides)checkForce(db,f)

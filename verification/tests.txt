@@ -1,0 +1,50 @@
+
+> ua-deck-studio@1.0.0 test
+> node --experimental-strip-types --test --test-isolation=none tests/*.test.ts
+
+✔ 迁移前严格验证卡池、牌组、收藏、完赛快照、指导和未完成的对局，预览不修改数据库 (47.09798ms)
+✔ 同编号不同内容保留两份，编辑中草稿另存，重复合并不产生重复项 (21.422543ms)
+✔ 导入会拒绝错版、重复编号、非法牌数、无效引用、篡改后的卡池和无法复现的对局 (130.089507ms)
+✔ 自定义卡池移除后，无需重新安装该卡池仍可迁移独立对局快照 (7.83955ms)
+✔ 官网牌组与默认草稿同样支持备份恢复 (150.584915ms)
+✔ 兼容带构筑规则与异画的战绩，拒绝无效版本或未知规则 (21.130893ms)
+✔ 已完赛的备份与本机未完对局同编号时，保护现有继续对局入口 (9.38536ms)
+✔ 重载后存档 JSON 字段顺序变化时不重复导入 (2.339656ms)
+✔ opening shuffle is stable for the replay version and contains each physical card exactly once (3.889967ms)
+✔ only affordable hand cards can be played and duplicate copies give one choice per lane (1.393032ms)
+✔ focus rotates, ties do not score and six resolved rounds terminate the game (1.027447ms)
+✔ tactical effects change only their stated lanes and conditions (6.208039ms)
+✔ supply draws the top card and scouting only examines the top three (3.118669ms)
+✔ guard and relay carry over exactly one round, including extra energy (0.341339ms)
+✔ recommendations, including coaching, are invariant to both hidden deck orders and opponent hand (9.963569ms)
+✔ a correction is learned by position, disabled on request and bounded outside that position (5.786832ms)
+✔ imported profiles play a full game, and serialized replay is independent of later coaching (61.699294ms)
+✔ when the opponent has finished the final round the last move maximizes actual score difference (13.550972ms)
+✔ 中文解读覆盖 188 张，正文与触发区分，并保留无正文信息 (45.123122ms)
+✔ 否定、时机、效果正文互不冒充，三档移除区条件可独立提取 (0.254708ms)
+✔ 凯尔希的收回和展开使用不同目标，不把目标消耗视为额外支付 (0.205991ms)
+✔ 属性条件提取支持英文、数字后缀，排除战力增减值 (0.191618ms)
+✔ 自定义卡效原文、单独触发说明、特征和点名关系可搜索且同组构筑有效 (15.602147ms)
+✔ 官方卡号导入可回填已有简析，用户效果优先且与官网卡池隔离 (1.674282ms)
+✔ 联动同抽概率与小卡组逐组合枚举一致 (0.567528ms)
+✔ 表格文本支持 BOM、引号内换行、逗号及成对的双引号 (1.094751ms)
+✔ 识别剪贴板、分号表格、UTF-16、GB18030 与小型纯文本文件 (4.21867ms)
+✔ Excel 稀疏列、说明行和手动映射均保持正确的列索引 (0.469749ms)
+✔ JSON 支持卡牌数组、嵌套对象、二维数组，保留多特征与效果字段 (0.73377ms)
+✔ 中文繁体、英文和日文表头，按作品分池并略过说明页 (0.774532ms)
+✔ 同卡号合并持有量，错误行保留原始位置，0 库存不能进组 (0.63675ms)
+✔ 已知官网卡号补齐字段，库存不覆盖亚洲限卡上限 (0.616071ms)
+✔ 固定卡号重排行后重用同一卡池，变更文本后建立新版本 (6.463572ms)
+✔ 示例卡池识别三支队伍、显式点名、主题密度和合法 50 张构筑 (100.02276ms)
+✔ 卡量不足时不伪造满组，单色不足时只在同作品内补齐 (19.59502ms)
+✔ 自定义体系、AP 卡与单套导出回读 (2.293594ms)
+✔ 官方牌表、异画、中文名称、数量后缀与 URL 均可读取 (3.662575ms)
+✔ 卡组读取拒绝混入其他作品、无效张数、越界版本与损坏的组牌码 (3.807522ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1991.56865

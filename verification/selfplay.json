@@ -1,0 +1,525 @@
+{
+  "iterations": 150,
+  "works": 60,
+  "plans": 348,
+  "games": 18000,
+  "actions": 432000,
+  "coached": 8793,
+  "initialWins": 8974,
+  "ties": 1660,
+  "reversals": 3708,
+  "points": [
+    143595,
+    134560
+  ],
+  "meanSteps": 24,
+  "distribution": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    18000
+  ],
+  "by": [
+    {
+      "work": "Z6VF4R0Z6G9SN",
+      "plans": 6,
+      "sample": true,
+      "games": 300,
+      "firstWins": 153,
+      "ties": 28
+    },
+    {
+      "work": "ARK",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 138,
+      "ties": 31
+    },
+    {
+      "work": "JJK",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 152,
+      "ties": 18
+    },
+    {
+      "work": "KMY",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 153,
+      "ties": 20
+    },
+    {
+      "work": "AOT",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 151,
+      "ties": 28
+    },
+    {
+      "work": "BLC",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 35
+    },
+    {
+      "work": "EVA",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 145,
+      "ties": 36
+    },
+    {
+      "work": "HTR",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 135,
+      "ties": 35
+    },
+    {
+      "work": "CGH",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 139,
+      "ties": 29
+    },
+    {
+      "work": "SAO",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 154,
+      "ties": 26
+    },
+    {
+      "work": "NIK",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 163,
+      "ties": 23
+    },
+    {
+      "work": "KMR",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 28
+    },
+    {
+      "work": "GIM",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 29
+    },
+    {
+      "work": "CSM",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 149,
+      "ties": 18
+    },
+    {
+      "work": "TTG",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 23
+    },
+    {
+      "work": "FMA",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 168,
+      "ties": 23
+    },
+    {
+      "work": "TKG",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 144,
+      "ties": 25
+    },
+    {
+      "work": "REZ",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 151,
+      "ties": 27
+    },
+    {
+      "work": "BLK",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 149,
+      "ties": 39
+    },
+    {
+      "work": "MHA",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 34
+    },
+    {
+      "work": "GNT",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 136,
+      "ties": 22
+    },
+    {
+      "work": "HIQ",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 145,
+      "ties": 29
+    },
+    {
+      "work": "SLG",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 135,
+      "ties": 35
+    },
+    {
+      "work": "OPM",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 149,
+      "ties": 29
+    },
+    {
+      "work": "MMM",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 25
+    },
+    {
+      "work": "UPD",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 148,
+      "ties": 36
+    },
+    {
+      "work": "TSK",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 158,
+      "ties": 23
+    },
+    {
+      "work": "MGS",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 147,
+      "ties": 29
+    },
+    {
+      "work": "MCR",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 153,
+      "ties": 31
+    },
+    {
+      "work": "IMS",
+      "plans": 8,
+      "sample": false,
+      "games": 300,
+      "firstWins": 145,
+      "ties": 38
+    },
+    {
+      "work": "IMC",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 147,
+      "ties": 29
+    },
+    {
+      "work": "MST",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 174,
+      "ties": 26
+    },
+    {
+      "work": "IYS",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 160,
+      "ties": 29
+    },
+    {
+      "work": "STG",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 171,
+      "ties": 32
+    },
+    {
+      "work": "DGM",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 159,
+      "ties": 19
+    },
+    {
+      "work": "BCV",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 25
+    },
+    {
+      "work": "YYH",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 160,
+      "ties": 27
+    },
+    {
+      "work": "DST",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 152,
+      "ties": 18
+    },
+    {
+      "work": "TKN",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 151,
+      "ties": 28
+    },
+    {
+      "work": "SYN",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 152,
+      "ties": 29
+    },
+    {
+      "work": "TRK",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 140,
+      "ties": 32
+    },
+    {
+      "work": "BTR",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 138,
+      "ties": 32
+    },
+    {
+      "work": "GMR",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 162,
+      "ties": 31
+    },
+    {
+      "work": "SHY",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 145,
+      "ties": 21
+    },
+    {
+      "work": "AND",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 149,
+      "ties": 30
+    },
+    {
+      "work": "RLY",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 167,
+      "ties": 27
+    },
+    {
+      "work": "KJ8",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 37
+    },
+    {
+      "work": "SNF",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 154,
+      "ties": 32
+    },
+    {
+      "work": "NGR",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 25
+    },
+    {
+      "work": "CGD",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 148,
+      "ties": 23
+    },
+    {
+      "work": "TOA",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 28
+    },
+    {
+      "work": "WBK",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 143,
+      "ties": 25
+    },
+    {
+      "work": "KIN",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 147,
+      "ties": 28
+    },
+    {
+      "work": "RNK",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 25
+    },
+    {
+      "work": "SMD",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 29
+    },
+    {
+      "work": "TLR",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 151,
+      "ties": 29
+    },
+    {
+      "work": "KGR",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 134,
+      "ties": 27
+    },
+    {
+      "work": "KGD",
+      "plans": 6,
+      "sample": false,
+      "games": 300,
+      "firstWins": 150,
+      "ties": 26
+    },
+    {
+      "work": "MSS",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 160,
+      "ties": 21
+    },
+    {
+      "work": "KJN",
+      "plans": 4,
+      "sample": false,
+      "games": 300,
+      "firstWins": 149,
+      "ties": 18
+    }
+  ]
+}

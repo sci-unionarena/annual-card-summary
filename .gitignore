@@ -1,0 +1,17 @@
+node_modules/
+dist/*
+!dist/index.html
+*.tmp
+*.log
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.p12
+__pycache__/
+*.pyc
+.DS_Store
+*完整备份*.json
+*.bundle
+*.zip

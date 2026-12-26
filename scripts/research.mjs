@@ -3,6 +3,7 @@ import {DOMParser} from '@xmldom/xmldom'
 import {mkdirSync,readFileSync,writeFileSync,statSync} from 'node:fs'
 import {basename,resolve,join} from 'node:path'
 import {makeCatalog} from '../src/cards.ts'
+import {loadText} from './text-pack.mjs'
 import {readTable,FILE_LIMIT} from '../src/table.ts'
 import {compilePool,install} from '../src/pools.ts'
 import {methodology,research} from '../src/research.ts'
@@ -92,6 +93,14 @@ function manual(r){
   for(const c of r.cards){
     s.push('',separator,c.id+'　'+c.name+'　'+c.color+'　'+c.energy+' 费　'+c.type+'　'+c.source,
       '功能　'+list(c.roles)+'　　特征　'+list(c.attributes))
+    if(c.officialText){
+      const {detail,body,life}=c.officialText
+      s.push('  官网　'+detail.printing+'　'+detail.url.replace('detail_iframe.php','detail.php'))
+      if(c.source==='中文简析')s.push('  正文原文　'+detail.effect)
+      if(c.trigger.description!==detail.trigger&&life)s.push('  触发原文　'+detail.trigger)
+      if(body?.actions.length)s.push('  正文动作线索　'+list(body.actions))
+      if(life?.actions.length)s.push('  触发动作线索　'+list(life.actions))
+    }
     for(const [i,t] of c.clauses.entries()){
       s.push('  '+(i+1)+'. '+one(t.text))
       if(t.when.length)s.push('    时机　'+list(t.when))
@@ -121,6 +130,8 @@ async function main(){
   }
   if(profile&&!['均衡','低费','高费'].includes(profile))throw Error('费用偏好请填写均衡、低费或高费')
   const db=makeCatalog(records,works)
+  const pack=loadText(db)
+  if(pack)console.log('已载入本地官方卡文 '+pack.count+' 张，正文与触发分开分析。')
   let inputs=[],warnings=[]
   if(/^@[A-Z0-9]{3}$/i.test(source)){
     const w=db.titles.get(source.slice(1).toUpperCase())

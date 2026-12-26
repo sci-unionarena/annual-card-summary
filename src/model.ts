@@ -2,6 +2,7 @@ import {collectLinks,type LinkGroup} from './synergy.ts'
 import {targetKey,allTargetRules} from './constraints.ts'
 import {displayId,type Card,type Work} from './cards.ts'
 import {mappedSkill,instructions} from './battle.ts'
+import {evidenceFor,textClauses} from './evidence.ts'
 import {norm,semanticSteps,splitTrigger,safeKeywords,type Operation,type SemanticContext} from './semantics.ts'
 export type {Operation} from './semantics.ts'
 
@@ -72,28 +73,33 @@ function parseSections(text:string){
 }
 export function analyzeEffect(card:Card){
   const text=card.effect?.trim()||''
-  const {body,trigger:inlineTrigger}=splitTrigger(text)
+  const official=evidenceFor(card)
+  const native=card.reviewed?undefined:official
+  const {body,trigger:inlineTrigger}=native?{body:text,trigger:''}:splitTrigger(text)
   const checkedKeywords=safeKeywords(text,card.keywords)
   const keywords=checkedKeywords.join('、')
-  const clauses=parseSections(body)
+  const clauses=native?textClauses(body,native.body):parseSections(body)
   const operations=clauses.flatMap(c=>c.operations)
   const all=norm(body+' '+keywords)
   // Keywords are hints only when no source sentence is available.
-  const roles=unique([...clauses.flatMap(c=>c.outcomes),...(!text&&!card.reviewed?parse(norm(keywords),terms):[])])
+  const roles=unique([...clauses.flatMap(c=>c.outcomes),...(!text&&!card.reviewed&&!native?parse(norm(keywords),terms):[])])
+  if(native?.raid?.status==='exact'&&!roles.includes('突袭'))roles.push('突袭')
   const triggerText=card.extraTrigger||inlineTrigger
-  const triggerClauses=parseSections(triggerText)
+  const triggerClauses=native?textClauses(triggerText,native.life):parseSections(triggerText)
   const trigger={type:card.trigger,description:triggerText,operations:triggerClauses.flatMap(c=>c.operations),
     roles:unique(triggerClauses.flatMap(c=>c.outcomes)),review:triggerClauses.some(c=>c.review)}
-  const cues=card.reviewed||text?[]:card.cues??[]
-  const source=text?(card.reviewed?'中文简析':'导入原文'):card.reviewed?'无正文':cues.length?'索引线索':'仅参数'
+  const cues=official||card.reviewed||text?[]:card.cues??[]
+  const source=text?(card.reviewed?'中文简析':native?'官网原文':'导入原文'):card.reviewed||official?'无正文':cues.length?'索引线索':'仅参数'
   const names=collect(all,/[〈《「『“<]([^〉》」』”>]{1,65})[〉》」』”>]/g).filter(n=>!n.startsWith('特征'))
   const traits=collect(all,/(?:特征|特徴)\s*[:：]\s*([^\]】〉》」,，。]{1,45})/g)
-  const when=unique([...clauses.flatMap(c=>c.when),...parse(norm(keywords),timing),...parse(cues.join('、'),timing)])
+  const when=unique([...clauses.flatMap(c=>c.when),...(native?[]:parse(norm(keywords),timing)),...parse(cues.join('、'),timing)])
   const conditions=unique(clauses.flatMap(x=>x.requires))
   const costs=unique(clauses.flatMap(x=>x.price))
   const limits=unique(clauses.flatMap(x=>x.limits))
   const targets=unique(clauses.flatMap(x=>x.targets))
   const cautions:string[]=[]
+  if(native?.review.length)cautions.push('待复核　'+native.review.join('、'))
+  if(official?.conflicts.some(f=>f.field==='generatedEnergy'&&f.actual===card.gen))cautions.push('产能与筛选索引不同，按详情图标计。')
   if(cues.length){
     cautions.push('官网检索词可能出现在正文、条件或触发栏。请点官网原文核对对象与时机。')
     const extras:[RegExp,string][]=[[/弃 1 张/,'弃牌'],[/抽 [12] 张/,'抽牌'],[/激活登场|休息登场/,'展开'],[/牌库顶|牌库底/,'牌库操作'],[/返回手牌/,'返回手牌'],[/BP 下降/,'削弱'],[/从己方场外/,'场外利用']]
@@ -106,14 +112,14 @@ export function analyzeEffect(card:Card){
   if(operations.some(o=>o.phase==='结算'&&o.direction==='不利'))cautions.push('含己方损失或对方获益，未计入己方功能标签。')
   if(operations.some(o=>o.negated))cautions.push('有限制或否定语句，请核对适用对象与持续时间。')
   if(/否则|改为|代替|选择.{0,7}项|二选一|或是|而非|若如此|若成功|改成|依次|每有|以此|则改|不再|改作|以下效果|替代|取而代之/.test(all))cautions.push('包含分支、替代或计数条件，按文本逐项确认。')
-  if(body&&clauses.some(c=>!c.operations.length&&!c.when.length&&!c.price.length))cautions.push('部分语句未识别功能标签，已保留原文。')
+  if(!native&&body&&clauses.some(c=>!c.operations.length&&!c.when.length&&!c.price.length))cautions.push('部分语句未识别功能标签，已保留原文。')
   if(!roles.length){
     if(card.kind==='角色'&&card.gen>0&&card.cost<=1)roles.push('产能')
     else if(card.kind==='角色'&&card.bp>=4000)roles.push('高战力')
     else roles.push('基础')
   }
   const skill=mappedSkill({...card,keywords:checkedKeywords})
-  return {source,roles,cues,rules:allTargetRules(body),names:unique(names),traits:unique(traits),text,keywords:card.keywords,when,conditions,costs,limits,targets,clauses,
+  return {source,roles,cues,rules:native?[]:allTargetRules(body),names:unique(names),traits:unique(traits),text,keywords:card.keywords,when,conditions,costs,limits,targets,clauses,
     trigger,operations,review:cautions.length>0,cautions,practice:{skill,rule:instructions[skill]}}
 }
 export type EffectModel=ReturnType<typeof analyzeEffect>
@@ -170,5 +176,5 @@ export function compareCard(w:Work,c:Card){
 }
 export function snapshot(w:Work,c:Card){
   return {id:displayId(c),name:c.name,type:c.kind,color:c.color,energy:c.cost,ap:c.ap,bp:c.bp,output:c.gen,attributes:c.traits,stock:c.stock,maxCopies:c.maxCopies,group:c.group,
-    ...cardModel(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
+    ...cardModel(c),officialText:evidenceFor(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
 }

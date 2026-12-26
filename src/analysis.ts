@@ -91,8 +91,9 @@ export function fill(db:Catalog,deck:Deck,color:Color,profile:Profile='均衡',o
     const raidCards=new Set<Card>()
     function include(c:Card){
       if(c.kind!=='角色')return
-      const {key,bases}=raidInfo(c)
+      const {key,bases,printed}=raidInfo(c)
       if((names.get(key)??Infinity)>c.cost)names.set(key,c.cost)
+      names.set(printed,c.cost)
       if(bases.length)raidCards.add(c)
       for(const k of bases)if((raids.get(k)??-1)<c.cost)raids.set(k,c.cost)
     }
@@ -127,7 +128,7 @@ export function fill(db:Catalog,deck:Deck,color:Color,profile:Profile='均衡',o
         if(c.cost>6)rating-=Math.min(3,(c.cost-6)*.52)
         if(c.color==='全')rating-=1
         if(o.bases.length)rating+=matched(o.bases,c.cost)?1.6:-1.3
-        if(c.kind==='角色'&&(raids.get(o.key)??-1)>c.cost)rating+=2
+        if(c.kind==='角色'&&((raids.get(o.key)??-1)>c.cost||(raids.get(o.printed)??-1)>c.cost))rating+=2
         if(c.kind==='角色'&&preferred.has(o.key)&&(!o.bases.length||o.bases.includes(o.key)))rating+=.8
         rating+=c.traits.reduce((s,t)=>s+Math.min(1,(tags[t]||0)*.12),0)*(.55+weight*.2)
         rating+=Math.min(o.common*.14,1.5)

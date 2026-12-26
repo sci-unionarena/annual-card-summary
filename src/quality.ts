@@ -7,6 +7,7 @@ import {limitOf,limited,MAIN,displayId,clean,validate,type Card,type Deck,type C
 import {choose,probability,PROFILES,type Profile} from './analysis.ts'
 import {cardModel} from './model.ts'
 import {raidNames} from './synergy.ts'
+import {evidenceFor,targetCode} from './evidence.ts'
 
 export type LinkEvidence={from:Card;to:Card;keyword:string}
 export type BuildOptions={
@@ -26,11 +27,13 @@ export type QualityReport={
   before:QualityMetrics;after:QualityMetrics;swaps:Exchange[]
   reasons:Record<string,ChoiceReason>
 }
-const raidCache=new WeakMap<Card,{key:string;bases:string[]}>()
+const raidCache=new WeakMap<Card,{key:string;bases:string[];printed:string}>()
 export function raidInfo(c:Card){
   const prior=raidCache.get(c)
   if(prior)return prior
-  const result={key:clean(c.name),bases:[...new Set(raidNames(c).map(clean).filter(Boolean))]}
+  const original=evidenceFor(c)
+  const bases=original?(original.raid?.status==='exact'?original.raid.targets.map(targetCode):[]):raidNames(c).map(clean).filter(Boolean)
+  const result={key:clean(c.name),bases:[...new Set(bases)],printed:targetCode(displayId(c))}
   raidCache.set(c,result)
   return result
 }
@@ -106,7 +109,7 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
   }else{
     const names=new Map<string,Slot[]>()
     for(const r of rows)if(r.card.kind==='角色'){
-      for(const name of new Set([raidInfo(r.card).key,clean(r.card.original)])){
+      for(const name of new Set([raidInfo(r.card).key,clean(r.card.original),raidInfo(r.card).printed])){
         if(!names.has(name))names.set(name,[])
         const group=names.get(name)!
         if(group.length<32)group.push(r)

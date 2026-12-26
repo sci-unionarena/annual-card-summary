@@ -5,6 +5,8 @@ import {readFileSync,statSync,existsSync,openSync,closeSync} from 'node:fs'
 import {basename} from 'node:path'
 import {DOMParser} from '@xmldom/xmldom'
 import {makeCatalog,EDITION,displayId,limitOf,siteLink} from '../src/cards.ts'
+import {evidenceFor} from '../src/evidence.ts'
+import {loadText,textSchema,writer,hasText,evidenceSearch} from './text-pack.mjs'
 import {indexWork,cardModel} from '../src/model.ts'
 import {plansFor} from '../src/engines.ts'
 import {routes} from '../src/routes.ts'
@@ -46,7 +48,7 @@ CREATE TABLE inclusions(revision INTEGER,plan_id INTEGER,code TEXT,copies INTEGE
   PRIMARY KEY(revision,plan_id,code),FOREIGN KEY(revision,plan_id) REFERENCES decks,FOREIGN KEY(revision,code) REFERENCES cards);
 CREATE TABLE changes(revision INTEGER REFERENCES revisions,kind TEXT,code TEXT,detail TEXT);
 CREATE VIEW coverage AS SELECT family,work,revision,count(*) AS cards, sum(type='AP') AS ap,
-  sum(source='中文简析' OR source='导入原文') AS with_effect,
+  sum(source IN ('中文简析','导入原文','官网原文')) AS with_effect,
   sum(source='无正文') AS no_body, sum(source='索引线索') AS hint_only,
   sum(source='仅参数') AS stats_only FROM current_cards GROUP BY family,work,revision;
 `
@@ -74,6 +76,13 @@ function writeWork(sql,db,w,origin){
       c.effect||'',c.trigger,m?.trigger.description||c.extraTrigger||'',c.stock??null,limitOf(c,'asia'),m?.source||'行动点',
       join(m?.cautions||[]),join(m?.roles||[]),href,json(prints),json(raw))
     if(m)model(key,json(m))
+  }
+  if(origin==='内置'){
+    const save=writer(sql,revision)
+    for(const c of w.cards){
+      const item=evidenceFor(c)
+      if(item)save(item)
+    }
   }
   for(const [c,links] of groups)for(const g of links)if(!g.truncated)for(const t of g.targets){
     target(displayId(c),displayId(t),g.kind,g.reason,g.fragment)
@@ -115,19 +124,26 @@ function version(sql){
     throw Error('数据库版本不受支持。请使用本工具生成的卡库。')
 }
 function read(sql,mode,term,work){
+  if(['coverage','text','body','trigger','base','refs','number'].includes(mode))return evidenceSearch(sql,mode,term,work)
   if(mode==='summary')return sql.prepare('SELECT * FROM coverage ORDER BY work').all()
   if(mode==='history')return sql.prepare('SELECT * FROM revisions ORDER BY revision DESC').all()
   if(mode==='changes')return sql.prepare('SELECT * FROM changes WHERE revision=?').all(Number(term))
   if(!term)throw Error('请输入卡名、卡号或关键词。')
   const scope=work?' AND (family=? OR work=?)':'',args=work?[work,work]:[]
-  if(mode==='find')return sql.prepare(`SELECT work,revision,code,name,type,color,cost,ap,bp,source,tags FROM current_cards
-    WHERE instr(lower(code||' '||name||' '||original||' '||effect||' '||traits||' '||keywords||' '||tags),lower(?))>0`+scope+' LIMIT 100').all(term,...args)
-  if(mode!=='trace')throw Error('未知命令。可用 build、import、find、trace、summary、history、changes。')
+  if(mode==='find'){
+    const extra=hasText(sql)?` OR EXISTS(SELECT 1 FROM official_text t WHERE t.revision=c.revision AND t.code=c.code AND instr(lower(t.effect||' '||t.trigger_text),lower(?))>0)
+      OR EXISTS(SELECT 1 FROM mentions m WHERE m.revision=c.revision AND m.code=c.code AND m.label=?)`:''
+    return sql.prepare(`SELECT work,revision,code,name,type,color,cost,ap,bp,source,tags FROM current_cards c
+      WHERE (instr(lower(code||' '||name||' '||original||' '||effect||' '||trigger_text||' '||traits||' '||keywords||' '||tags),lower(?))>0`+extra+')'+scope+' LIMIT 100')
+      .all(term,...(extra?[term,term]:[]),...args)
+  }
+  if(mode!=='trace')throw Error('未知命令。可用 build、import、find、trace、summary、history、changes、coverage、text、body、trigger、base、refs、number。')
   const hits=sql.prepare('SELECT * FROM current_cards WHERE code=? COLLATE NOCASE'+scope).all(term,...args)
   return hits.map(c=>{
     const {raw_json,prints,...card}=c
     const q=(query,...args)=>sql.prepare(query).all(c.revision,...args)
     return {card,
+      officialText:hasText(sql)?JSON.parse(q('SELECT detail_json FROM official_text WHERE revision=? AND code=?',c.code)[0]?.detail_json||'null'):null,
       incoming:q('SELECT source,source_name,kind,reason,fragment FROM reverse_lookup WHERE revision=? AND target=?',c.code),
       outgoing:q('SELECT target,target_name,kind,reason,fragment FROM reverse_lookup WHERE revision=? AND source=?',c.code),
       paths:q('SELECT * FROM paths WHERE revision=? AND (provider=? OR consumer=? OR EXISTS (SELECT 1 FROM json_each(common_ids) WHERE value=?))',c.code,c.code,c.code),
@@ -137,11 +153,12 @@ function read(sql,mode,term,work){
 }
 async function main(){
   const [mode,file,term,work]=process.argv.slice(2)
-  if(!mode||!file)return console.log('node library.cjs build|import|summary|find|trace|history|changes cards.sqlite [参数] [作品]')
+  if(!mode||!file)return console.log('node library.cjs build|import|summary|find|trace|history|changes|coverage|text|body|trigger|base|refs|number cards.sqlite [参数] [作品]')
   const create=mode==='build',load=mode==='import'
-  let db,items
+  let db,items,pack
   if(load||create){
     db=makeCatalog(records,works)
+    pack=loadText(db)
     if(load){
       globalThis.DOMParser=class extends DOMParser{constructor(){super({onError:level=>{if(level!=='warning')throw Error('工作表 XML 格式错误')}})}}
       if(!term||!statSync(term).isFile()||statSync(term).size>FILE_LIMIT)throw Error('导入需要单个 16 MB 以内的全卡表。')
@@ -160,12 +177,12 @@ async function main(){
     if(load||create){
       sql.exec('BEGIN IMMEDIATE')
       try{
-        if(create)sql.exec(schema)
+        if(create)sql.exec(schema+textSchema)
         version(sql)
         const reports=items.map(w=>writeWork(sql,db,w,create?'内置':'导入'))
         if(sql.prepare('PRAGMA foreign_key_check').get())throw Error('关联不完整，跳过保存。')
         sql.exec('COMMIT')
-        console.log(json(create?{works:reports.length,cards:db.all.length}:reports))
+        console.log(json(create?{works:reports.length,cards:db.all.length,pack}:reports))
       }catch(e){sql.exec('ROLLBACK');throw e}
     }else{
       version(sql)

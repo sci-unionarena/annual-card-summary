@@ -1,6 +1,7 @@
 import {norm as semanticNorm,safeKeywords,semanticKeywords,splitTrigger} from './semantics.ts'
 import {COLORS,TRIGGERS,clean,capacity,type Card,type Catalog,type Work,type Trigger,type Kind} from './cards.ts'
 import type {Sheet} from './table.ts'
+import {inheritEvidence} from './evidence.ts'
 const headers={
   series:['作品','作品名称','作品名','系列','系列名','作品系列','卡池','IP','series','work','franchise','universe','タイトル','作品名简称','作品代号'],
   id:['卡号','卡牌编号','卡牌号码','卡片编号','卡片号码','卡片ID','卡牌ID','卡牌代码','卡编','编号','编号ID','卡片No','卡牌No','卡编号','卡片号','代码','ID','code','cardid','cardno','number','no','cardnumber','カード番号','カードNo'],
@@ -200,8 +201,10 @@ export function makeWork(db:Catalog,bundle:Bundle):Work{
     const {rarity,...c}=item
     const id=token+'~'+n,series=token
     const known=c.official?db.byId.get(c.official):null
-    return {...c,id,series,cues:!c.effect?known?.cues:undefined,prints:known?.prints??[{code:id,rarity,tc:false}],
+    const installed={...c,id,series,cues:!c.effect?known?.cues:undefined,prints:known?.prints??[{code:id,rarity,tc:false}],
       match:[c.sourceId,c.name,c.original,c.color,c.kind,c.trigger,c.extraTrigger||'',c.effect||'',c.group||'',...c.traits,...c.keywords].map(clean).join(' ')}
+    inheritEvidence(installed,known)
+    return installed
   })
   const cards=all.filter(c=>c.kind!=='AP'),apCards=all.filter(c=>c.kind==='AP')
   return {id:token,name,en:'IMPORTED SERIES',custom:true,available:capacity(cards)>=50,match:clean(name+token+'自定义导入'),

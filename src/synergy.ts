@@ -2,6 +2,7 @@ import {splitTrigger} from './semantics.ts'
 import {displayId,type Card,type Work} from './cards.ts'
 import type {EffectModel} from './model.ts'
 import {targetKey,qualifies,type TargetRule} from './constraints.ts'
+import {evidenceFor} from './evidence.ts'
 
 export type LinkGroup={
   source:Card
@@ -45,8 +46,20 @@ function alternatives(w:Work,idx:Indexes,r:TargetRule){
 }
 export function collectLinks(w:Work,c:Card,m:EffectModel,idx:Indexes):LinkGroup[]{
   const groups:LinkGroup[]=[]
-  const base=raid(c,m,idx.byName)
-  if(base)groups.push(base)
+  const verified=evidenceFor(c)
+  if(verified){
+    const declared=verified.raid
+    if(declared?.status==='exact'){
+      const ids=new Set(declared.targets)
+      const targets=w.cards.filter(t=>t.kind==='角色'&&t!==c&&ids.has(displayId(t))&&t.cost<c.cost)
+      const original=verified.raidComparison?.jp.effect||verified.detail.effect
+      const fragment=original.split(' / ').find(s=>/【(?:レイド|突襲|突袭)】/.test(s))||original
+      groups.push({source:c,kind:'突袭点名',reason:'低费角色 '+declared.labels.join(' 或 '),score:5,fragment,targets})
+    }
+  }else{
+    const base=raid(c,m,idx.byName)
+    if(base)groups.push(base)
+  }
   for(const r of m.rules){
     if(!r.candidate||r.owner!=='己方'||r.specificity<1)continue
     if(/(?:突[袭襲]|レイド|raid)\s*[:：]?\s*[〈《「『“<]/i.test(r.fragment)&&!r.tests.length)continue

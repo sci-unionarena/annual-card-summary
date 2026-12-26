@@ -15,3 +15,6 @@ __pycache__/
 *完整备份*.json
 *.bundle
 *.zip
+*.sqlite
+*.sqlite-*
+卡表分析结果*/

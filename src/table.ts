@@ -7,7 +7,7 @@ const fail=(msg:string):never=>{throw Error(msg)}
 const read=(s:string)=>{
   if(/<!DOCTYPE|<!ENTITY/i.test(s))throw Error('不接受带外部引用的工作表')
   const doc=new DOMParser().parseFromString(s,'application/xml')
-  if(doc.querySelector('parsererror'))throw Error('表格 XML 格式错误，请用 Excel 另存为标准 .xlsx 后重试')
+  if(doc.getElementsByTagNameNS('*','parsererror').length)throw Error('表格 XML 格式错误，请用 Excel 另存为标准 .xlsx 后重试')
   return doc
 }
 function elements(parent:Document|Element,name:string){

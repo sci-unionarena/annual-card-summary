@@ -7,11 +7,17 @@
     "dev": "node scripts/build.mjs --watch",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.ts",
-    "start": "node --use-env-proxy --use-system-ca scripts/serve.mjs"
+    "start": "node --use-env-proxy --use-system-ca scripts/serve.mjs",
+    "analyze": "node scripts/research.mjs",
+    "bundle:analysis": "node scripts/bundle-research.mjs",
+    "test:analysis": "node scripts/audit-research.mjs",
+    "library": "node scripts/library.mjs",
+    "stress": "node scripts/verify-starts.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.2.5",
     "@fontsource/inter": "^5.2.5",
+    "@xmldom/xmldom": "0.9.12",
     "fflate": "^0.8.2",
     "lucide-react": "^0.552.0",
     "react": "^19.2.3",

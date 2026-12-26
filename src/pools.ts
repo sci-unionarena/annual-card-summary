@@ -1,3 +1,4 @@
+import {norm as semanticNorm,safeKeywords,semanticKeywords,splitTrigger} from './semantics.ts'
 import {COLORS,TRIGGERS,clean,capacity,type Card,type Catalog,type Work,type Trigger,type Kind} from './cards.ts'
 import type {Sheet} from './table.ts'
 const headers={
@@ -54,7 +55,10 @@ const kinds:Record<string,Kind>={
   ap:'AP','行动点':'AP','行动点数':'AP',actionpoint:'AP',apcard:'AP','アクションポイント':'AP',
 }
 function toTrigger(v:string):Trigger{
-  const t=clean(norm(v)).toUpperCase()
+  const normalized=semanticNorm(v)
+  const t=clean(normalized).toUpperCase()
+  const tagged=/^(?:[【\[]\s*(?:触发|trigger)?\s*[:：]?\s*)?(?:draw|active|get|color|raid|special|final|颜色|特别|特殊|最终|抽卡|抽牌|获得|激活|活动|突袭)\s*(?:[\]】]|[:：]|$)/i.test(normalized.trim())
+  if(!tagged&&/(?:敌方|对方|对手|双方|禁止|不能|不可|不得|无法|不会|opponent|enemy|cannot)/i.test(normalized)&&!/(?:特殊|特别|颜色|最终|SPECIAL|COLOR|FINAL)/i.test(normalized))return ''
   if(!v||/^(无|没有|NONE|NULL|0|无触发|N\/A)$/.test(t))return ''
   for(const k of TRIGGERS)if(t.includes(k))return k
   if(/颜色|カラ|色触发|^色$/.test(t))return 'COLOR'
@@ -63,19 +67,11 @@ function toTrigger(v:string):Trigger{
   if(/突袭|レイド/.test(t))return 'RAID'
   if(/抽卡|抽牌|抽1|ドロー/.test(t))return 'DRAW'
   if(/激活|活动|アクティブ|重置/.test(t))return 'ACTIVE'
-  if(/获得|获取|ゲット|加入手牌/.test(t))return 'GET'
+  if(/^(?:获得|获取)$|ゲット|加入手牌/.test(t)||tagged&&/获得/.test(t))return 'GET'
   return ''
 }
 function tags(s:string){return Array.from(new Set(s.split(/\s*(?:\r?\n|[|/／、；,，;·+＆&]|】\s*【|〉\s*〈|》\s*《)\s*/).map(k=>k.replace(/^(?:特征[:：]?|【|《|〈|\[)|[】》〉\]]$/g,'').trim()).filter(k=>k&&!/^[-—无無/]$/.test(k))))}
-const lex:[string,RegExp][]=[
-  ['突袭',/突袭|raid|レイド/i],['检索',/检索|搜索|搜尋|从牌[库组].*手牌|查看.*张|サーチ|search/i],
-  ['抽卡',/(?<!不能|无法|不得|不可)抽.{0,7}[张牌卡]|ドロー|枚引く|draw/i],['回收',/回收|复活|弃牌.*手牌|场外[^。;]{0,22}加入手牌|return.+hand/i],
-  ['支援',/相邻|支援|援护|support|adjacent/i],['压制',/压制|削弱|击退|降低|减去|破坏|摧毁|狙击|(?<!不|不会|不能|无法|自身)退场(?!时|后)|bp\s*[-－−]|destroy|weaken/i],
-  ['护盾',/驻守|护盾|防守|不会退场|不退场|防御|守护|留场|保留战力|shield|guard|block/i],['充能',/充能|能量.{0,4}增加|(?:获得|恢复|增加|提供|补充).{0,6}(?:能量|AP)|charge|gain.{0,6}energy/i],
-  ['联动',/联动|同队|同伴|其他角色|有[〈《「【]|combo|ally/i],['强化',/强化|提升|增幅|BP\s*\+|power\s*\+|boost/i],
-  ['退场时',/退场时|退場時/i],['登场时',/登场时|登場時|on play/i],['攻击时',/攻击时|アタック時|attacking/i],['冲击',/冲击(?!无效)|インパクト|impact/i],
-]
-export const keywordList=(text:string)=>{const t=norm(text);return lex.filter(([,re])=>re.test(t)).map(([k])=>k)}
+export const keywordList=semanticKeywords
 const isEmpty=(s:string)=>!s||/^[-—/－ー]$/.test(s)
 function integer(v:string,def:number,field:Field,max:number){
   if(isEmpty(v))return def
@@ -147,13 +143,18 @@ export function compilePool(db:Catalog,sheets:Sheet[],remaps?:Remap[],fallback='
         const maxCopies=isEmpty(get('limit'))?undefined:integer(get('limit'),4,'limit',50)
         const text=get('effect')
         if(text.length>6000)throw Error('效果文本超过 6,000 字符')
-        const rawTrig=get('trigger'),trigger=rawTrig?toTrigger(rawTrig):official?.trigger??toTrigger(get('triggerText'))
-        const extraTrigger=get('triggerText')||(!nil(rawTrig)&&rawTrig!==trigger?rawTrig:undefined)
+        const rawTrig=get('trigger')
+        const triggerText=get('triggerText')||splitTrigger(text).trigger
+        // A description can mention an action without identifying the icon.
+        // A known card keeps its printed icon unless the type is overridden.
+        const trigger=rawTrig?toTrigger(rawTrig):official?.trigger||toTrigger(triggerText)
+        const extraTrigger=triggerText||(!nil(rawTrig)&&rawTrig!==trigger?rawTrig:undefined)
         if((extraTrigger?.length||0)>6000)throw Error('触发文本超过 6,000 字符')
-        if(!trigger&&!nil(rawTrig))messages.add('有触发文本无法归类，已保留原文。请核对 COLOR、SPECIAL 和 FINAL 的限制。')
+        if(!trigger&&(!nil(rawTrig)||!nil(triggerText)))messages.add('有触发文本无法归类，已保留原文。请核对 COLOR、SPECIAL 和 FINAL 的限制。')
         const traits=get('traits')?tags(get('traits')):official?.traits||[]
         const skills=tags(get('skills'))
-        const keywords=[...new Set([...skills,...keywordList(text),...(official?.keywords??[])])]
+        const keywords=text?safeKeywords(text,skills):[...new Set([...safeKeywords(text,skills),...(official?.keywords??[])])]
+        if(text&&skills.some(tag=>!keywords.includes(tag)))messages.add('部分关键词无正文支持，已保留效果原文并略过未经确认的标签。')
         if(traits.length>40||keywords.length>50||[...traits,...skills].some(x=>x.length>95))throw Error('特征或关键词过长，请检查分隔符和列对应关系')
         const sourceId=official?.id||number||('AUTO-'+(sheetNo+1)+'-'+String(++serial).padStart(4,'0'))
         const item:Mini={name,original:official?.original??name,kind,color,cost,ap,bp,gen,trigger,extraTrigger:extraTrigger||(!rawTrig?official?.extraTrigger:undefined),traits,keywords,

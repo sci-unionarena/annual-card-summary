@@ -1,6 +1,9 @@
-import {qualifies,targetRules} from './constraints.ts'
-import {clean,displayId,type Card,type Work} from './cards.ts'
+import {collectLinks,type LinkGroup} from './synergy.ts'
+import {targetKey,allTargetRules} from './constraints.ts'
+import {displayId,type Card,type Work} from './cards.ts'
 import {mappedSkill,instructions} from './battle.ts'
+import {norm,semanticSteps,splitTrigger,safeKeywords,type Operation,type SemanticContext} from './semantics.ts'
+export type {Operation} from './semantics.ts'
 
 const terms:[string,RegExp][]=[
   ['检索',/检索|搜索|查看.{0,10}(?:牌[库组]|顶|张)|牌[库组]顶.{0,10}(?:加入|取)|search|サーチ/i],
@@ -32,11 +35,10 @@ const timing:[string,RegExp][]=[
 const parse=(text:string,dict:[string,RegExp][])=>dict.filter(([,r])=>r.test(text)).map(([t])=>t)
 const collect=(text:string,rule:RegExp)=>[...new Set(Array.from(text.matchAll(rule),m=>(m[1]||m[0]).trim()).filter(Boolean))]
 const unique=(items:string[])=>[...new Set(items)]
-const norm=(raw:string)=>raw.normalize('NFKC').replace(/場/g,'场').replace(/張/g,'张').replace(/對/g,'对').replace(/發/g,'发').replace(/動/g,'动').replace(/開/g,'开').replace(/擊/g,'击').replace(/減/g,'减').replace(/強/g,'强').replace(/襲/g,'袭').replace(/術/g,'术').replace(/為/g,'为').replace(/於/g,'于').replace(/捨/g,'舍').replace(/庫/g,'库').replace(/棄/g,'弃').replace(/禦/g,'御').replace(/戰/g,'战').replace(/時/g,'时').replace(/員/g,'员').replace(/徵/g,'征').replace(/檢/g,'检').replace(/選/g,'选').replace(/無/g,'无').replace(/離/g,'离').replace(/與/g,'与').replace(/數/g,'数').replace(/費/g,'费').replace(/達/g,'达').replace(/連/g,'连').replace(/增/g,'增').replace(/獲/g,'获').replace(/傷/g,'伤').replace(/護/g,'护').replace(/讓/g,'让').replace(/\s+/g,' ')
 export type Clause={
- text:string;when:string[];requires:string[];price:string[];targets:string[];outcomes:string[];values:string[];limits:string[]
+ text:string;when:string[];requires:string[];price:string[];targets:string[];outcomes:string[];values:string[];limits:string[];operations:Operation[];review:boolean
 }
-export function extractClause(text:string):Clause{
+export function extractClause(text:string,ctx:SemanticContext={}):Clause{
   const s=norm(text)
   const when=parse(s,timing)
   const requires=unique([
@@ -47,25 +49,41 @@ export function extractClause(text:string):Clause{
     ...collect(s,/((?:己方|自己|我方|场上|敌方|对方)[^,。;]{0,50}(?:有|存在)[^,。;]{1,35}时)/g),
     ...collect(s,/((?:\d+|一|两|三)\s*(?:张|名|个)以上)/g),
   ])
+  const {operations,outcomes,review,context}=semanticSteps(text,ctx)
+  ctx.owner=context.owner;ctx.prior=context.prior;ctx.activation=context.activation
   const price=unique([
-    ...collect(s,/(?:额外代价|费用|代价|支付条件|cost)[:：]\s*([^,。;】]{1,50})/ig),
-    ...collect(s.replace(/消耗\s*\d+\s*AP\s*的/ig,''),/((?:消耗|支付|花费|移除|弃置|舍弃|丢弃|discard |pay )\s*(?:己方|自己|手中|自身|这张牌)?\s*(?:\d+|一|二|两|三|X)\s*(?:点能量|能量|点能源|能源|点AP|AP|张手牌|张牌|张卡|个指示物|cards?))/ig),
-    ...collect(s,/((?:使|将|让|令)?(?:自身|自己|此卡|这张卡|本卡|己方[^,;。]{0,24}?)休息|(?:将|令)?\s*\d+\s*张手牌(?:置于|送至|放至|放入)场外)/g)
+    ...operations.filter(o=>o.phase==='代价'&&o.owner==='己方'&&!o.negated).map(o=>o.text),
+    ...(!operations.length?collect(s,/(?:额外代价|代价|支付条件|cost)[:：]\s*([^,。;】]{1,50})/ig):[]),
   ])
   const targets=unique([...collect(s.replace(/自身休息并/g,'自身,并').replace(/任意顺序/g,''),/((?:敌方|对方|对手|己方|自己|我方|自身|本卡|这张卡|相邻战线|同队|同伴|所有|其他|自身以外|任意|target |your |opponent)[^，,;。]{0,29}?(?:角色卡?|单位|同伴|战线|前线|卡牌|角色牌|卡片|事件卡|手牌|牌库|场地|场外|场上|能源线|能量线|弃牌|allies|character)|自身|相邻战线|同队|同伴|敌方|对手|己方)/ig),
     ...collect(s,/([〈《「『][^〉》」』]{1,45}[〉》」』]|\[(?:特征|特徴)[:：][^\]]{1,50}\]|(?:最多|至多)?\s*\d+\s*(?:名|个|张)(?:角色|同伴|单位|事件卡|手牌|场地))/g)])
   const limits=collect(s,/((?:每|一|1)(?:个)?(?:回合|轮|局|场|次战斗)(?:中|内|限|仅|最多|可|发动|启动|使用|\s)*[一两二三\d]\s*次?|本回合(?:内|中)?|这(?:一|个)回合|(?:直)?至下(?:一|个)?(?:己方|对方)?回合(?:开始|结束)|下轮|once per turn)/ig)
   const values=collect(s,/((?:至多|最多|至少|不超过|抽|弃|费用|需要|消耗|增加|冲击|伤害|战力|BP|AP)?\s*(?:[+-]\s*)?\d+(?:\s*(?:张|枚|名|人|个|费|点|次|AP|BP|以上|以下))?)/ig)
-  const outcomes=parse(s.replace(/不能激活|无法激活|不能恢复活动|无法恢复活动/g,'不可行动'),terms)
-  return {text,when,requires,price,targets,outcomes,values,limits}
+  return {text,when,requires,price,targets,outcomes,values,limits,operations,review}
+}
+function parseSections(text:string){
+  const ctx:SemanticContext={}
+  return text.split(/(?<=[。！？；;\n])|\s+\/\s+/).map(t=>t.trim()).filter(Boolean).map(t=>{
+    // Only an explicit reference can inherit the previous sentence's target.
+    if(!/^(?:本回合该|该|此目标|这些|其|它|选中的|所选|让其|使其|令其|将其|目标|下一次|下次)/.test(norm(t)))ctx.owner=undefined
+    ctx.prior=''
+    return extractClause(t,ctx)
+  })
 }
 export function analyzeEffect(card:Card){
   const text=card.effect?.trim()||''
-  const keywords=card.keywords.join('、')
-  const clauses=text.split(/(?<=[。！？；;\n])|\s+\/\s+/).map(t=>t.trim()).filter(Boolean).map(extractClause)
-  const all=norm(text+' '+keywords)
-  const roles=unique([...clauses.flatMap(c=>c.outcomes),...parse(norm(keywords),terms)])
-  if(roles.includes('压制')&&!clauses.some(x=>x.outcomes.includes('压制'))&&/不会退场|不能退场|不退场|退场时/.test(text))roles.splice(roles.indexOf('压制'),1)
+  const {body,trigger:inlineTrigger}=splitTrigger(text)
+  const checkedKeywords=safeKeywords(text,card.keywords)
+  const keywords=checkedKeywords.join('、')
+  const clauses=parseSections(body)
+  const operations=clauses.flatMap(c=>c.operations)
+  const all=norm(body+' '+keywords)
+  // Keywords are hints only when no source sentence is available.
+  const roles=unique([...clauses.flatMap(c=>c.outcomes),...(!text&&!card.reviewed?parse(norm(keywords),terms):[])])
+  const triggerText=card.extraTrigger||inlineTrigger
+  const triggerClauses=parseSections(triggerText)
+  const trigger={type:card.trigger,description:triggerText,operations:triggerClauses.flatMap(c=>c.operations),
+    roles:unique(triggerClauses.flatMap(c=>c.outcomes)),review:triggerClauses.some(c=>c.review)}
   const cues=card.reviewed||text?[]:card.cues??[]
   const source=text?(card.reviewed?'中文简析':'导入原文'):card.reviewed?'无正文':cues.length?'索引线索':'仅参数'
   const names=collect(all,/[〈《「『“<]([^〉》」』”>]{1,65})[〉》」』”>]/g).filter(n=>!n.startsWith('特征'))
@@ -82,17 +100,21 @@ export function analyzeEffect(card:Card){
     for(const [pattern,role] of extras)if(!roles.includes(role)&&cues.some(v=>pattern.test(v)))roles.push(role)
   }
   if(source==='仅参数')cautions.push('缺少完整效果文本，仅按卡表关键词标记。')
-  if(clauses.some(c=>c.price.length))cautions.push('资源变动可能是发动代价，也可能属于结算结果，须按原文顺序核对。')
+  if(operations.some(o=>o.review))cautions.push('有操作的归属、先后或代价需要核对，请按原文确认。')
+  if(trigger.review)cautions.push('触发效果含待确认的操作，已与正文分开记录。')
+  if(inlineTrigger&&card.extraTrigger&&inlineTrigger!==card.extraTrigger)cautions.push('正文内嵌触发与单列说明不同，暂以单列说明为准。')
+  if(operations.some(o=>o.phase==='结算'&&o.direction==='不利'))cautions.push('含己方损失或对方获益，未计入己方功能标签。')
+  if(operations.some(o=>o.negated))cautions.push('有限制或否定语句，请核对适用对象与持续时间。')
   if(/否则|改为|代替|选择.{0,7}项|二选一|或是|而非|若如此|若成功|改成|依次|每有|以此|则改|不再|改作|以下效果|替代|取而代之/.test(all))cautions.push('包含分支、替代或计数条件，按文本逐项确认。')
-  if(text&&clauses.some(c=>!c.outcomes.length&&!c.when.length&&!c.price.length))cautions.push('部分语句未识别功能标签，已保留原文。')
+  if(body&&clauses.some(c=>!c.operations.length&&!c.when.length&&!c.price.length))cautions.push('部分语句未识别功能标签，已保留原文。')
   if(!roles.length){
     if(card.kind==='角色'&&card.gen>0&&card.cost<=1)roles.push('产能')
     else if(card.kind==='角色'&&card.bp>=4000)roles.push('高战力')
     else roles.push('基础')
   }
-  const skill=mappedSkill(card)
-  return {source,roles,cues,rules:targetRules(text),names:unique(names),traits:unique(traits),text,keywords:card.keywords,when,conditions,costs,limits,targets,clauses,
-    trigger:{type:card.trigger,description:card.extraTrigger||''},cautions,practice:{skill,rule:instructions[skill]}}
+  const skill=mappedSkill({...card,keywords:checkedKeywords})
+  return {source,roles,cues,rules:allTargetRules(body),names:unique(names),traits:unique(traits),text,keywords:card.keywords,when,conditions,costs,limits,targets,clauses,
+    trigger,operations,review:cautions.length>0,cautions,practice:{skill,rule:instructions[skill]}}
 }
 export type EffectModel=ReturnType<typeof analyzeEffect>
 const cache=new WeakMap<Card,EffectModel>()
@@ -101,19 +123,19 @@ export function cardModel(card:Card){
   return cache.get(card)!
 }
 export type Relation={target:Card;reason:string;score:number}
-type Index={byName:Map<string,Card[]>;byTrait:Map<string,Card[]>;byFee:Map<string,number[]>;links:Map<Card,Relation[]>}
+type Index={byName:Map<string,Card[]>;byTrait:Map<string,Card[]>;byFee:Map<string,number[]>;links:Map<Card,Relation[]>;groups:Map<Card,LinkGroup[]>}
 const indexCache=new WeakMap<Work,Index>()
 const feeClass=(c:Card)=>[c.kind,c.cost,c.ap].join('-')
 export function indexWork(w:Work){
   if(indexCache.has(w))return indexCache.get(w)!
-  const idx:Index={byName:new Map(),byTrait:new Map(),byFee:new Map(),links:new Map()}
+  const idx:Index={byName:new Map(),byTrait:new Map(),byFee:new Map(),links:new Map(),groups:new Map()}
   function push<T>(map:Map<string,T[]>,key:string,c:T){
     if(!map.has(key))map.set(key,[])
     map.get(key)!.push(c)
   }
   for(const c of w.cards){
-    for(const n of new Set([c.name,c.original]))push(idx.byName,clean(n),c)
-    for(const t of c.traits)push(idx.byTrait,clean(t),c)
+    for(const n of new Set([c.name,c.original].map(targetKey)))push(idx.byName,n,c)
+    for(const t of c.traits)push(idx.byTrait,targetKey(t),c)
     if(c.bp)push(idx.byFee,feeClass(c),c.bp)
     idx.links.set(c,[])
   }
@@ -126,23 +148,11 @@ export function indexWork(w:Work){
   }
   for(const c of w.cards){
     const m=cardModel(c)
-    if(c.keywords.includes('突袭')||c.trigger==='RAID'||/^突袭/.test(m.text))for(const alt of (idx.byName.get(clean(c.name))||[]).slice(0,40)){
-      if(alt.kind==='角色'&&alt.cost<c.cost){
-        link(c,alt,'同名低费候选',4)
-        link(alt,c,'同名突袭候选',3)
-      }
-    }
-    for(const n of m.names)for(const alt of (idx.byName.get(clean(n))||[]).slice(0,32)){
-      if(n!==c.name||!m.roles.includes('突袭')){link(c,alt,'效果提到〈'+n+'〉',5);link(alt,c,'被其效果点名',4)}
-    }
-    if(w.cards.length<=750)for(const req of m.rules)if(req.candidate&&req.tests.length>=2){
-      const eligible=w.cards.filter(alt=>qualifies(alt,req))
-      if(eligible.length<=16)for(const alt of eligible){
-        link(c,alt,req.show,4.5);link(alt,c,'数值符合其目标要求',2.8)
-      }
-    }
-    for(const t of m.traits)for(const alt of (idx.byTrait.get(clean(t))||[]).slice(0,36)){
-      link(c,alt,'效果关联「'+t+'」',3);link(alt,c,'特征符合其效果',2)
+    const groups=collectLinks(w,c,m,idx)
+    idx.groups.set(c,groups)
+    for(const g of groups)if(!g.truncated)for(const alt of g.targets.slice(0,36)){
+      link(c,alt,g.kind+' · '+g.reason,g.score)
+      link(alt,c,'可配合其'+g.kind+' · '+g.reason,g.score*.8)
     }
   }
   indexCache.set(w,idx)
@@ -151,19 +161,6 @@ export function indexWork(w:Work){
 export function relations(w:Work,c:Card){
   const idx=indexWork(w),data=idx.links.get(c)||[]
   const options=[...data]
-  const m=cardModel(c)
-  if(options.length<8)for(const tag of c.traits){
-    const choices=idx.byTrait.get(clean(tag))||[]
-    for(const alt of choices.slice(0,120)){
-      if(alt===c||alt.color!==c.color||options.some(s=>s.target===alt))continue
-      const n=cardModel(alt)
-      const tools=m.roles.includes('回收')&&n.roles.some(t=>t==='弃牌'||t==='堆墓')||n.roles.includes('回收')&&m.roles.some(t=>t==='弃牌'||t==='堆墓')
-      const search=m.roles.includes('检索')||n.roles.includes('检索')
-      const curve=alt.cost<=1&&alt.gen&&c.cost>=4
-      if(tools||search||curve)options.push({target:alt,reason:(tools?'回收与弃牌':search?'检索、同特征':'低费产能')+' · '+tag,score:tools?2.5:search?1.4:1})
-      if(options.length>22)break
-    }
-  }
   return options.sort((a,b)=>b.score-a.score||Number(a.target.color!==c.color)-Number(b.target.color!==c.color)||a.target.cost-b.target.cost||a.target.id.localeCompare(b.target.id)).slice(0,12)
 }
 export function compareCard(w:Work,c:Card){

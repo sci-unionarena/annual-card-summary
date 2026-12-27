@@ -6,6 +6,8 @@ import {db,useApp} from './state.tsx'
 import {evidenceFor,rawText} from './evidence.ts'
 import type {Plan} from './engines.ts'
 import {exactDraw,exactPanel,printChance,type Groups} from './exact.ts'
+import {PrintedText,RaidPair} from './PrintedFacts.tsx'
+import {LastCard} from './LastCard.tsx'
 import {Adviser} from './Adviser.tsx'
 import './tune.css'
 
@@ -61,7 +63,7 @@ export function useTune(p:Plan){
     if(!deck||c.series!==deck.series||!Number.isInteger(n)||n<0||n>limitOf(c,deck.format)||n===(deck.cards[c.id]??0))return
     update([...list,change(deck,c,n-(deck.cards[c.id]??0))])
   }
-  return {deck:draft,groups,group,changed,adjust,undo:list.length>1?()=>update(list.slice(0,-1)):null,
+  return {deck:draft,groups,group,changed,adjust,swap:(next:Deck)=>{if(deck?.series===next.series&&!validate(db,next,true).length)update([...list,next])},undo:list.length>1?()=>update(list.slice(0,-1)):null,
     reset:()=>{if(base){update([base]);group(preset(base,p))}}}
 }
 type Edit=ReturnType<typeof useTune>
@@ -146,6 +148,7 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
       <button className="link" onClick={()=>launch(d,'auto',base,true)}>微调版 vs 原方案 →</button>
     </div>}
     <Odds {...{base,edit}} deck={d}/>
+    {stats.total===49&&<LastCard deck={d} base={base} groups={groups} p={p} add={c=>edit.adjust(c,(d.cards[c.id]||0)+1)}/>}
     <Adviser deck={d} base={base} groups={groups} forceOpen={askNow} focus={focus?db.byId.get(focus):undefined}/>
     <div className="tune-tools">
       <div className="tune-flex">{(['牌表','候选','全卡池'] as const).map(v=><button key={v} aria-pressed={filter===v&&!term.trim()} onClick={()=>{setFilter(v);search('');more(30)}}>{v}</button>)}</div>
@@ -186,8 +189,9 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
             {reason?.length&&<p><Check size={13}/> 原方案选牌依据　{reason.join('，')}</p>}
             <p>特征　{c.traits.join(' / ')||'无'}　　标签　{m.roles.join(' / ')}</p>
             {c.reviewed&&c.effect&&<p>中文简析　{c.effect}</p>}
-            <p>正文　{rawText(detail?.effect||c.effect||'')||(detail||c.reviewed?'无':'暂无原文')}</p>
-            <p>触发　{rawText(detail?.trigger||c.extraTrigger||'')||c.trigger||'无'}</p>
+            <PrintedText title="正文" facts={evidenceFor(c)?.body} text={rawText(detail?.effect||c.effect||'')||(detail||c.reviewed?'无':'暂无原文')}/>
+            <PrintedText title="触发" facts={evidenceFor(c)?.life} text={rawText(detail?.trigger||c.extraTrigger||'')||c.trigger||'无'}/>
+            <RaidPair work={w} plan={p} swap={edit.swap} card={c} deck={d} size={stats.total} groups={groups} pick={g=>{group(g);jump('math')}}/>
             {detail&&<a className="link" target="_blank" rel="noreferrer" href={detail.url.replace('detail_iframe.php','detail.php')}>核对官网原文 ↗</a>}
             {m.cautions.length>0&&<p>{m.cautions.join(' ')}</p>}
             <CopyComparison qty={qty} cap={max} draw={groups.draw} pick={n=>edit.adjust(c,n)}/>

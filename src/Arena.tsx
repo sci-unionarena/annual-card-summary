@@ -16,10 +16,13 @@ import {
   reconstruct,resultOf,sameAction,scores,seats,toForce,type Action,type Board,type Force,type Frame,
   type Pair,type RecordGame,type Setup,type Side,type Step,type Style,type Token,
 } from './battle.ts'
-import {rank,lesson,simulate,type Lesson,type Advice} from './coach.ts'
+import {decide,autoDecision,decisionTrace,lesson,type Lesson,type Advice} from './coach.ts'
 import {League} from './League.tsx'
 import {DecisionLab} from './DecisionLab.tsx'
-import {tacticalRank} from './tactical.ts'
+import {pairedMatches} from './paired.ts'
+import {ClosingDrill} from './ClosingDrill.tsx'
+import {PairReport} from './PairReport.tsx'
+import {UnitReport} from './UnitReport.tsx'
 import {ArenaReport} from './ArenaReport.tsx'
 import {rememberForce} from './arenaReport.ts'
 import './arena.css'
@@ -198,12 +201,13 @@ export function Arena(){
     setConfig(c=>({...c,guide:v}))
     setGuide(v);if(live&&game)saveScratch(game,v)
   }
+  function learn(sample:Lesson){
+    setLessons(items=>[sample,...items])
+    void editRows('lessons',[sample]).catch(failure)
+  }
   function progress(g:RecordGame,finished:boolean,sample?:Lesson){
     setGame(g)
-    if(sample){
-      setLessons(items=>[sample,...items])
-      void editRows('lessons',[sample]).catch(failure)
-    }
+    if(sample)learn(sample)
     if(finished){
       setRecords(items=>[g,...items.filter(x=>x.id!==g.id)])
       void editRows('matches',[g]).then(()=>{
@@ -227,19 +231,16 @@ export function Arena(){
     let done=0
     setBatch({done,goal})
     try{
-      while(done<goal&&!cancel.current){
-        await new Promise<void>(r=>setTimeout(r,10))
-        if(cancel.current)break
-        const group:RecordGame[]=[]
-        while(group.length<10&&done<goal){
-          const pos=done++
-          const setup:Setup={...s,batch:id,seed:(s.seed+Math.floor(pos/2))>>>0,first:pos%2?other(s.first):s.first}
-          group.unshift(simulate(setup,makeID(),lessons,Date.now()))
+      await pairedMatches({...s,batch:id},goal,lessons,{
+        id:makeID,stopped:()=>cancel.current,
+        async publish(pair){
+          done+=pair.length
+          setRecords(old=>[...pair,...old])
+          setBatch({done,goal})
+          try{await editRows('matches',pair)}catch{failure()}
         }
-        setRecords(old=>[...group,...old])
-        setBatch({done,goal})
-        try{await editRows('matches',group)}catch{failure()}
-      }
+      })
+      if(done<goal)alert('已停止，保留 '+done+' 局完整对照')
     }catch{alert('批量测试已停止，可查看已完成的记录')}
     finally{
       setBatch(null)
@@ -252,7 +253,7 @@ export function Arena(){
   function launch(){
     if(!loaded||batch||!choices.every(Boolean))return
     if(choices.some(c=>validate(db,c.deck,true).length)){alert('卡池已变动，请重新选择有效卡组');return}
-    const s:Setup={v:RULE,thinking:config.thinking&&!(config.mode==='auto'&&config.count>1),mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
+    const s:Setup={v:RULE,thinking:config.thinking,mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
       sides:[rememberForce(db,choices[0].deck),rememberForce(db,choices[1].deck)]}
     if(config.mode==='auto'&&config.count>1)void runMany(s,config.count)
     else protect(()=>start(s,config.guide))
@@ -291,7 +292,7 @@ export function Arena(){
         openUnit={force=>show({name:'units',force})} stop={()=>cancel.current=true}/>
     </>}
     {view==='game'&&match&&<Table key={match.id+'_'+(replay?'replay':'live')} game={match} replay={!!replay} at={replay?.at??0}
-      running={active&&!modal&&!pop} {...{lessons,guide,changeGuide,progress,autoplay,watch}}
+      running={active&&!modal&&!pop} {...{lessons,guide,changeGuide,progress,autoplay,watch,learn}}
       retry={(s,keep)=>protect(()=>start({...s,batch:undefined,trained:config.trained,seed:keep?s.seed:seedValue()},config.guide))}
       correct={(s,steps)=>protect(()=>start({...s,batch:undefined,trained:true},true,steps))}
       archive={()=>go('records')}/>}
@@ -359,10 +360,10 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
           </div></div>}
           {!many?<div className="prism-pick"><span>第一轮先手</span><div className="prism-choices">
             {seats.map(i=><button key={i} aria-pressed={first===i} onClick={()=>patch({first:i})}>{auto?(i?'AI B':'AI A'):heading[i]}</button>)}
-          </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>批量使用标准 AI。每两局沿用同一组起手牌并交换先后手。</p>}
+          </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>每两局使用相同起手，交换先手。停止时只保存完整的两局。</p>}
           {!many&&<Switch value={guide} toggle={v=>patch({guide:v})} sub="在每次 AI 出牌前暂停，允许你纠正">指导 AI</Switch>}
         </div>
-        {!many&&<Switch value={config.thinking} toggle={v=>patch({thinking:v})} sub="从公开牌表估算应对。人机建议和本局 AI 同时生效">深思模式</Switch>}
+        <Switch value={config.thinking} toggle={v=>patch({thinking:v})} sub={many?'双方按已公开出牌估算应对，批量运行会更慢':'从公开牌表和历轮出牌估算应对。人机建议和本局 AI 同时生效'}>深思模式</Switch>
         <Switch value={trained} toggle={v=>patch({trained:v})} sub={lessons.length?'已有 '+lessons.length+' 条指导，会影响相似局面的选择':'纠正会保存在本机，供相似局面参考'}>应用指导记录</Switch>
       </fieldset>
       {batch?<div className="prism-progress" role="status"><span>正在对弈 {batch.done} / {batch.goal} 局</span><progress max={batch.goal} value={batch.done}/><button className="btn subtle" onClick={stop}><Square size={14}/>停止</button></div>:
@@ -396,10 +397,10 @@ type TableProps={
   game:RecordGame;replay:boolean;at:number;running:boolean;autoplay:boolean;lessons:Lesson[];guide:boolean
   changeGuide:(v:boolean)=>void;progress:(g:RecordGame,done:boolean,sample?:Lesson)=>void
   watch:(g:RecordGame,n?:number)=>void;retry:(s:Setup,keep:boolean)=>void;correct:(s:Setup,steps:Step[])=>void
-  archive:()=>void
+  learn:(sample:Lesson)=>void;archive:()=>void
 }
 
-function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progress,watch,retry,correct,archive}:TableProps){
+function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progress,watch,retry,correct,archive,learn}:TableProps){
   const {setup:s,steps}=game
   const auto=s.mode==='auto'
   const [moving,setMoving]=useState(autoplay)
@@ -417,7 +418,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
   const end=b.over,me=isMe(b,s)
   const coach=guide&&!me&&!end&&!replay
   const input=!end&&!replay&&(me||coach)
-  const predictions=useMemo(()=>end||replay?[]:(s.thinking?tacticalRank:rank)(s,b,lessons),[b,s,lessons,replay])
+  const predictions=useMemo(()=>end||replay?[]:decide(s,b,lessons),[b,s,lessons,replay])
   const best:Advice|undefined=predictions[0]
   const party=auto||replay||coach?t:0
   const side=b.state[party],tokens=s.sides[party].tokens
@@ -438,8 +439,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
     const moves=steps.slice()
     let board=b
     while(!board.over){
-      const m=(s.thinking?tacticalRank:rank)(s,board,lessons,false)[0]
-      const move:Step={...m.a,by:'ai',trained:m.bias>.01}
+      const move=autoDecision(s,board,lessons)
       moves.push(move)
       board=apply(s,board,move).board
     }
@@ -449,7 +449,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
   function act(a:Action,by:Step['by']){
     if(replay||end||!legal(s,b,a)||!best)return
     const sample=by==='coach'&&!sameAction(a,best.a)?lesson(s,b,best.a,a,note):undefined
-    const move:Step={...a,by:by==='coach'&&!sample?'ai':by,trained:by!=='human'&&!sample&&best.bias>.01,
+    const move:Step={token:a.token,lane:a.lane,trace:decisionTrace(s,predictions),by:by==='coach'&&!sample?'ai':by,trained:by!=='human'&&!sample&&best.bias>.01,
       ...(sample?{proposed:best.a,note:sample.note}:{})}
     const next=apply(s,b,move).board
     reset()
@@ -612,7 +612,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
         </div>
       </div>
     </aside>
-    {replay&&<DecisionLab game={game} pos={pos} lessons={lessons} onFork={steps=>correct({...s,mode:'play'},steps)}/>}
+    {replay&&<DecisionLab game={game} pos={pos} lessons={lessons} learn={learn} onFork={steps=>correct({...s,mode:'play'},steps)}/>}
   </div>
 }
 
@@ -688,9 +688,12 @@ function Archive({records,watch,filter,setFilter,removeAsk,lobby,loaded}:{
       </div>
       <div className="prism-share"><b style={{width:pct(data.a,data.n)}}/><i style={{width:pct(data.b,data.n)}}/></div>
       <div className="prism-section"><span>{a}胜 {data.a} 局</span><span>平 {data.tied} 局</span><span>{b}胜 {data.b} 局</span></div>
-      {filter&&<p>{a}先手 {data.afirst} 局，胜率 {pct(data.afirstWins,data.afirst)}。后手 {data.n-data.afirst} 局，胜率 {pct(data.a-data.afirstWins,data.n-data.afirst)}。已按同起手交换先后手测试。</p>}
+      {filter&&<p>{a}先手 {data.afirst} 局，胜率 {pct(data.afirstWins,data.afirst)}。后手 {data.n-data.afirst} 局，胜率 {pct(data.a-data.afirstWins,data.n-data.afirst)}。</p>}
     </div>
+    {filter&&<PairReport games={items} watch={watch}/>}
     <ArenaReport items={items} watch={watch}/>
+    <UnitReport games={items} watch={watch}/>
+    <ClosingDrill games={items} watch={watch}/>
     <div className="prism-section"><h3>逐局记录</h3>{filter&&<button className="prism-text" onClick={()=>removeAsk({table:'matches',ids:items.map(r=>r.id),text:'删除此批次当前筛选出的 '+items.length+' 条记录？'})}>删除本批所选记录</button>}</div>
     {items.slice(0,limit).map(g=><div key={g.id} className="prism-record">
       <div><b>{label(g.setup.mode)}</b><small>{stamp(g.date)}</small></div>

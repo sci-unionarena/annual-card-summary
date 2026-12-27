@@ -16,6 +16,8 @@ unresolved  No verifiable declaration or no matching card numbers were found.
 
 This describes printed names and traits, not effects that temporarily change
 names, grant other cards the ability to raid, or change in-play requirements.
+One documented spelling discrepancy has a card-specific, cross-checked local
+interpretation. Its selector, raw label and attribution remain in the result.
 """
 from __future__ import annotations
 
@@ -275,6 +277,54 @@ def _record(row: Row, d: Mapping[str, Any], work: list[Row], details: Details):
     return out
 
 
+def _check_kmy_name(index: dict, characters: list[Row], details: Details) -> None:
+    """A local inference only for the attested KMY printing, not an erratum.
+
+    The JP detail uses 衤 (襧 U+8967) once where the JP index has 礻 (禰
+    U+79B0). These are distinct characters. A different printing number for
+    the same character supplies a reciprocal, unqualified JP raid declaration.
+    Never normalize this pair globally or change literal text/reference hits.
+    """
+    source, peer = "KMY-1-011", "KMY-3-021"
+    raw, name = "竈門 襧豆子", "竈門 禰豆子"
+    result, check = index.get(source), index.get(peer)
+    if not result or not check:
+        return
+    if (result.get("reason") != "unmatched_selector" or result["status"] != "unresolved"
+            or result.get("selectorText") != "〈"+raw+"〉" or result.get("language") != "jp"
+            or check["status"] != "exact" or check.get("language") != "jp"
+            or len(check["groups"]) != 1 or check["groups"][0]["mode"] != "name"
+            or _key(check["labels"][0], "jp") != _key(name, "jp")
+            or not check["sameNumber"] or source not in check["targets"]):
+        return
+    # Verify both archival sources, not just whichever row happens to share
+    # the same Chinese title. A new edition must be inspected independently.
+    by_id = {r[0]: r for r in characters}
+    for card_id, printing in ((source, "UA05BT/"+source), (peer, "EX05BT/"+peer)):
+        row = by_id[card_id]
+        d = _detail(row, details)
+        url = "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no="+printing
+        declaration = "【レイド】〈"+index[card_id]["labels"][0]+"〉アクティブにし、フロントLに移動できる"
+        if (d.get("id") != card_id or d.get("printing") != printing or d.get("url") != url
+                or len(row) <= 12 or not any(p[0] == printing for p in row[12])
+                or d["effect"].split(" / ", 1)[0] != declaration
+                or row[1] != "灶门祢豆子" or _key(row[2], "jp") != _key(name, "jp")):
+            return
+    exact = {r[0] for r in characters if _key(r[2], "jp") == _key(name, "jp")}
+    if check["groups"][0]["aliasTargets"] or set(check["targets"]) | {peer} != exact:
+        return
+    targets = sorted(exact - {source})
+    lower = [key for key in targets if by_id[key][5] < by_id[source][5]]
+    result["groups"][0].update(targets=targets, sameNumber=True)
+    result.update(status="exact", reason="same_work_name_check", targets=targets,
+                  lowerTargets=lower, sameNumber=True, nameResolution={
+                      "sourceLabel": raw, "catalogName": name, "peer": peer,
+                      "peerLabel": check["labels"][0], "peerUrl": check["url"],
+                      "officialCorrection": False,
+                      "review": "突袭原文用「襧」，按同作同名角色及 KMY-3-021 突袭声明推断为「禰」，待官方确认",
+                  })
+
+
 def build_raid_index(rows: Iterable[Row], details: Details) -> dict[str, dict[str, Any]]:
     """Resolve each printed raid keyword, keyed by ID. See module docstring.
 
@@ -302,5 +352,7 @@ def build_raid_index(rows: Iterable[Row], details: Details) -> dict[str, dict[st
             )
         ):
             candidates.append((row,d,work))
-    return {row[0]:_record(row,d,by_work[work],details) for row,d,work in candidates}
+    index = {row[0]:_record(row,d,by_work[work],details) for row,d,work in candidates}
+    _check_kmy_name(index, by_work.get("KMY", []), details)
+    return index
 

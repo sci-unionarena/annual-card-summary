@@ -1,13 +1,16 @@
 """Offline tests. Run python3 -B -m unittest discover -s tests -p test_raid_evidence.py."""
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from scripts.raid_evidence import build_raid_index
+from scripts.derive_kmy import derive, FIELDS
 
 
 def card(card_id, zh, jp, *, cost=1, color="红", kind="角色", raid=False, traits=(), aliases=""):
@@ -42,6 +45,125 @@ def parse(effect, **overrides):
 
 
 class RaidEvidenceTest(unittest.TestCase):
+    def kmy_sample(self):
+        rows = json.loads((ROOT/"public/data/cards.json").read_text(encoding="utf-8"))
+        rows = [r for r in rows if r[0].startswith("KMY-")]
+        data = {}
+        for key, printing, label in [
+            ("KMY-1-011", "UA05BT/KMY-1-011", "竈門 襧豆子"),
+            ("KMY-3-021", "EX05BT/KMY-3-021", "竈門 禰\U000e0100豆子"),
+        ]:
+            data[key] = dict(id=key, printing=printing, effect="【レイド】〈"+label+"〉"+JP_END,
+                             url="https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no="+printing)
+        return rows, data
+
+    def test_kmy_specific_reading_retains_printed_label_and_reciprocal_evidence(self):
+        rows, data = self.kmy_sample()
+        before = deepcopy((rows,data))
+        out = build_raid_index(rows, data)
+        source, peer = out["KMY-1-011"], out["KMY-3-021"]
+        self.assertEqual(source["reason"], "same_work_name_check")
+        self.assertEqual(source["status"], "exact")
+        self.assertEqual(source["selectorText"], "〈竈門 襧豆子〉")
+        self.assertEqual(source["groups"][0]["label"], "竈門 襧豆子")
+        self.assertTrue(source["groups"][0]["sameNumber"] and source["sameNumber"])
+        self.assertEqual(source["groups"][0]["targets"], source["targets"])
+        check = source["nameResolution"]
+        self.assertFalse(check["officialCorrection"])
+        self.assertEqual(check["peerLabel"], peer["labels"][0])
+        self.assertEqual(check["peerUrl"], peer["url"])
+        self.assertEqual(check["catalogName"], "竈門 禰豆子")
+        self.assertEqual(source["targets"], [
+            "KMY-1-009","KMY-1-010","KMY-1-074","KMY-1-104","KMY-2-002",
+            "KMY-3-003","KMY-3-018","KMY-3-019","KMY-3-020","KMY-3-021","KMY-P-001",
+        ])
+        self.assertEqual(source["lowerTargets"],
+                         [i for i in source["targets"] if i not in ("KMY-1-104","KMY-3-021")])
+        self.assertEqual(before,(rows,data))
+        self.assertEqual(out,build_raid_index(reversed(rows),data))
+
+    def test_kmy_reading_requires_both_attested_printings_and_exact_jp_names(self):
+        rows, data = self.kmy_sample()
+        source, peer = "KMY-1-011", "KMY-3-021"
+        def unverified(r,d):
+            result = build_raid_index(r,d)[source]
+            self.assertFalse(result["targets"])
+            self.assertFalse(result["sameNumber"])
+            self.assertNotIn("nameResolution",result)
+        unverified(rows,{source:data[source]})
+        for key in (source,peer):
+            for field, replacement in [("url","bad"),("id","bad"),("printing",data[key]["printing"]+"_p1"),
+                                       ("effect","若自己場外有卡片，獲得"+data[key]["effect"])]:
+                with self.subTest(key=key,field=field):
+                    patched = deepcopy(data)
+                    patched[key][field]=replacement
+                    unverified(rows,patched)
+            changed = deepcopy(rows)
+            next(r for r in changed if r[0]==key)[2]="竈門 禰豆子（別名）"
+            unverified(changed,data)
+
+    def test_kmy_correction_never_widens_other_names_cards_or_raw_matches(self):
+        rows, data = self.kmy_sample()
+        source = "KMY-1-011"
+        rows += [
+            card("DIF-1-099","灶门祢豆子","竈門 禰豆子",raid=True),
+            card("KMY-9-001","灶门祢豆子","竈門 禰豆子（幼年）",raid=True),
+            card("KMY-9-002","灶门祢豆子","竈門 禰豆子",kind="事件"),
+            card("KMY-9-003","仅搜索别名","別人",aliases="竈門 禰豆子"),
+        ]
+        for key in ("DIF-1-099","KMY-9-001"):
+            data[key]={"effect":data[source]["effect"]}
+        out=build_raid_index(rows,data)
+        self.assertEqual(len(out[source]["targets"]),11)
+        self.assertEqual(out["KMY-9-001"]["targets"],[])
+        self.assertEqual(out["DIF-1-099"]["targets"],[])
+        rows.append(card("KMY-9-004","原字面","竈門 襧豆子"))
+        source_result=build_raid_index(rows,data)[source]
+        self.assertEqual(source_result["targets"],["KMY-9-004"])
+        self.assertFalse(source_result["sameNumber"])
+        self.assertNotIn("nameResolution",source_result)
+
+    def test_local_derivation_verifies_inputs_and_preserves_raw_rows_and_field_audit(self):
+        rows, details = self.kmy_sample()
+        source = "KMY-1-011"
+        rows = [r for r in rows if r[0] in details]
+        raids = build_raid_index(rows,details)
+        raids[source] = build_raid_index(rows,{source:details[source]})[source]
+        items = [dict(id=r[0],name=r[1],original=r[2],type=r[3],work="KMY",detail=details[r[0]],
+                      index=dict(zip(FIELDS,r[4:13])),raid=raids[r[0]],
+                      review=["正文语境","突袭条件"] if r[0]==source else []) for r in rows]
+        raw = "".join(json.dumps(i)+"\n" for i in items).encode()
+        counts = dict(total=2,raid=2,raid_exact=1,raid_unresolved=1)
+        report = dict(sha256=sha256(raw).hexdigest(),missing=[],differences=[{"id":"example"}],
+                      text=dict(total=counts,works={"KMY":counts}))
+        with TemporaryDirectory() as tmp:
+            base, out = Path(tmp)/"old", Path(tmp)/"new"
+            base.mkdir()
+            path = base/"card-text.jsonl"
+            path.write_bytes(raw)
+            (base/"audit.json").write_text(json.dumps(report),encoding="utf-8")
+            with self.assertRaises(ValueError):
+                derive(base,base/"nested")
+            change=derive(base,out)
+            self.assertEqual(change,derive(base))
+            updated=(out/"card-text.jsonl").read_bytes()
+            audit=json.loads((out/"audit.json").read_bytes())
+            self.assertEqual(change,json.loads((out/"kmy-diff.json").read_bytes()))
+            self.assertEqual(updated.splitlines()[1],raw.splitlines()[1])
+            self.assertEqual(json.loads(updated.splitlines()[0])["detail"],details[source])
+            self.assertEqual(audit["sha256"],sha256(updated).hexdigest())
+            self.assertEqual(audit["differences"],report["differences"])
+            self.assertEqual(audit["text"]["total"]["raid_exact"],2)
+            self.assertEqual(audit["text"]["works"]["KMY"]["raid_unresolved"],0)
+            self.assertEqual(path.read_bytes(),raw)
+            with self.assertRaises(ValueError):
+                derive(base,out)
+            with self.assertRaises(ValueError):
+                derive(out)
+            path.write_bytes(raw+b"\n")
+            with self.assertRaises(ValueError):
+                derive(base)
+
     def test_two_fragments_use_intersection_not_union(self):
         text="【レイド】カード名に「風」と「幼年」を含むキャラ "+JP_END
         self.assertEqual(parse(text)["targets"],["EXM-1-004"])

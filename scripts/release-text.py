@@ -89,24 +89,39 @@ def main():
     p.add_argument("--filters",type=Path,default=BASE/"cards")
     p.add_argument("--cross",type=Path,default=BASE/"print-check.json")
     p.add_argument("--out",required=True,type=Path)
+    p.add_argument("--derived-from",type=Path,help="Use an archived unpatched card-text batch for the KMY name check")
     options=p.parse_args()
     out=options.out.resolve()
     rows=read(DATA/"cards.json")
     titles={r[0]:r[1] for r in read(DATA/"works.json")}
-    reg,rows=reconcile(rows,load_lists(options.filters))
-    if reg["differences"]:
-        raise ValueError("Reconcile official number lists before building.")
-    cross=read(options.cross)
-    if cross["remaining"]:
-        raise ValueError("Incomplete follow-up pass, see comparison file")
-    items,report=layout(rows,read_cache(rows,options.cache),titles,cross)
-    assert not report["missing"] and reg["main"]==len(items) and len(titles)==len(report["works"])
-    assert reg["jp_total"]==sum(len(x["index"]["prints"]) for x in items)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(out)
     folder=out/"UA-card-text"
+    if options.derived_from:
+        from derive_kmy import derive
+        old=options.derived_from.resolve()
+        reg=read(old/"registry.json")
+        cross=read(old/"print-check.json")
+        if reg["differences"] or cross["remaining"]:
+            raise ValueError("Archived source is incomplete.")
+        correction=derive(old,folder)
+        report=read(folder/"audit.json")
+        items=[json.loads(line) for line in (folder/"card-text.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert set(r[0] for r in rows if r[3]!="AP")==set(i["id"] for i in items)
+    else:
+        reg,rows=reconcile(rows,load_lists(options.filters))
+        if reg["differences"]:
+            raise ValueError("Reconcile official number lists before building.")
+        cross=read(options.cross)
+        if cross["remaining"]:
+            raise ValueError("Incomplete follow-up pass, see comparison file")
+        items,report=layout(rows,read_cache(rows,options.cache),titles,cross)
+    assert not report["missing"] and reg["main"]==len(items) and len(titles)==len(report["works"])
+    assert reg["jp_total"]==sum(len(x["index"]["prints"]) for x in items)
     folder.mkdir(parents=True,exist_ok=True)
     emit(folder,items,report,titles)
+    if options.derived_from:
+        assert report["sha256"]==correction["sha256"]
     print("Verified source rows",report["text"]["total"],flush=True)
     write(folder/"registry.json",reg)
     write(folder/"print-check.json",cross)

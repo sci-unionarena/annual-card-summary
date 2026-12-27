@@ -91,6 +91,8 @@ def review(item):
             reasons.append(label+"语境")
     if item["raid"] and item["raid"]["status"]!="exact":
         reasons.append("突袭条件")
+    if item["raid"] and item["raid"].get("nameResolution"):
+        reasons.append(item["raid"]["nameResolution"]["review"])
     if item["conflicts"]:
         reasons.append("详情与索引不同")
     if item.get("localAlternative"):
@@ -125,7 +127,7 @@ def display(item):
                 out.append("  线索　"+tags)
     if item["raid"]:
         raid=item["raid"]
-        out.append("  突袭　"+RAID[raid["status"]]+"　"+" / ".join(raid["labels"]))
+        out.append("  突袭　"+("同作品推断，待核" if raid.get("nameResolution") else RAID[raid["status"]])+"　"+" / ".join(raid["labels"]))
         if item.get("raidComparison"):
             out.append("  同号日版核对　"+item["raidComparison"]["jp"]["url"].replace("detail_iframe.php","detail.php"))
         if raid["status"]=="exact":
@@ -236,6 +238,8 @@ def layout(rows,details,titles,cross=None):
         if raids.get(key):
             data["raid"]+=1
             data["raid_"+raids[key]["status"]]+=1
+            if raids[key].get("nameResolution"):
+                data["raid_local_name_check"]+=1
         items.append(result)
     for v in works.values():
         total.update(v)
@@ -258,7 +262,7 @@ def report_text(report,titles):
        f"两栏均为官网明确的无效果标记 {t['neither']:,} 张。下载失败、空节点和不匹配的编号均不计入该项。",
        f"正文有标签 {t['body_tagged']:,} / {t['body']:,}　触发有标签 {t['trigger_tagged']:,} / {t['trigger']:,}　共 {t['spans']:,} 处原文位置。",
        f"提取 {t['numbers']:,} 处数值、{t['references']:,} 处名称或特征引用。引用可能是排除对象，不能直接当成正向联动。",
-       f"静态突袭底座可完整匹配 {t['raid_exact']:,} / {t['raid']:,}　另有 {t['raid']-t['raid_exact']:,} 张需核对底座。",
+       f"静态突袭底座直接匹配 {t['raid_exact']-t['raid_local_name_check']:,} / {t['raid']:,}　另有 {t['raid_local_name_check']} 张依同作卡名推断，待官方确认。未解析 {t['raid']-t['raid_exact']:,} 张。",
        f"详情与索引字段有分歧 {t['conflicts']} 张。含语义或数据复核提示共 {t['to_review']:,} 张。",
        f"跨语言核对后，{t['duplicate_jp']} 张跨卡种重复正文选用日版，{t['energy_jp']} 张产能按日版详情计，{t['raid_jp_resolution']} 张使用同号日文核对突袭底座。",
        "标签只表示文本提到了某个时机、动作或条件。对象、代价、分支与结算顺序需回到原句确认。",
@@ -288,7 +292,7 @@ def discrepancies(items):
         raid=r["raid"]
         e=r.get("energyComparison")
         local=r.get("localAlternative")
-        if not (r["conflicts"] or e or local or (raid and raid["status"]!="exact")):
+        if not (r["conflicts"] or e or local or (raid and (raid["status"]!="exact" or raid.get("nameResolution")))):
             continue
         result.extend(["",r["id"]+"　"+r["series"]+"　"+r["name"]])
         for d in r["conflicts"]:
@@ -297,6 +301,8 @@ def discrepancies(items):
             result.append("  产能采用同号日版　"+e["jp"]+"　繁中标记　"+e["tc"])
         if local:
             result.append("  跨卡种正文重复，详见对应作品文件中的两版原文。")
+        if raid and raid.get("nameResolution"):
+            result.append("  本地推断　"+raid["nameResolution"]["review"])
         if raid and raid["status"]!="exact":
             result.append("  突袭底座待核实　"+" / ".join(raid["labels"])+"　未自动作为完整匹配使用。")
         for url in dict.fromkeys(d["url"] for d in (detail,e,local) if d):

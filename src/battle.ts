@@ -34,10 +34,14 @@ export const ROLES:Record<Skill,string>={
 export type Token={name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
 export type Force={label:string;series:string;tokens:Token[];custom:boolean;origin:string;recipe:Record<string,number>}
 export type Setup={v:1;sides:Pair<Force>;styles:Pair<Style>;seed:number;first:Side;mode:'auto'|'play';trained:boolean;batch?:string;thinking?:boolean}
-export type Field={hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
+export type Field={priorPlays?:number[];hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
 export type Board={round:number;turn:Side;focus:Lane;state:Pair<Field>;over:boolean}
 export type Action={token:number;lane:number}
-export type Step=Action&{by:Decision;proposed?:Action;note?:string;trained?:boolean}
+// Snapshot only the public recommendation, with rounded policy scores.
+// Millipoints preserve the relative scale of the chosen strategy.
+export type TraceRow=[token:number,lane:number,score:number,bias:number,net:number]
+export type MoveTrace={v:1;strategy:'standard'|'deep';count:number;top:TraceRow[];reason:string}
+export type Step=Action&{by:Decision;trace?:MoveTrace;proposed?:Action;note?:string;trained?:boolean}
 export type Result={round:number;focus:Lane;power:Pair<Triple>;award:Pair<number>;totals:Pair<number>}
 export type Frame={board:Board;result?:Result}
 export type RecordGame={id:string;date:number;setup:Setup;steps:Step[];score:Pair<number>;title?:string}
@@ -192,7 +196,7 @@ export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolea
 function refill(p:Field,round:number):Field{
   const n=Math.min(p.deck.length,Math.max(0,5-p.hand.length))
   return {...p,hand:p.hand.concat(p.deck.slice(0,n)),deck:p.deck.slice(n),energy:3+round+p.battery,spent:0,
-    power:p.carry,carry:[0,0,0],battery:0,recent:p.played,played:[]}
+    power:p.carry,carry:[0,0,0],battery:0,priorPlays:[...(p.priorPlays??[]),...p.recent],recent:p.played,played:[]}
 }
 export function apply(setup:Setup,board:Board,action:Action):Frame{
   if(!legal(setup,board,action))throw Error('当前无法执行这一步')

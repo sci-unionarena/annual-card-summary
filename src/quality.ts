@@ -17,7 +17,7 @@ export type BuildOptions={
 export type QualityMetrics={
   score:number;starters:number;opening:number;redraw:number;chain:number;early:number;supply:number
   curveError:number;core:number;links:number;draw:number;control:number;finishers:number
-  offColor:number;singles:number;triggered:number;curve:number[]
+  offColor:number;singles:number;triggered:number;curve:number[];missingBases:number
 }
 export type ChoiceReason={
   qty:number;locked:number;limit:number;roles:string[];reasons:string[];partners:string[]
@@ -41,7 +41,7 @@ type Link={source:Slot;target:Slot;label:string}
 type Slot={
   card:Card;qty:number;lock:number;max:number;bin:number;off:number;starter:number;early:number;supply:number
   core:number;focus:number;draw:number;control:number;end:number;limited:number;triggered:number
-  edges:Link[];linked:boolean;latent:boolean;used:number
+  edges:Link[];linked:boolean;latent:boolean;used:number;bases:Slot[]
 }
 type Counts={
   curve:number[];starters:number;early:number;supply:number;core:number;focus:number;draw:number
@@ -87,7 +87,7 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
       card:c,qty:d.cards[c.id]||0,lock:locked?.cards[c.id]||0,max:limitOf(c,d.format),bin:Math.min(c.cost,7),off,
       starter:+(generator&&c.cost===0),early:+(generator&&c.cost<=2),supply:generator&&c.cost<=3?Math.min(2,c.gen):0,
       core:+!!opt.members?.has(c),focus:Math.min(9,Math.max(0,opt.focus?.get(c.id)||0)),...functionsOf(c),
-      limited:+limited(c.trigger),triggered:+!!c.trigger,edges:[],linked:false,latent:false,used:0
+      limited:+limited(c.trigger),triggered:+!!c.trigger,edges:[],linked:false,latent:false,used:0,bases:[]
     }
   })
   const byId=new Map(rows.map(r=>[r.card.id,r]))
@@ -121,6 +121,29 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
         connect(r,t,base===raid.key?'同名低费突袭候选':'突袭点名')
       }
     }
+  }
+  // Independently track explicit raid bases. A generic trait partner cannot
+  // replace them, even if the capped general synergy score is already full.
+  const indexed=new Map(rows.map(r=>[displayId(r.card),r]))
+  const supported:Slot[]=[]
+  for(const r of rows){
+    if(!r.max||r.card.kind!=='角色')continue
+    const declaration=evidenceFor(r.card)?.raid
+    if(declaration?.status==='exact'){
+      for(const code of declaration.targets){
+        const t=indexed.get(code)
+        if(t&&t.max&&t!==r&&t.card.kind==='角色'&&t.card.cost<r.card.cost)r.bases.push(t)
+      }
+    }else if(!evidenceFor(r.card)){
+      for(const e of r.edges)if(e.source===r&&e.label.startsWith('突袭点名')&&
+        e.target.card.kind==='角色'&&e.target.card.cost<r.card.cost)r.bases.push(e.target)
+    }
+    if(r.bases.length)supported.push(r)
+  }
+  const missingBases=()=>{
+    let gaps=0
+    for(const r of supported)if(r.qty&&!r.bases.some(t=>t.qty))gaps++
+    return gaps
   }
   const counts:Counts={
     curve:Array(8).fill(0),starters:0,early:0,supply:0,core:0,focus:0,draw:0,control:0,finishers:0,
@@ -205,7 +228,8 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
     if(withCore)points+=9*Math.min(1,x.core/32)
     if(withFocus)points+=4*Math.min(1,x.focus/165)
     if(withPairs)points+=7*Math.min(1,linkValue/Math.min(10,3*origins.length))
-    return 100*points/divisor
+    // This is a soft preference, never a new legality requirement.
+    return Math.max(0,100*points/divisor-1.5*missingBases())
   }
   function metrics():QualityMetrics{
     const x=counts,curveError=distance()
@@ -213,7 +237,7 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
     return {
       score:+value.toFixed(2),starters:x.starters,opening:chances.opening[x.starters],redraw:chances.redraw[x.starters],
       chain:chain(),early:x.early,supply:x.supply,curveError,core:x.core,links,draw:x.draw,control:x.control,
-      finishers:x.finishers,offColor:x.off,singles:x.singles,triggered:x.triggered,curve:[...x.curve]
+      finishers:x.finishers,offColor:x.off,singles:x.singles,triggered:x.triggered,curve:[...x.curve],missingBases:missingBases()
     }
   }
   const before=metrics()
@@ -230,7 +254,7 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
   function exchange(){
     const x=counts,curve=distance(),link=linkedValue(true)
     const prior=score(curve,link),oldLinks=links,oldCore=x.core,oldSupply=x.supply
-    const oldDraw=x.draw,oldControl=x.control,oldFinish=x.finishers
+    const oldDraw=x.draw,oldControl=x.control,oldFinish=x.finishers,gaps=missingBases()
     let best=prior+.05,remove:Slot|undefined,add:Slot|undefined
     const candidates=shortlist()
     for(const out of rows){
@@ -264,6 +288,7 @@ function shell(db:Catalog,d:Deck,locked:Deck|undefined,palette:Color,style:Profi
     if(!remove||!add)return null
     change(remove,-1);change(add,1)
     const why:string[]=[]
+    if(gaps>missingBases())why.push(supported.some(r=>r.qty&&r.bases.includes(add!))?'补齐突袭低费底座':'减少缺少低费底座的配置')
     if(add.starter>remove.starter)why.push('增加同色零费产能')
     if(add.early>remove.early)why.push('补足低费展开')
     if(x.supply>oldSupply)why.push('提高 3 费以内供能')
@@ -307,6 +332,10 @@ function explain(r:Slot,after:QualityMetrics,target:number[],palette:Color):Choi
     if(!mate.qty||partners.includes(mate.card.id))continue
     partners.push(mate.card.id)
     if(partners.length<=2)add('联动',e.label+' · '+mate.card.name+'（'+displayId(mate.card)+'）×'+mate.qty)
+  }
+  if(r.bases.length){
+    const qty=r.bases.reduce((n,t)=>n+t.qty,0)
+    reasons.push(qty?'突袭可搭配 '+qty+' 张低费底座':'当前未投入点名的低费底座，需核对展开方式')
   }
   if(c.trigger&&!r.draw&&!r.control)add('触发',c.trigger+' 触发，组内共 '+after.triggered+' 张触发牌')
   add('曲线',(r.bin===7?'7 费及以上':r.bin+' 费')+'档 '+after.curve[r.bin]+' 张，目标 '+target[r.bin]+' 张')

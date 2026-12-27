@@ -1,9 +1,9 @@
 import {useState,useEffect,useRef,useSyncExternalStore} from 'react'
 import {Bot,Copy,Send,ChevronDown} from 'lucide-react'
 import {db,useApp} from './state.tsx'
-import {displayId,limitOf,type Card,type Deck} from './cards.ts'
-import {exactDraw,printChance,type Groups} from './exact.ts'
-import {askContext,consult,modelUrl} from './adviser.ts'
+import {displayId,type Card,type Deck} from './cards.ts'
+import type {Groups} from './exact.ts'
+import {quantityQuestion,askContext,consult,modelUrl} from './adviser.ts'
 const prompts=['这套牌最容易卡在哪里？','哪些卡该减一张，换什么？','怎样提高起手稳定性？']
 // Connection details live only in this page. No storage or backup of secrets.
 let connection={endpoint:'',model:'',secret:''}
@@ -15,16 +15,9 @@ export function Adviser({deck,base,groups,forceOpen=0,focus}:{deck:Deck;base:Dec
   const [open,toggle]=useState(false)
   const settings=useSyncExternalStore(subscribe,()=>connection)
 
-  const [question,ask]=useState(prompts[0])
-  const cardPrompt=()=>{
-    if(!focus)return
-    const cap=limitOf(focus,deck.format)
-    const nums=Array.from({length:Math.min(cap,12)},(_,i)=>i+1)
-    const odds=nums.map(n=>n+' 张 '+[
-      exactDraw(50,n,0,groups.draw),exactDraw(50,n,0,groups.draw,2),exactDraw(50,n,0,groups.draw,1,0,true)
-    ].map(printChance).join(' / ')).join('，')
-    ask(('请以最新清单为准。请评价 '+focus.name+'（'+displayId(focus)+'）应放几张，说明替换对象和理由。当前 '+(deck.cards[focus.id]||0)+' 张，单卡上限 '+cap+' 张。'+(odds?'按主卡 50 张抽 '+groups.draw+' 张，各列依次为直接抽到至少一张、至少两张、首次没中搁置重抽后至少一张的概率，'+odds+'。':'')).slice(0,1200))
-  }
+  const [questionValue,ask]=useState<string|Card>(prompts[0])
+  const cardPrompt=()=>{if(focus)ask(focus)}
+  const question=typeof questionValue==='string'?questionValue:quantityQuestion(questionValue,deck,groups.draw)
   useEffect(()=>{
     if(!forceOpen)return
     toggle(true)

@@ -1,0 +1,13 @@
+.pair-report{margin:16px 0;padding:16px;min-width:0;border-radius:12px;border:1px solid #423a58;background:#1d1a2a;overflow-wrap:anywhere}
+.pair-report>div,.pair-report h3,.pr-pair{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pair-report h3 svg,.pair-report summary{color:var(--pr-hi)}
+.pair-report summary{font-size:13px;cursor:pointer;padding-top:7px}
+.pair-report>div>span,.pr-pair{font-size:12px;color:#c4c2d1}
+.prism .pair-report p{margin-top:7px}
+.pair-report .pr-pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:13px 0}
+.pr-pairs span{background:#14131c;padding:10px;border-radius:8px}
+.pr-pairs b{display:block;font-weight:600;font-size:19px;color:white;margin-top:4px}
+.pr-pairs span:first-child b{color:var(--pr-a)}
+.pr-pairs span:nth-child(3) b{color:var(--pr-b)}
+.pr-pair{border-top:1px solid var(--pr-line);margin-top:9px;padding-top:9px}
+@media(max-width:620px){.pair-report{padding:12px}.pair-report .pr-pairs{grid-template-columns:repeat(2,1fr)}.pr-pair>span{width:100%}}

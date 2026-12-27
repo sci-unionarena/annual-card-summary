@@ -1,0 +1,27 @@
+.cd-panel{border:1px solid #314b50;border-radius:12px;margin:0 0 18px;background:#172327;color:var(--pr-ink);min-width:0;overflow-wrap:anywhere}
+.cd-head,.cd-unit,.cd-unit>div:last-child,.cd-status,.cd-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cd-head{width:100%;color:#86e4dc;text-align:left;padding:14px 15px}
+.cd-head svg:last-child{margin-left:auto}
+.cd-head[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.cd-body,.cd-panel>p{padding:0 16px 18px}
+.cd-status,.cd-footer,.cd-unit{justify-content:space-between}
+.cd-status{border-top:1px solid #34464a;padding-top:13px;margin-bottom:5px}
+.cd-status span{font-size:12px;color:#8ce9da}
+.cd-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:13px 0}
+.cd-board>div{text-align:center;background:#11181f;border:1px solid #2c4247;border-radius:8px;font-size:12px;padding:10px 4px}
+.cd-board small,.cd-unit small{display:block}
+.cd-board b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin:3px 0}
+.cd-board>div[data-focus=true]{border-color:#b99353;color:#ffda8d}
+.cd-unit{border-bottom:1px solid #354346;padding:11px 0}
+.cd-unit>div:first-child{flex:1 1 230px}
+.cd-unit>div:last-child{flex:0 0 min(100%,320px);flex-wrap:nowrap}
+.cd-unit strong{font-size:13px}
+.cd-panel button.cd-move{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:7px 9px;background:#24363c;border:1px solid #40565c;border-radius:7px;font-size:13px;min-width:0}
+.cd-unit .cd-move{flex:1}
+.cd-panel button.cd-move:disabled{opacity:1}
+.cd-panel button.cd-move[aria-pressed=true]{outline:2px solid #d4c6ff;outline-offset:1px}
+.cd-panel button.cd-move[data-optimal=true],.cd-panel button.cd-move:hover:enabled{color:#93f8df;background:#1a4947;border-color:#5edfc4}
+.cd-footer{margin-top:12px}
+.cd-result{padding:14px;margin-top:12px;border-radius:9px;background:#101a21}
+.cd-result p{margin-top:5px}
+@media(max-width:590px){.cd-unit>div:last-child{flex:1 0 100%}.cd-body{padding:0 10px 12px}.cd-board{gap:3px}.cd-board b{font-size:16px}.cd-board>div,.cd-board small{font-size:10px}.cd-panel button.cd-move{font-size:12px;padding:6px}.cd-head{padding-inline:10px}}

@@ -1,0 +1,70 @@
+.last-card {
+  container-type:inline-size;
+  margin:14px 0;
+  padding:14px;
+  border-radius:12px;
+  background:#181925;
+  border:1px solid #413958;
+  font-size:12px;
+  color:#bfc0d3;
+  font-variant-numeric:tabular-nums;
+}
+.last-card header,.last-card header strong,.last-copy>div,.last-line>button {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.last-card header{justify-content:space-between;flex-wrap:wrap}
+.last-card header strong{color:#f1edff;font-size:14px}
+.last-card header svg{color:#b69cff}
+.last-card p{line-height:1.55;overflow-wrap:anywhere;margin:4px 0 0}
+.last-card>p{color:#abaec5;margin:6px 0}
+.last-line{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 42% 66px;
+  align-items:center;
+  gap:12px;
+  border-top:1px solid #333347;
+  padding:10px 0;
+}
+.last-fractions{border-top:1px solid #333347}
+.last-fractions summary{color:#c7afff;cursor:pointer;padding:10px 0 0}
+.last-fractions>div{margin-top:10px}
+.last-fractions p{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.last-fractions span{color:#e5defb;overflow-wrap:anywhere}
+.last-before{border-top:0;color:#b9bace;padding-top:4px}
+.last-copy{min-width:0}
+.last-copy strong{font-size:13px;color:#efeff9;overflow-wrap:anywhere}
+.last-copy em{font-style:normal;font-size:11px;color:#d2c2ff;border-radius:5px;background:#332953;padding:3px 6px;flex-shrink:0}
+.last-copy small{display:block;overflow-wrap:anywhere;color:#aeb0c8;margin-top:5px;font-size:11px}
+.last-off{color:#ffb088}
+.last-odds{display:flex;align-items:center;justify-content:space-around;text-align:center;gap:3px}
+.last-odds span{flex:1;min-width:0}
+.last-odds small{display:none;color:#aeaec4;font-size:11px;padding-bottom:4px}
+.last-before small{display:block}
+.last-odds b{white-space:nowrap;font-size:12px;font-weight:600}
+.last-odds .up{color:#78dfbd}
+.last-odds .down{color:#ffb991}
+.last-line>button {
+  padding:0 8px;
+  min-height:36px;
+  border:1px solid #624997;
+  border-radius:8px;
+  background:#352757;
+  color:#e2d7ff;
+  justify-content:center;
+  gap:4px;
+}
+.last-line>button:hover{background:#493675}
+.last-line>button:focus-visible{outline:2px solid #c8b5fc;outline-offset:3px}
+@container (max-width:585px){
+  .last-line{grid-template-columns:minmax(0,1fr) 64px;gap:8px}
+  .last-odds{grid-column:1/-1;background:#11131d;padding:8px 0;border-radius:8px}
+  .last-odds small{display:block}
+  .last-line>button{grid-area:1/2;min-height:40px}
+  .last-card header{gap:4px}
+}
+@media(max-width:520px){
+  .last-card{padding:10px}
+  .last-odds b{font-size:11px}
+}

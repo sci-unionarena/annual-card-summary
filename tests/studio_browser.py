@@ -37,6 +37,14 @@ def run(browser,width,height):
     try:
         expect(loc('.tune-title')).to_contain_text('50 / 50',timeout=40000)
         shot('lab')
+        loc('.tune-card').filter(has_text='ARK-1-048').click()
+        mark=loc('.pf-text').first
+        mark.locator('summary').click()
+        mark.locator('button').first.click()
+        expect(mark.locator('mark')).to_be_visible()
+        click('用此组合替换 A、B 组并精算')
+        expect(loc('.tune-advanced')).to_contain_text('B × 12')
+        shot('raid','.tune-math')
         t.get_by_label('选择组牌作品').select_option('JJK')
         loc('.tune-card').first.click()
         expect(loc('.tune-info')).to_contain_text('核对官网原文')
@@ -107,7 +115,16 @@ def run(browser,width,height):
             a,b=g['setup']['sides']
             assert '微调' in a['label'] and '微调' not in b['label']
             assert sum(abs(a['recipe'].get(k,0)-b['recipe'].get(k,0)) for k in set(a['recipe'])|set(b['recipe']))==2
-        shot('batch')
+            assert all(step['trace']['top'] for step in g['steps'])
+        expect(loc('.pair-report')).to_contain_text('5 组完整对照')
+        loc('.ur-head').click()
+        loc('.ur-unit summary').first.click()
+        expect(loc('.ur-link').first).to_be_visible()
+        shot('card-samples','.ur-panel')
+        loc('.cd-head').click()
+        loc('.cd-move').first.click()
+        expect(loc('.cd-result')).to_be_visible()
+        shot('batch','.cd-panel')
         click('循环赛')
         t.get_by_label('B 队作品').select_option('JJK')
         t.get_by_label('C 队作品').select_option('KMY')
@@ -123,6 +140,7 @@ def run(browser,width,height):
             sel.select_option(str(i))
             if loc('.dl-action button').count():break
         t.get_by_label('选择替代行动').select_option(index=0)
+        expect(loc('.dr')).to_contain_text('当时的 AI 推荐')
         shot('branch','.decision-lab')
         click('从改走后继续实操')
         click('暂停并返回')

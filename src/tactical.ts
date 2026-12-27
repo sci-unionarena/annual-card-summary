@@ -2,23 +2,23 @@ import {
   ROUNDS,SITES,choices,earned,other,place,seeded,sameAction,
   type Action,type Board,type Field,type Setup,type Side,type Token,
 } from './battle.ts'
-import {rank,type Advice,type Lesson} from './coach.ts'
+import {rank,type Advice,type Lesson} from './policy.ts'
 
 // Deliberately whitelist the public fields. Never recover the shuffle from the
 // match seed, copy a real deck, or read even the opposing hand's array length.
 function visible(p:Field,own:boolean):Field{
   return {
     power:p.power,carry:p.carry,score:p.score,battery:p.battery,energy:p.energy,
-    played:p.played,recent:p.recent,spent:p.spent,hand:own?p.hand:[],deck:[],
+    priorPlays:p.priorPlays,played:p.played,recent:p.recent,spent:p.spent,hand:own?p.hand:[],deck:[],
   }
 }
 
 const draws=(token:Token)=>token.skill==='补给'||token.skill==='侦察'
 function pool(tokens:Token[],p:Field){
   const left=tokens.map(t=>t.count)
-  // The board records this round and the previous round. Older plays aren't
-  // available here, so the pool is an estimate, not an exact card counter.
-  for(const i of [...p.hand,...p.recent,...p.played])left[i]--
+  // All plays are public. The two most recent rounds still have a separate
+  // meaning for the link ability. Unknown cards aren't read from real piles.
+  for(const i of [...p.hand,...(p.priorPlays??[]),...p.recent,...p.played])left[i]--
   const cards:number[]=[]
   for(let i=0;i<left.length;i++)for(let n=0;n<left[i];n++)cards.push(i)
   return cards

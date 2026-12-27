@@ -6,9 +6,10 @@ import {
 } from './battle.ts'
 import type {Lesson} from './coach.ts'
 import {alternatives,compareDecision} from './decisionLab.ts'
+import {PlayReview,TeachReview} from './PlayReview.tsx'
 import './decisionLab.css'
 
-type Props={game:RecordGame;pos:number;lessons:Lesson[];onFork:(steps:Step[])=>void}
+type Props={game:RecordGame;pos:number;lessons:Lesson[];learn:(l:Lesson)=>void;onFork:(steps:Step[])=>void}
 type Comparison=ReturnType<typeof compareDecision>
 const signed=(n:number)=>n>0?'+'+n:String(n)
 const noScore='平手'
@@ -49,7 +50,7 @@ function RoundComparison({data,names}:{data:Comparison;names:Pair<string>}){
   </div>
 }
 
-export function DecisionLab({game,pos,lessons,onFork}:Props){
+export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
   const {steps,setup}=game
   const names:Pair<string>=setup.mode==='play'?['你','AI']:['A 方','B 方']
   const [pin,setPin]=useState<{index:number;choice?:string}|null>(null)
@@ -77,6 +78,8 @@ export function DecisionLab({game,pos,lessons,onFork}:Props){
       <p>从这一步起，双方均由标准 AI 续走。两条分支从同一局面出发，沿用原始牌序，抽牌可能随行动改变。</p>
       <small>比分顺序　{names[0]}（{setup.styles[0]}）∶ {names[1]}（{setup.styles[1]}）</small>
     </div>
+    <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index}
+      choose={a=>setPin({index,choice:actionKey(a)})}/>
     <div className="dl-grid">
       <div className="dl-inputs">
         <div className="dl-controls">
@@ -116,6 +119,7 @@ export function DecisionLab({game,pos,lessons,onFork}:Props){
       </div>
       {data&&<RoundComparison data={data} names={names}/>}
       {data&&<div className="dl-action">
+        <TeachReview key={index+'-'+choice} setup={setup} board={board} step={original} variant={variant} learn={learn} lessons={lessons}/>
         {data.variant.terminal?<p>改走后已到终局。选择更早的一步可继续实操。</p>:
           <button className="btn primary" onClick={()=>onFork(data.fork)}>从改走后继续实操<ArrowRight size={16}/></button>}
       </div>}

@@ -1,0 +1,204 @@
+// Headless React interaction checks in a memory-only XML DOM. No network,
+// OS browser, layout, clipboard, or persisted player data is involved.
+import {DOMImplementation} from '@xmldom/xmldom'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+import {setTimeout as delay} from 'node:timers/promises'
+const file=readFileSync(new URL('../dist/lab.html',import.meta.url),'utf8')
+const root=new DOMImplementation().createDocument('http://www.w3.org/1999/xhtml','html',null)
+const doc=root.documentElement,proto=Object.getPrototypeOf(doc)
+const create=(tag,parent,id)=>{
+  const node=root.createElement(tag)
+  if(id)node.setAttribute('id',id)
+  parent.appendChild(node)
+  return node
+}
+const body=create('body',doc),app=create('div',body,'root')
+const payload=create('script',body,'localText')
+payload.textContent=file.split('id="localText">')[1].split('</script>')[0]
+const nodes=(tag,from=app)=>Array.from(from.getElementsByTagName(tag))
+const labelled=(name,from=app)=>nodes('*',from).find(n=>n.getAttribute('aria-label')===name)
+const hasClass=(n,c)=>n?.getAttribute?.('class')?.split(' ').includes(c)
+const matches=(n,q)=>q.startsWith('.')?hasClass(n,q.slice(1)):n.nodeName===q
+const many=(q,from)=>nodes('*',from).filter(n=>matches(n,q))
+const first=(q,from)=>many(q,from)[0]
+const listeners=new WeakMap()
+const events={
+  addEventListener(type,f,options){
+    if(!listeners.has(this))listeners.set(this,[])
+    listeners.get(this).push({type,f,capture:options===true||!!options?.capture})
+  },
+  removeEventListener(type,f){
+    listeners.set(this,(listeners.get(this)??[]).filter(ev=>ev.type!==type||ev.f!==f))
+  },
+}
+Object.assign(proto,events,{
+  scrollIntoView(){},focus(){},select(){},
+  closest(q){for(let x=this;x;x=x.parentNode)if(matches(x,q))return x;return null},
+  querySelector(q){return first(q,this)},
+  remove(){this.parentNode?.removeChild(this)},
+})
+Object.defineProperties(proto,{
+  defaultValue:{get(){return this._defaultValue??''},set(v){this._defaultValue=v;if(this._value===undefined&&this.nodeName==='textarea')this.textContent=v}},
+  value:{get(){return this._value??this.getAttribute('value')??this._defaultValue??''},set(v){this._value=String(v)}},
+  style:{get(){return this._style??={setProperty(key,v){this[key]=v}}}},
+  options:{get(){return nodes('option',this)}},
+  disabled:{get(){return this.hasAttribute('disabled')}},
+  classList:{get(){return {add(){},remove(){}}}},
+})
+Object.assign(root,events,{body,activeElement:body,hidden:false})
+doc.dataset={online:'no',start:'lab'}
+function memory(){
+  const map=new Map()
+  return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}
+}
+const storage=memory()
+let seed=6
+const fixed=Object.create(Math)
+fixed.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+const env={Math:fixed,...events,scrollTo(){},console,document:root,atob,TextDecoder,TextEncoder,URL,URLSearchParams,structuredClone,
+  localStorage:storage,sessionStorage:memory(),performance,crypto,AbortController,
+  location:{protocol:'http:',hash:'',pathname:'/lab.html',search:'',origin:'http://localhost'},navigator:{userAgent:'node'},
+  HTMLIFrameElement:class {},HTMLElement:proto.constructor,
+  HTMLSelectElement:class {},HTMLInputElement:class {},HTMLTextAreaElement:class {},
+  setTimeout,clearTimeout,queueMicrotask,setImmediate,clearImmediate,
+  requestAnimationFrame:fn=>setTimeout(fn,1),
+  fetch(){throw Error('Unexpected network request')}}
+env.window=env.self=root.defaultView=env
+const errors=[]
+env.reportError=e=>errors.push(e)
+const bundle=file.slice(file.indexOf('</script><script>')+17).split('</script>')[0]
+runInNewContext(bundle,env,{filename:'studio-build.js',timeout:30000})
+async function waitFor(test){
+  for(let t=0;t<120;t++){
+    if(errors.length)throw errors[0]
+    if(test())return
+    await delay(25)
+  }
+  throw Error('Missing UI '+String(test)+' '+app.textContent.slice(-250))
+}
+const button=(text,from)=>nodes('button',from).find(b=>b.textContent.trim()===text)
+async function click(node,from){
+  const target=typeof node==='string'?button(node,from):node
+  assert(target,'Missing '+String(node)+' '+app.textContent.slice(-160))
+  assert.equal(target.disabled,false,'Disabled '+target.textContent)
+  const path=[]
+  for(let n=target;n;n=n.parentNode)path.push(n)
+  const event={type:'click',button:0,target,bubbles:true,preventDefault(){},stopPropagation(){}}
+  for(const capture of [true,false])for(const n of capture?path.toReversed():path){
+    for(const l of listeners.get(n)??[])if(l.type==='click'&&l.capture===capture)l.f.call(n,event)
+  }
+  await delay(15)
+  if(errors.length)throw errors[0]
+}
+await waitFor(()=>first('.tune-card'))
+assert.equal(root.getElementById('localText'),null)
+assert.match(first('.tune-title').textContent,/50 \/ 50/)
+console.log('Full database mounted')
+const ark=many('.tune-card').find(n=>n.textContent.includes('ARK-1-048'))
+await click(ark)
+await waitFor(()=>first('.pf-pair'))
+assert.match(first('.pf-pair').textContent,/2 张搭配 12 张/)
+for(const text of many('.pf-text')){
+  const tags=nodes('button',text)
+  assert(tags.length>0)
+  for(const tag of tags){
+    await click(tag)
+    assert.equal(first('mark',text).textContent,tag.getAttribute('title'))
+  }
+}
+await click('用此组合替换 A、B 组并精算')
+assert(first('.tune-advanced').hasAttribute('open'))
+assert.match(first('.tune-advanced').textContent,/A × 2.*B × 12/)
+for(const code of ['ARK-1-045','ARK-1-047','ARK-2-017']){
+  assert.equal(labelled(code+' B 组').getAttribute('aria-pressed'),'true')
+}
+assert(first('.tune-odds').textContent.includes(first('b',first('.pf-pair')).textContent))
+console.log('Verified references, body/trigger highlights and grouped raid targets')
+await click(first('.tune-card'))
+await waitFor(()=>first('.copy-comparison'))
+assert.match(first('.copy-comparison').textContent,/14.00%/)
+await click(labelled('按 2 张调整此卡'))
+await click('询问大模型 · 此卡放几张合适？')
+await waitFor(()=>labelled('组牌问题'))
+assert.match(labelled('组牌问题').value,/当前 2 张.*14\.00%/)
+console.log('Single-card math and model question OK')
+await click(labelled('按 3 张调整此卡'))
+assert.match(labelled('组牌问题').value,/当前 3 张/)
+await click('查看发送内容')
+assert.match(labelled('发送内容').value,/当前 49 张/)
+await waitFor(()=>first('.last-card'))
+const offers=nodes('button',first('.last-card'))
+assert(offers.length>=2&&offers.length<=3)
+const next=offers.find(b=>!b.getAttribute('aria-label').includes('ARK-1-045'))
+assert(next)
+await click(next)
+assert.match(first('.tune-title').textContent,/50 \/ 50/)
+assert(!first('.last-card'))
+assert.equal(many('.edited').length,2)
+const prompt=labelled('发送内容').value
+assert.match(prompt,/当前 50 张/)
+assert.match(prompt,/4→3/)
+assert(!button('保存方案').disabled)
+await click('保存方案')
+await click('微调版 vs 原方案 →')
+await waitFor(()=>first('.prism-setup')&&button('运行 50 局'))
+await click('10 局',first('.prism-setup'))
+await click('运行 10 局')
+await waitFor(()=>many('.prism-record').length===10)
+const games=JSON.parse(storage.getItem('ua.offline.v1.matches'))
+assert.equal(games.length,10)
+for(const g of games){
+  const [a,b]=g.setup.sides
+  assert.match(a.label,/微调/)
+  assert.notEqual(a.label,b.label)
+  assert.equal(Object.keys({...a.recipe,...b.recipe}).reduce((n,k)=>n+Math.abs((a.recipe[k]||0)-(b.recipe[k]||0)),0),2)
+  assert(g.steps.every(s=>s.trace.reason&&s.trace.top.length))
+}
+console.log('Verified manual count change, model preview, completion, save and 10 traced matches')
+assert.match(first('.pair-report').textContent,/5 组完整对照/)
+await click(first('.cd-head'))
+await waitFor(()=>first('.cd-move'))
+await click(first('.cd-move'))
+assert(first('.cd-result'))
+assert(many('.cd-move').some(n=>n.getAttribute('data-optimal')==='true'))
+assert(!storage.getItem('ua.offline.v1.lessons'))
+console.log('Paired report and last-move drill OK')
+await click(first('.ur-head'))
+await waitFor(()=>first('.ur-unit'))
+await click(first('.ur-link'))
+await waitFor(()=>first('.dr-option'))
+assert.match(first('.dr').textContent,/当时的 AI 推荐/)
+await click(labelled('回到起手'))
+await waitFor(()=>first('.dr').textContent.includes('第 1 步'))
+await click(nodes('button',first('.dr')).find(b=>!b.disabled))
+await click('保存这步指导')
+await waitFor(()=>first('.dr-teach').textContent.includes('已记录此选择'))
+assert.equal(JSON.parse(storage.getItem('ua.offline.v1.lessons')).length,1)
+assert.deepEqual(JSON.parse(storage.getItem('ua.offline.v1.matches')),games)
+await click('从改走后继续实操')
+await waitFor(()=>button('暂停并返回'))
+await click('暂停并返回')
+await click('智能组牌',first('.main-nav'))
+await waitFor(()=>first('.tune-row'))
+assert.equal(many('.edited').length,2)
+assert.equal(labelled('发送内容').value,prompt)
+console.log('Verified per-card report, replay choices, coaching, fork and unchanged original games')
+console.log('Retained modified list and exact model request across tabs')
+
+
+await click(many('.lab-candidate').find(n=>n.textContent.includes('整合运动')))
+await waitFor(()=>many('.tune-card').some(n=>n.textContent.includes('ARK-1-007')))
+await click(many('.tune-card').find(n=>n.textContent.includes('ARK-1-007')))
+await waitFor(()=>first('.pf-swap'))
+assert.match(first('.pf-swap').textContent,/8\.75%/)
+await click('应用底座调整 · 可撤销')
+assert.match(first('.pf-pair').textContent,/3 张搭配 2 张/)
+assert.match(first('.pf-pair').textContent,/8\.75%/)
+assert.match(first('.tune-title').textContent,/50 \/ 50/)
+assert.equal(many('.edited').length,2)
+await click('撤销',first('.tune-title'))
+assert.equal(many('.edited').length,0)
+assert(first('.pf-swap'))
+console.log('Raid base adjustment and atomic undo verified')

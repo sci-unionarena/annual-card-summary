@@ -1,0 +1,71 @@
+.ur-panel{margin:-8px 0 22px;min-width:0;border-radius:11px;border:1px solid #343b4b;background:#191e2a}
+.ur-head,.ur-link{display:flex;align-items:center;color:#a3ddee;gap:9px;width:100%;padding:14px 17px;text-align:left}
+.ur-head svg:last-child{margin-left:auto}
+.ur-head[aria-expanded=true] svg:last-child,.ur-unit[open] summary>svg{transform:rotate(180deg)}
+.ur-head:hover,.ur-link:hover{color:#f5fdff}
+.ur-body{padding:0 16px 16px}
+.ur-body p{font-size:12px;line-height:1.7}
+.ur-body .ur-note{color:#abbace;margin:4px 0 12px}
+.ur-body .ur-warn{color:var(--pr-gold);margin-bottom:8px}
+.ur-filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(200px,2fr) 165px;gap:8px;margin-bottom:11px}
+.ur-filters label{position:relative}
+.ur-filters label svg{position:absolute;left:11px;top:12px;color:var(--pr-sub)}
+.ur-filters :is(input,select){padding:9px 12px;width:100%;border-radius:8px;border:1px solid #363e51;background:#131722;min-height:40px;font-size:13px;text-overflow:ellipsis}
+.ur-filters input{padding-left:33px}
+.ur-sub{font-size:13px;color:#c3c7d8;margin:6px 0;overflow-wrap:anywhere}
+.ur-sub b{color:var(--pr-ink)}
+.ur-row{display:grid;grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr)) minmax(0,1.25fr) 16px;align-items:center;gap:8px;text-align:center;font-size:13px;padding:10px 14px}
+.ur-labels{font-size:12px;color:#b1b7cb}
+.ur-row>span:first-child{text-align:left}
+.ur-list{max-height:min(64vh,540px);overflow:auto;border-radius:10px;border:1px solid #303747;background:#121620}
+.ur-unit+.ur-unit{border-top:1px solid #292e3c}
+.ur-unit summary{cursor:pointer;list-style:none;font-variant-numeric:tabular-nums}
+.ur-unit summary::-webkit-details-marker{display:none}
+.ur-unit summary:hover,.ur-unit[open] summary{background:#202836}
+.ur-unit summary:focus-visible{outline:2px solid var(--pr-hi);outline-offset:-2px}
+.ur-unit :is(small,b){display:block}
+.ur-name b{color:var(--ur-tone)}
+.ur-unit small,.ur-unit summary svg{color:var(--pr-sub)}
+.ur-info{padding:14px 18px;background:#191f2c;border-top:1px solid #31394a}
+.ur-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.ur-outcomes>div{border-radius:8px;background:#141824;padding:10px 12px}
+.ur-outcomes b{font-size:13px;margin-bottom:3px}
+.ur-link{font-size:13px;align-items:flex-start;padding:10px 0;margin-top:6px;border-top:1px solid #30384a}
+.ur-link svg{margin-top:3px}
+.ur-foot{display:block;margin-top:9px}
+@media(max-width:780px){
+  .ur-filters{grid-template-columns:minmax(0,1fr) minmax(0,135px)}
+  .ur-filters select:first-of-type{grid-column:1/-1;grid-row:2}
+  .ur-filters :is(input,select){font-size:12px}
+  .ur-row{padding:9px;gap:4px}
+  .ur-unit small{font-size:11px}
+}
+@media(max-width:600px){
+  .ur-head{padding:13px 11px;gap:6px}
+  .ur-head small{font-size:10px}
+  .ur-body{padding:0 9px 12px}
+  .ur-filters{grid-template-columns:minmax(0,1fr) 112px;gap:6px}
+  .ur-filters select{padding-inline:6px}
+  .ur-filters input{padding-right:4px}
+  .ur-labels{display:none}
+  .ur-unit summary{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;position:relative;gap:8px 3px}
+  .ur-name{grid-column:1/-1;display:flex;align-items:baseline;gap:7px;padding-right:18px}
+  .ur-name b{flex:none}
+  .ur-unit summary>svg{position:absolute;right:9px;top:11px}
+  .ur-unit summary>span:not(.ur-name)::before{font-size:10px;color:#adb7c9;display:block;margin-bottom:3px}
+  .ur-unit summary>span:nth-child(2)::before{content:'上手率'}
+  .ur-unit summary>span:nth-child(3)::before{content:'出场率'}
+  .ur-unit summary>span:nth-child(4)::before{content:'持有未用'}
+  .ur-unit summary>span:nth-child(5)::before{content:'出场胜平负'}
+  .ur-unit summary small{font-size:10px}
+  .ur-info{padding:10px 9px}
+  .ur-outcomes{grid-template-columns:1fr;gap:5px}
+  .ur-outcomes>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:7px 8px}
+  .ur-outcomes b{font-size:12px;margin:0}
+  .ur-outcomes small:last-child{grid-column:1/-1}
+}
+@media(max-width:370px){
+  .ur-head small{display:none}
+  .ur-filters{grid-template-columns:minmax(0,1fr)}
+  .ur-unit summary{font-size:11px}
+}

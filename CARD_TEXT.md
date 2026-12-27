@@ -64,3 +64,10 @@ npm run bundle:analysis
 
 如有全套原始索引查询缓存，可运行 `python3 scripts/compare_prints.py --fetch --out ../scratch/print-check.json` 复核印刷差异，再在构建时加 `--cross ../scratch/print-check.json`。这些缓存可从 `scripts/fetch_catalog.py` 的 core、bp、keys 和 extras 步骤生成。
 
+
+## KMY-1-011 的本地推断
+
+原详情中的「襧」与日文卡名索引中的「禰」存在字形差异。对照 KMY-3-021 的突袭条件、对应编号、名称和印刷记录后，为该特定印刷补入 11 个其他卡号，其中 9 个费用更低。原文未改，未将两个字全局替换。805 条声明由静态条件直接匹配，另 1 条使用本地推断，仍待官方确认。分析时检查 `raid.nameResolution` 和复核提示。字面引用索引保留原字形。
+
+新包中的 `kmy-diff.json` 记录处理前后的字段与文件校验值。有原始未补正批次时，可在源码目录执行 `python scripts/release-text.py --derived-from ../原始批次目录 --out ../新目录` 复建。这个命令要求输出目录为空。已经包含补正的批次可以直接用于构建网页，无需重复处理。
+

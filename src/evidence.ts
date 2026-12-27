@@ -13,7 +13,7 @@ export type Evidence={
   status:'both'|'effect_only'|'trigger_only'|'neither'
   detail:{id:string;printing:string;effect:string;trigger:string;url:string;collected?:string;generatedEnergy:string;attribute:string}
   body:Facts|null;life:Facts|null;review:string[]
-  raid:null|{status:'exact'|'unresolved'|'conditional'|'partial';targets:string[];labels:string[];lowerTargets:string[];sameNumber:boolean}
+  raid:null|{status:'exact'|'unresolved'|'conditional'|'partial';targets:string[];labels:string[];lowerTargets:string[];sameNumber:boolean;nameResolution?:{review:string}}
   raidComparison?:{jp:{effect:string;url:string}}
   energyComparison?:{count:number;color:string;jp:string;tc:string;url:string}
   conflicts:{field:string;expected:unknown;actual:unknown;reason:string}[]

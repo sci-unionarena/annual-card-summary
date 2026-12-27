@@ -3,6 +3,7 @@ import {install,poolId} from './pools.ts'
 import {editRows,listRows,userPools,type PoolRow} from './vault.ts'
 import {readDeck,title} from './io.ts'
 import {RULE,ROUNDS,STYLES,ROLES,begin,apply,legal,scores,toForce,sameAction,type Force,type RecordGame} from './battle.ts'
+import {verifyTrace} from './decisionReview.ts'
 import type {Lesson} from './coach.ts'
 
 type WorkspaceData={
@@ -153,7 +154,8 @@ function checkGame(db:Catalog,g:RecordGame,over:boolean){
   for(const f of s.sides)checkForce(db,f)
   let board=begin(s)
   for(const step of g.steps){
-    keys(step,'token lane by proposed note trained')
+    keys(step,'token lane by proposed note trained trace')
+    requireValid(verifyTrace(s,board,step),'决策记录与行动前的局面不符')
     requireValid(['human','hint','ai','coach'].includes(step.by)&&(absent(step.note)||isText(step.note,180))&&(absent(step.trained)||bool(step.trained)),'出牌记录不正确')
     requireValid((step.by==='coach')===(step.proposed!==undefined),'缺少原始决策')
     if(step.proposed!==undefined){

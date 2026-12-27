@@ -152,3 +152,21 @@ test('重载后存档 JSON 字段顺序变化时不重复导入',()=>{
   local.workspace.saved=[{date:d.date,savedId:d.savedId,sample:false,art:d.art,name:d.name,format:d.format,series:d.series,cards:d.cards}]
   assert.equal(planMerge(local,remote).extra,0)
 })
+
+test('旧对局免决策字段可恢复，新记录拒绝非法或矛盾的候选项',()=>{
+  const old=foreign()
+  for(const step of old.matches[0].steps)delete step.trace
+  assert.deepEqual(validate(old),old)
+  const latest=foreign()
+  assert.ok(latest.matches[0].steps[0].trace)
+  for(const mutate of [
+    (s:Step)=>s.trace!.top[0][1]=5,(s:Step)=>s.trace!.strategy='deep',
+    (s:Step)=>s.trace!.top[1]=s.trace!.top[0],(s:Step)=>s.trace!.count--,
+    (s:Step)=>s.trace!.reason='x'.repeat(501),(s:Step)=>s.trace!.top[0][4]+=1,
+    (s:Step)=>s.trace!.top[0][2]=1e10,(s:Step)=>s.trace!.top[0][3]=500001
+  ]){
+    const incoming=structuredClone(latest)
+    mutate(incoming.matches[0].steps[0])
+    assert.throws(()=>validate(incoming),/决策记录/)
+  }
+})

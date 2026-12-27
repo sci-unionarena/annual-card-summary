@@ -1,0 +1,11 @@
+.pf-text details,.pf-pair{padding:9px 12px;border-radius:8px;margin:7px 0;background:#1b2130;font-size:12px}
+.pf-text summary{cursor:pointer;color:#c7bcf6;padding:2px 0}
+.pf-text mark{background:#f4d284;color:#191a24;border-radius:3px}
+.pf-text details>div{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pf-text button{display:inline-flex;align-items:center;gap:5px;text-align:left;min-height:34px;padding:5px 8px;background:#262d40;color:#eeeefd;border:1px solid #41465a;border-radius:6px}
+.pf-text button span,.pf-text small{color:#babfd2}
+.pf-text button[aria-pressed=true]{border-color:#f4d284;color:#f4d284}
+.pf-pair{border:1px solid #304c50;background:#14262d}
+.pf-pair strong,.pf-pair b{color:#96e5d7;font-size:14px}
+.pf-pair .link{color:#9be7db;text-align:left;padding:4px 0;white-space:normal}
+.pf-swap{border-top:1px solid #335059;margin-top:8px;padding-top:10px}

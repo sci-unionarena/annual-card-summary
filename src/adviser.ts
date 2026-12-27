@@ -1,7 +1,17 @@
-import {displayId,limitOf,tally,validate,type Deck,type Catalog} from './cards.ts'
+import {displayId,limitOf,tally,validate,type Deck,type Catalog,type Card} from './cards.ts'
 import {cardModel} from './model.ts'
-import {printChance,exactPanel,mainGroups,type Groups} from './exact.ts'
+import {exactDraw,printChance,exactPanel,mainGroups,type Groups} from './exact.ts'
 import {evidenceFor,rawText} from './evidence.ts'
+
+export function quantityQuestion(card:Card,deck:Deck,draw:number){
+  const cap=limitOf(card,deck.format),qty=deck.cards[card.id]||0
+  const cases=[...new Set([1,2,3,4,qty-1,qty,qty+1,cap])].filter(n=>n>0&&n<=cap).sort((a,b)=>a-b)
+  const odds=cases.map(n=>n+' 张 '+[
+    exactDraw(50,n,0,draw),exactDraw(50,n,0,draw,2),exactDraw(50,n,0,draw,1,0,true)
+  ].map(printChance).join(' / ')).join('，')
+  return ('请评价 '+card.name+'（'+displayId(card)+'）应放几张，说明替换对象和理由。当前 '+qty+' 张，单卡上限 '+cap+' 张。'+
+    (odds?'按主卡 50 张抽 '+draw+' 张，各列依次为直接抽到至少一张、至少两张、首次没中搁置重抽后至少一张的概率，'+odds+'。':'')).slice(0,1200)
+}
 
 export function askContext(db:Catalog,d:Deck,base:Deck,g:Groups,question:string,includeText=false){
   g=mainGroups(db,g)

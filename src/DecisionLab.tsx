@@ -7,6 +7,7 @@ import {
 import type {Lesson} from './coach.ts'
 import {alternatives,compareDecision} from './decisionLab.ts'
 import {PlayReview,TeachReview} from './PlayReview.tsx'
+import {LessonReview} from './LessonReview.tsx'
 import './decisionLab.css'
 
 type Props={game:RecordGame;pos:number;lessons:Lesson[];learn:(l:Lesson)=>void;onFork:(steps:Step[])=>void}
@@ -80,6 +81,7 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
     </div>
     <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index}
       choose={a=>setPin({index,choice:actionKey(a)})}/>
+    <LessonReview {...{setup,frames,steps,index,lessons}} pin={(index,a)=>setPin({index,choice:a&&actionKey(a)})}/>
     <div className="dl-grid">
       <div className="dl-inputs">
         <div className="dl-controls">

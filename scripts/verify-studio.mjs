@@ -8,6 +8,8 @@ import works from '../public/data/works.json' with {type:'json'}
 import {makeCatalog,validate,tally,change} from '../src/cards.ts'
 import {evidenceFor,installEvidence} from '../src/evidence.ts'
 import {sampleWriter} from './sample-games.mjs'
+import {lookupNote} from '../src/lookupNotes.ts'
+import {quotaMode} from '../src/lookupQuota.ts'
 import {parseLookup,deckLookups,lookupSwap,evaluateLookup} from '../src/lookup.ts'
 import {raidRepair} from '../src/raidRepair.ts'
 import {cardModel,indexWork} from '../src/model.ts'
@@ -40,8 +42,11 @@ let opened=0,games=0,steps=0,plans=0,entries=0,fixtures=0
 const decks=[],lines=[['构筑编号','作品','作品编号','体系','主色','偏好','零费产能','起手7张至少1张','起手分数','未命中时搁置再抽一次','换牌分数','触发牌','正文动作映射张数','按主卡号的数量']]
 const raidSheet=[['构筑编号','作品','体系','突袭卡号','投入','低费底座合计','组内卡号与张数','起手7张同时命中','起手分数','未命中时搁置重抽一次','换牌分数','匹配依据','没有低费底座时的可选调整','调整后起手同时命中','调整后体系牌张数变化']]
 let raidHits=0,repairs=0
-const lookupSheet=[['构筑编号','作品','体系','发动卡号','发动卡名','查看张数','最多取得','剩余张数','可命中张数','至少一张','命中分数','取满概率','取满分数','匹配卡号','目标原文','减一张','加一张','调整后命中','调整后取满']]
-const scope=[['作品','作品编号','卡号','卡名','判定','查看张数','最多取得','检索句或分列理由','同作品匹配卡号','原文链接']]
+const lookupSheet=[['构筑编号','作品','体系','发动卡号','发动卡名','查看张数','最多取得','剩余张数','可命中张数','至少一张','命中分数','取满概率','取满分数','匹配卡号','目标原文','减一张','加一张','调整后命中','调整后取满','检索模式','分组卡号']]
+const scope=[['作品','作品编号','卡号','卡名','判定','查看张数','最多取得','检索句或分列理由','同作品匹配卡号','原文链接','检索模式','分组卡号']]
+const grouping=(rule,items)=>[rule?quotaMode(rule):'',JSON.stringify(rule?.quota?.kind==='each'?
+  rule.quota.groups.map(g=>items.filter(g.matches).map(c=>c.id)):[])]
+const notes=[['作品','卡号','卡名','分列类型','单卡解读','原文依据','原文链接']]
 let found=0,swaps=0
 for(const c of sources){
   const parsed=parseLookup(c)
@@ -53,7 +58,12 @@ for(const c of sources){
     assert(targets.length,c.id)
     assert(evidenceFor(c).detail.effect.includes(rule.clause))
   }
-  scope.push([w.name,c.series,c.id,c.name,rule?'固定条件':'分列',rule?.draw||'',rule?.take||'',rule?.clause||parsed.reason,targets.join(' '),evidenceFor(c).detail.url])
+  const note=lookupNote(c)
+  if(note){
+    assert(!rule,'单卡说明与计算规则重复 '+c.id)
+    notes.push([w.name,c.id,c.name,note.type,note.text,note.anchor,evidenceFor(c).detail.url])
+  }
+  scope.push([w.name,c.series,c.id,c.name,rule?'固定条件':'分列',rule?.draw||'',rule?.take||'',rule?.clause||parsed.reason,targets.join(' '),evidenceFor(c).detail.url,...grouping(rule,w.cards)])
 }
 const blank=[]
 const distinct=new Set()
@@ -107,10 +117,12 @@ for(const w of db.works){
         assert.equal(tip.deck.cards[card.id],d.cards[card.id])
         for(const row of deckLookups(db,d)){
           if(!row.parsed.rule)continue
-          assert(evaluateLookup(db,tip.deck,row.parsed.rule).hits>=row.result.hits)
+          const after=evaluateLookup(db,tip.deck,row.parsed.rule)
+          assert(after.hits>=row.result.hits)
+          assert(after.full.favorable>=row.result.full.favorable)
         }
       }
-      lookupSheet.push([id,w.name,p.label,card.id,card.name,rule.draw,rule.take,result.n,result.hits,printChance(result.one),result.one.fraction,printChance(result.full),result.full.fraction,result.targets.map(t=>t.card.id).join(' '),rule.label,tip?.remove.id||'',tip?.add.id||'',tip?printChance(tip.result.one):'',tip?printChance(tip.result.full):''])
+      lookupSheet.push([id,w.name,p.label,card.id,card.name,rule.draw,rule.take,result.n,result.hits,printChance(result.one),result.one.fraction,printChance(result.full),result.full.fraction,result.targets.map(t=>t.card.id).join(' '),rule.label,tip?.remove.id||'',tip?.add.id||'',tip?printChance(tip.result.one):'',tip?printChance(tip.result.full):'',...grouping(rule,selected.map(s=>s.card))])
     }
     for(const {card,qty} of selected){
       const evidence=evidenceFor(card).raid
@@ -151,6 +163,13 @@ for(const w of db.works){
     }
   }
 }
+const quote=x=>'"'+(typeof x==='string'&&/^[=+\-@\t\r]/.test(String(x))?"'":'')+String(x).replaceAll('"','""')+'"'
+writeFileSync(join(dir,'方案与起手概率.csv'),'\ufeff'+lines.map(row=>row.map(quote).join(',')).join('\r\n'))
+writeFileSync(join(dir,'突袭与低费底座.csv'),'\ufeff'+raidSheet.map(row=>row.map(quote).join(',')).join('\r\n'))
+for(const [name,table] of [['检索命中率',lookupSheet],['检索卡文判定',scope],['分支与特殊卡效',notes]]){
+  writeFileSync(join(dir,name+'.csv'),'\ufeff'+table.map(row=>row.map(quote).join(',')).join('\r\n'))
+}
+if(process.argv.includes('--lists-only'))process.exit(0)
 assert(decks.length>=2)
 const shifts=[1,37,86,139].slice(0,passes)
 assert(shifts.at(-1)*2<decks.length)
@@ -236,6 +255,7 @@ const message=[
   plans+' 个自动方案均通过内置亚洲构筑校验，按主卡张数去重后为 '+decks.length+' 套。逐一检查了新旧快照还原。',
   '牌表中共 '+(raidSheet.length-1)+' 处突袭投入，'+raidHits+' 处有其他卡号的低费底座。逐条核对底座范围，以容斥法验证同时上手概率。未投入低费底座的配置中有 '+repairs+' 处提供同色同费可选调整，逐项独立计算。无低费底座不代表无法登场。',
   '正文同时含查看牌库顶与加入手牌的 '+(scope.length-1)+' 种，按印刷字段可识别固定目标的 '+found+' 种，其余逐卡列明分列原因。方案中共 '+(lookupSheet.length-1)+' 条可精算检索，核对 '+swaps+' 条替换与其他检索的目标数量。',
+  '检索分类中有 '+(notes.length-1)+' 种提供逐卡解读和原文依据。取满按每张实体牌只能使用一次计算。',
   drafts+' 份逐卡减至 49 张的牌表，核对了 '+repaired+' 个合法补位选项和双组重抽概率。',
   '按列表循环选择偏移 '+shifts.join('、')+' 位的对手。每套共遇到 '+(2*passes)+' 套不同构筑。每对使用 4 个随机种子，各交换一次先后手，标准均衡策略，不带指导。',
   fixtures+' 对同种子样本，共 '+games+' 局，'+steps+' 步，全部核验决策候选、回放至终局，重算比分与战绩一致。',
@@ -245,12 +265,6 @@ const message=[
   '表格可按本次导出的构筑编号关联。单卡对局样本按构筑与卡号记录。起手为练习的 5 张，与组牌精算的 7 张分开。双方的每次出场均各计一次。上手局数等于出场与持有未用局数之和。',
   '本报告检查程序一致性。练习为原创三路规则，对局结果无法预测实体赛事胜率。'
 ].join('\n')
-const quote=x=>'"'+(typeof x==='string'&&/^[=+\-@\t\r]/.test(String(x))?"'":'')+String(x).replaceAll('"','""')+'"'
-writeFileSync(join(dir,'方案与起手概率.csv'),'\ufeff'+lines.map(row=>row.map(quote).join(',')).join('\r\n'))
 writeFileSync(join(dir,'单卡对局样本.csv'),'\ufeff'+sheet.map(row=>row.map(quote).join(',')).join('\r\n'))
-writeFileSync(join(dir,'突袭与低费底座.csv'),'\ufeff'+raidSheet.map(row=>row.map(quote).join(',')).join('\r\n'))
-for(const [name,table] of [['检索命中率',lookupSheet],['检索卡文判定',scope]]){
-  writeFileSync(join(dir,name+'.csv'),'\ufeff'+table.map(row=>row.map(quote).join(',')).join('\r\n'))
-}
 writeFileSync(join(dir,'整体验证.txt'),'\ufeff'+message+'\n')
 console.log(message)

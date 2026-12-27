@@ -9,6 +9,7 @@ import {exactDraw,exactPanel,printChance,type Groups} from './exact.ts'
 import {PrintedText,RaidPair} from './PrintedFacts.tsx'
 import {LastCard} from './LastCard.tsx'
 import {Adviser} from './Adviser.tsx'
+import {lookupNote} from './lookupNotes.ts'
 import {LookupPanel} from './LookupPanel.tsx'
 import './tune.css'
 
@@ -174,6 +175,7 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
         const qty=d.cards[c.id]||0,initial=base.cards[c.id]||0,max=limitOf(c,d.format)
         const m=cardModel(c),code=displayId(c)
         const detail=evidenceFor(c)?.detail
+        const note=lookupNote(c)
         const reason=p.quality?.reasons[c.id]?.reasons
         return <div key={c.id} className={'tune-row'+(qty!==initial?' edited':'')} style={{'--tone':HUES[c.color]} as CSSProperties}>
           <div className="tune-line">
@@ -195,6 +197,7 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
             {reason?.length&&<p><Check size={13}/> 原方案选牌依据　{reason.join('，')}</p>}
             <p>特征　{c.traits.join(' / ')||'无'}　　标签　{m.roles.join(' / ')}</p>
             {c.reviewed&&c.effect&&<p>中文简析　{c.effect}</p>}
+            {note&&<p className="look-reading"><b>检索解读 · {note.type}</b><br/>{note.text}</p>}
             <PrintedText title="正文" facts={evidenceFor(c)?.body} text={rawText(detail?.effect||c.effect||'')||(detail||c.reviewed?'无':'暂无原文')}/>
             <PrintedText title="触发" facts={evidenceFor(c)?.life} text={rawText(detail?.trigger||c.extraTrigger||'')||c.trigger||'无'}/>
             <RaidPair work={w} plan={p} swap={edit.swap} card={c} deck={d} size={stats.total} groups={groups} pick={g=>{group(g);jump('math')}}/>

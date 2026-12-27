@@ -37,6 +37,25 @@ def extract(text, trigger="-", **kwargs):
 
 
 class TestCardReferences(unittest.TestCase):
+    def test_variant_characters_are_local_to_tc_and_keep_literal_mentions(self):
+        raw = "選擇〈轟雷刃〉或〈切換記憶體〉。"
+        rows = [card("Z00-1-001", "测试", "テスト"), card("Z00-1-002", "轰雷刃", "雷"),
+                card("Z00-1-003", "切换记忆体", "メモリ")]
+        refs = build_references(rows, {SOURCE: dict(effect=raw, url="/tc/")})[SOURCE]
+        self.assertEqual([r["targets"] for r in refs], [["Z00-1-002"], ["Z00-1-003"]])
+        self.assertEqual([raw[r["start"]:r["end"]] for r in refs], ["轟雷刃", "切換記憶體"])
+        jp = build_references(rows, {SOURCE: dict(effect=raw, url="/jp/")})[SOURCE]
+        self.assertTrue(all(not ref["targets"] for ref in jp))
+
+    def test_trait_translation_does_not_leak_to_names_or_other_titles(self):
+        for series, label, local in [("AOT", "無垢的巨人", "无垢巨人"), ("KMR", "重新想像", "重新构想")]:
+            for title in [series, "Z00"]:
+                source, target = title + "-1-001", title + "-1-002"
+                rows = [card(source, "测试", "テスト"), card(target, local, "対象", local)]
+                refs = build_references(rows, {source: dict(effect=f"［特徵：{label}］或〈{label}〉", url="/tc/")})[source]
+                self.assertEqual(refs[0]["targets"], [target] if title == series else [])
+                self.assertEqual(refs[1]["targets"], [])
+
     def test_original_spans_and_separate_repeated_occurrences(self):
         effect = "🙂若自己場上有〈 風 鳥 〉，選擇對手的〈風鳥〉。"
         trigger = "［顏色］自己場外［特徵：飛行］或〈晴空〉"

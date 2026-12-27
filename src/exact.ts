@@ -2,13 +2,13 @@
 import {tally,type Catalog,type Deck} from './cards.ts'
 type Odds={favorable:bigint;total:bigint;fraction:string;ratio:number}
 export type Groups={a:string[];b:string[];minA:number;minB:number;draw:number;retry:boolean}
-function ways(n:number,k:number){
+export function ways(n:number,k:number){
   if(k<0||n<0||k>n)return 0n
   let result=1n
   for(let i=1;i<=Math.min(k,n-k);i++)result=result*BigInt(n+1-i)/BigInt(i)
   return result
 }
-function answer(favorable:bigint,total:bigint):Odds{
+export function answer(favorable:bigint,total:bigint):Odds{
   let a=favorable,b=total
   while(b){const m=a%b;a=b;b=m}
   return {favorable,total,fraction:(favorable/a)+' / '+(total/a),ratio:Number(favorable)/Number(total)}

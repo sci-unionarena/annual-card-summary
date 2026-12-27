@@ -21,7 +21,7 @@ else:
     from raid_evidence import Details, Row, _detail, _key as _base_key, _traits
 
 
-_TC = str.maketrans("‧斬殭為換讓賢騙種體過價鍊復斷殘禮發遠", "·斩僵为换让贤骗种体过价炼复断残礼发远")
+_TC = str.maketrans("‧斬殭為換讓賢騙種體過價鍊復斷殘禮發遠記離暦罰煉眞郵轟憶", "·斩僵为换让贤骗种体过价炼复断残礼发远记离历罚炼真邮轰忆")
 
 
 def _key(value: str, lang: str) -> str:
@@ -33,6 +33,12 @@ def _key(value: str, lang: str) -> str:
 # It lets a JP mention resolve when a matching card's detail is TC or missing.
 _TRAIT_TABLE = json.loads(Path(__file__).with_name("traits.json").read_text(encoding="utf-8"))
 _TRAIT_KEYS = {_key(k, "jp"): _key(v, "tc") for k, v in _TRAIT_TABLE.items()}
+# Explicit local translations for two title-specific printed traits. Do not
+# strip particles or substitute similar words inside names or other works.
+_TRAIT_TRANSLATIONS = {
+    ("AOT", _key("無垢的巨人", "tc")): "無垢の巨人",
+    ("KMR", _key("重新想像", "tc")): "リ・イマジネーション",
+}
 _JP = re.compile(r"[\u3041-\u309f\u30a1-\u30fa\uff66-\uff9d]|特徴")
 _ZH = re.compile(r"特[徵征]|卡片|角色卡|對手|對方|对方|我方|己方|突[襲袭]")
 # Keep labelled brackets separate from other icon text, and do not allow an
@@ -169,9 +175,11 @@ class _Work:
         self.names = {lang: defaultdict(set) for lang in ("tc", "jp")}
         self.traits = {lang: defaultdict(set) for lang in ("tc", "jp")}
         self.original = {}
+        self.series = ''
 
     def add(self, row: Row, detail: dict):
         number = row[0]
+        self.series = number.split('-', 1)[0]
         self.original[number] = _key(row[2], "jp")
         for lang, name in (("tc",row[1]), ("jp",row[2])):
             if name:
@@ -193,6 +201,12 @@ class _Work:
             return set(), False
         if mode == "trait":
             hits = set(self.traits[lang].get(key, ()))
+            translation = _TRAIT_TRANSLATIONS.get((self.series, key)) if lang == "tc" else None
+            if translation and not hits:
+                hits.update(self.traits["jp"].get(_key(translation, "jp"), ()))
+                local = _TRAIT_KEYS.get(_key(translation, "jp"))
+                if local:
+                    hits.update(self.traits["tc"].get(local, ()))
             if lang == "jp":
                 # In the absence of a localized tag in the catalog's table,
                 # accept an identical Han spelling modulo character variants.

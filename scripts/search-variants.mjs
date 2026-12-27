@@ -30,7 +30,7 @@ for(const w of db.works)for(const plan of plansFor(db,w,'asia')){
   if(!orig)continue
   const id=w.id+'-'+String(++plans).padStart(3,'0')
   const entries=deckLookups(db,orig)
-  const empty=entries.filter(e=>e.result?.hits===0)
+  const empty=entries.filter(e=>e.result&&(e.result.hits===0||e.parsed.rule.quota?.kind==='each'&&e.result.full.favorable===0n))
   if(!empty.length)continue
   const variant=coverLookups(db,orig,plan.core,plan.members)
   assert(variant,id)
@@ -43,10 +43,13 @@ for(const w of db.works)for(const plan of plansFor(db,w,'asia')){
   assert(now>=start)
   for(const {parsed,result} of entries){
     if(!parsed.rule)continue
-    assert(evaluateLookup(db,deck,parsed.rule).hits>=result.hits,id)
+    const updatedOdds=evaluateLookup(db,deck,parsed.rule)
+    assert(updatedOdds.hits>=result.hits,id)
+    assert(updatedOdds.full.favorable>=result.full.favorable,id)
     assert.equal(orig.cards[parsed.rule.source.id],deck.cards[parsed.rule.source.id])
   }
-  assert(deckLookups(db,deck).every(row=>row.result?.hits!==0),id)
+  assert(deckLookups(db,deck).every(row=>!row.result||row.result.hits>0&&
+    (row.parsed.rule.quota?.kind!=='each'||row.result.full.favorable>0n)),id)
   const name=(id+' '+plan.label+' · 检索补强').slice(0,40)
   const updated={...deck,name,savedId:'cover-'+EDITION+'-'+id,date:epoch+plans*1000}
   saved.push(updated)
@@ -66,7 +69,7 @@ for(const w of db.works)for(const plan of plansFor(db,w,'asia')){
   }
   const changes=steps.map(s=>s.remove.id+' → '+s.add.id).join('，')
   const list=Object.entries(deck.cards).map(([key,n])=>key+' × '+n).join('  ')
-  for(const {rule,result} of results)table.push([id,w.name,plan.label,rule.source.id,0,result.hits,printChance(result.one),result.one.fraction,printChance(result.full),result.full.fraction,
+  for(const {rule,result,before} of results)table.push([id,w.name,plan.label,rule.source.id,before.hits,result.hits,printChance(result.one),result.one.fraction,printChance(result.full),result.full.fraction,
     changes,variant.theme,variant.triggered,variant.cost,start,now,wins,ties,8-wins-ties,seed,list])
 }
 const text=JSON.stringify({...blank,workspace:{...blank.workspace,saved},matches})
@@ -76,4 +79,4 @@ assert.equal(planMerge(imported,imported).extra,0)
 writeFileSync(join(dir,'检索补强与对照.json'),text)
 const quote=x=>'"'+(/^[=+\-@\t\r]/.test(x)&&typeof x==='string'?"'":'')+String(x).replaceAll('"','""')+'"'
 writeFileSync(join(dir,'检索补强方案.csv'),'\ufeff'+table.map(row=>row.map(quote).join(',')).join('\r\n'))
-console.log('校验 '+plans+' 套原配。补强 '+saved.length+' 套，共 '+(table.length-1)+' 项零目标检索获得目标。生成 '+matches.length+' 局配对练习，已通过导入、回放与去重校验。')
+console.log('校验 '+plans+' 套原配。补强 '+saved.length+' 套，共 '+(table.length-1)+' 项检索补齐缺少的目标。生成 '+matches.length+' 局配对练习，已通过导入、回放与去重校验。')

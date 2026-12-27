@@ -14,6 +14,7 @@ export type Evidence={
   status:'both'|'effect_only'|'trigger_only'|'neither'
   detail:{id:string;printing:string;effect:string;trigger:string;url:string;collected?:string;generatedEnergy:string;attribute:string}
   body:Facts|null;life:Facts|null;review:string[]
+  references?:{section:'effect'|'trigger';mode:string;start:number;end:number;label:string;targets:string[];sameNumber:boolean;risks:string[]}[]
   raid:null|{status:'exact'|'unresolved'|'conditional'|'partial';targets:string[];labels:string[];lowerTargets:string[];sameNumber:boolean;nameResolution?:{review:string}}
   raidComparison?:{jp:{effect:string;url:string}}
   energyComparison?:{count:number;color:string;jp:string;tc:string;url:string}

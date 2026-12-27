@@ -16,7 +16,10 @@ if(studio){
     throw Error('卡文批次校验失败')
   const data=bytes.toString('utf8').trimEnd().split('\n').map(line=>{
     const x=JSON.parse(line)
-    delete x.references
+    // Preserve offsets and same-number flags only where a deck lookup can use them.
+    if(x.body?.actions.includes('查看牌库顶')&&x.body.actions.includes('加入手牌'))
+      x.references=x.references.filter(r=>r.section==='effect')
+    else delete x.references
     delete x.index.prints
     delete x.index.keywords
     if(x.raid)delete x.raid.groups

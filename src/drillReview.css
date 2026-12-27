@@ -1,0 +1,9 @@
+.cd-panel .cd-status{scroll-margin-top:90px}
+.cd-lane-diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0}
+.cd-lane-diff>div{background:#1c2a34;text-align:center;border-radius:7px;padding:6px 2px}
+.cd-lane-diff b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.cd-lane-diff [data-gain="1"]{background:#1b3938;color:#93f8df}
+.cd-lane-diff [data-gain="-1"]{background:#3e2b2e;color:#ffb5a9}
+.cd-lane-diff small{color:inherit}
+.cd-summary{border-top:1px solid #354346;margin-top:12px;padding-top:10px;font-size:13px;color:#93f8df}
+.cd-summary small{display:block;margin-top:4px}

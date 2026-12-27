@@ -46,3 +46,35 @@ export function closingSet(games:RecordGame[],max=12){
   }
   return rows
 }
+
+// Answers are local to one pass. A retry carries just the previous loss, so
+// no move is selected or revealed before the player answers again.
+export function freshDrill(tasks:Question[]){
+  return {round:1,at:0,firstHits:0,queue:tasks.map((_,task)=>({task,previousLoss:0})),
+    answers:[] as {a:Action;loss:number}[]}
+}
+export type Drill=ReturnType<typeof freshDrill>
+export type DrillEvent=Action|'next'|'retry'|'reset'
+export function drillStats(tasks:Question[],state:Drill){
+  const {answers,queue,firstHits}=state
+  const misses=answers.flatMap(({loss},i)=>loss?[{task:queue[i].task,previousLoss:loss}]:[])
+    .sort((a,b)=>b.previousLoss-a.previousLoss)
+  const hits=answers.length-misses.length
+  const solved=tasks.length-queue.length+hits
+  return {hits,misses,solved,corrected:solved-firstHits,done:answers.length===queue.length}
+}
+export function drillStep(tasks:Question[],state:Drill,event:DrillEvent):Drill{
+  const {answers,queue,at,round,firstHits}=state
+  if(event==='reset')return freshDrill(tasks)
+  if(event==='next')return answers[at]&&at+1<queue.length?{...state,at:at+1}:state
+  if(event==='retry'){
+    const {done,misses}=drillStats(tasks,state)
+    return done&&misses.length?{round:round+1,queue:misses,at:0,firstHits,answers:[]}:state
+  }
+  if(answers[at]||!queue[at])return state
+  const s=tasks[queue[at].task].solution
+  const choice=s.answer(event)
+  if(!choice)return state
+  const loss=s.best-choice.margin
+  return {...state,firstHits:firstHits+Number(round===1&&!loss),answers:[...answers,{a:choice.a,loss}]}
+}

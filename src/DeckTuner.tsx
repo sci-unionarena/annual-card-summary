@@ -9,6 +9,7 @@ import {exactDraw,exactPanel,printChance,type Groups} from './exact.ts'
 import {PrintedText,RaidPair} from './PrintedFacts.tsx'
 import {LastCard} from './LastCard.tsx'
 import {Adviser} from './Adviser.tsx'
+import {LookupPanel} from './LookupPanel.tsx'
 import './tune.css'
 
 function CopyComparison({qty,cap,draw,pick}:{qty:number;cap:number;draw:number;pick:(n:number)=>void}){
@@ -149,6 +150,11 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
     </div>}
     <Odds {...{base,edit}} deck={d}/>
     {stats.total===49&&<LastCard deck={d} base={base} groups={groups} p={p} add={c=>edit.adjust(c,(d.cards[c.id]||0)+1)}/>}
+    <LookupPanel deck={d} plan={p} swap={edit.swap} locate={c=>{
+      search('');setFilter('牌表');more(Math.max(30,Object.keys(d.cards).length+Object.keys(base.cards).length))
+      select(c.id)
+      requestAnimationFrame(()=>listTools.current?.closest('.tuner')?.querySelector('.tune-info')?.scrollIntoView({block:'center'}))
+    }}/>
     <Adviser deck={d} base={base} groups={groups} forceOpen={askNow} focus={focus?db.byId.get(focus):undefined}/>
     <div className="tune-tools">
       <div className="tune-flex">{(['牌表','候选','全卡池'] as const).map(v=><button key={v} aria-pressed={filter===v&&!term.trim()} onClick={()=>{setFilter(v);search('');more(30)}}>{v}</button>)}</div>

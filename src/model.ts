@@ -1,3 +1,5 @@
+import {compileFx} from './compileFx.ts'
+import {effectText} from './battleFx.ts'
 import {collectLinks,type LinkGroup} from './synergy.ts'
 import {targetKey,allTargetRules} from './constraints.ts'
 import {displayId,type Card,type Work} from './cards.ts'
@@ -176,6 +178,8 @@ export function compareCard(w:Work,c:Card){
   return {count:n,median,bpDifference:n&&c.bp?c.bp-median:null}
 }
 export function snapshot(w:Work,c:Card){
+  const fx=compileFx(c,w.cards.filter(x=>x.kind!=='AP'))
+  const battle=fx.length?effectText({skill:mappedSkill(c),fx}):'使用基础技能'
   return {id:displayId(c),name:c.name,type:c.kind,color:c.color,energy:c.cost,ap:c.ap,bp:c.bp,output:c.gen,attributes:c.traits,stock:c.stock,maxCopies:c.maxCopies,group:c.group,
-    ...cardModel(c),officialText:evidenceFor(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
+    ...cardModel(c),battle,officialText:evidenceFor(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
 }

@@ -18,7 +18,7 @@ const dir=process.argv[2]||'dist/verification'
 const html=readFileSync(new URL('../dist/lab.html',import.meta.url),'utf8')
 const db=makeCatalog(cards,works)
 installEvidence(db,JSON.parse(gunzipSync(Buffer.from(html.split('id="localText">')[1].split('</script>')[0],'base64'))))
-const epoch=Date.parse(EDITION+'T00:00:00Z'),initial=initialDeck(db)
+const epoch=Date.parse(EDITION+'T01:00:00Z'),initial=initialDeck(db)
 const blank={format:'ua-deck-studio',version:1,edition:EDITION,created:epoch,
   workspace:{active:initial.series,drafts:{[initial.series]:initial},layout:'grid',favorites:[],saved:[]},
   pools:[],matches:[],lessons:[],scratch:[]}
@@ -51,11 +51,11 @@ for(const w of db.works)for(const plan of plansFor(db,w,'asia')){
   assert(deckLookups(db,deck).every(row=>!row.result||row.result.hits>0&&
     (row.parsed.rule.quota?.kind!=='each'||row.result.full.favorable>0n)),id)
   const name=(id+' '+plan.label+' · 检索补强').slice(0,40)
-  const updated={...deck,name,savedId:'cover-'+EDITION+'-'+id,date:epoch+plans*1000}
+  const updated={...deck,name,savedId:'fx-cover-'+EDITION+'-'+id,date:epoch+plans*1000}
   saved.push(updated)
   const forces=[rememberForce(db,{...orig,name:(id+' '+plan.label+' · 原配').slice(0,40)}),rememberForce(db,updated)]
   const seed=84000+4*plans
-  const schedule=scheduleLeague(forces,{id:'cover-'+id,cycles:4,style:'均衡',seed,trained:false})
+  const schedule=scheduleLeague(forces,{id:'fx-cover-'+id,cycles:4,style:'均衡',seed,trained:false})
   let wins=0,ties=0,i=0
   for(const fixture of schedule.fixtures){
     const pair=playFixture(fixture,[],()=>updated.savedId+'-'+i++)

@@ -1,7 +1,8 @@
 import {useMemo,useRef,useState} from 'react'
 import {ChevronDown,ChevronRight,Target} from 'lucide-react'
 import {closingSet,drillStats,drillStep,freshDrill,type Drill,type DrillEvent,type Question} from './closingDrill.ts'
-import {actionKey,awardAt,describe,instructions,lanes,linked,other,PASS,sameAction,SITES,type Action,type RecordGame} from './battle.ts'
+import {actionKey,awardAt,describe,lanes,linked,other,PASS,sameAction,SITES,type Action,type RecordGame} from './battle.ts'
+import {effectName,effectText} from './battleFx.ts'
 import './closingDrill.css'
 import './drillReview.css'
 
@@ -65,7 +66,7 @@ function Session({tasks,watch,batch}:{tasks:Question[];watch:Props['watch'];batc
     {[...new Set(p.hand)].map(id=>{
       const u=policy.sides[t].tokens[id]
       return u.cost<=p.energy&&<div className="cd-unit" key={id}>
-        <div><strong>{u.name} · 战力 {u.power}</strong><small>{u.skill}　{u.skill==='连携'?(linked(policy,p,t,u)?'已满足条件，额外增加 3 点。':'当前没有共同特征，不加战力。'):instructions[u.skill]}</small></div>
+        <div><strong>{u.name} · 战力 {u.power}</strong><small>{effectName(u)}　{!u.fx?.length&&u.skill==='连携'?(linked(policy,p,t,u)?'已满足条件，额外增加 3 点。':'当前没有共同特征，不加战力。'):effectText(u)}</small></div>
         <div>{lanes.map(i=>button({token:id,lane:i},SITES[i]))}</div>
       </div>
     })}

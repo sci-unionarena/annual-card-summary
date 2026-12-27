@@ -1,5 +1,7 @@
 // 棱镜战线 is a standalone deck-profile experiment. The three relays, round
 // economy and abilities below are original. No external card assets or rules.
+import {compileFx} from './compileFx.ts'
+import {runFx,type BattleFx,type BattleEvent} from './battleFx.ts'
 import {shuffle} from './analysis.ts'
 import {evidenceFor} from './evidence.ts'
 import {tally,validate,clean,type Card,type Deck,type Catalog} from './cards.ts'
@@ -31,10 +33,10 @@ export const ROLES:Record<Skill,string>={
   '突进':'先锋','压制':'制动器','守备':'壁垒','补给':'运输机','侦察':'探针','充能':'电池',
   '支援':'中继站','连携':'调谐器','强化':'增幅器','驻留':'信标','部署':'哨兵',
 }
-export type Token={name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
+export type Token={fx?:BattleFx[];name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
 export type Force={label:string;series:string;tokens:Token[];custom:boolean;origin:string;recipe:Record<string,number>}
 export type Setup={v:1;sides:Pair<Force>;styles:Pair<Style>;seed:number;first:Side;mode:'auto'|'play';trained:boolean;batch?:string;thinking?:boolean}
-export type Field={priorPlays?:number[];hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
+export type Field={discard?:number[];out?:number[];publicSize?:number;priorPlays?:number[];hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
 export type Board={round:number;turn:Side;focus:Lane;state:Pair<Field>;over:boolean}
 export type Action={token:number;lane:number}
 // Snapshot only the public recommendation, with rounded policy scores.
@@ -43,7 +45,7 @@ export type TraceRow=[token:number,lane:number,score:number,bias:number,net:numb
 export type MoveTrace={v:1;strategy:'standard'|'deep';count:number;top:TraceRow[];reason:string}
 export type Step=Action&{by:Decision;trace?:MoveTrace;proposed?:Action;note?:string;trained?:boolean}
 export type Result={round:number;focus:Lane;power:Pair<Triple>;award:Pair<number>;totals:Pair<number>}
-export type Frame={board:Board;result?:Result}
+export type Frame={board:Board;result?:Result;effects?:BattleEvent[]}
 export type RecordGame={id:string;date:number;setup:Setup;steps:Step[];score:Pair<number>;title?:string}
 export const PASS:Action={token:-1,lane:-1}
 export const other=(s:Side):Side=>s===0?1:0
@@ -102,7 +104,9 @@ export function toForce(db:Catalog,deck:Deck,legacy=false):Force{
   if(validate(db,deck,true).length)throw Error('请使用已通过构筑检查的 50 张牌组')
   const tags=new Map<string,number>()
   const work=db.titles.get(deck.series)!
-  const tokens=tally(db,deck).entries.filter(e=>e.card.kind!=='AP').map(({card,qty},i):Token=>{
+  const selected=tally(db,deck).entries.filter(e=>e.card.kind!=='AP')
+  const roster=selected.map(e=>e.card)
+  const tokens=selected.map(({card,qty},i):Token=>{
     const previous=legacy&&!card.sourceId?evidenceFor(card)?.index:undefined
     const c=previous?{...card,gen:previous.gen,traits:previous.traits??card.traits}:card
     const skill=mappedSkill(c)
@@ -114,7 +118,8 @@ export function toForce(db:Catalog,deck:Deck,legacy=false):Force{
       if(!tags.has(t))tags.set(t,tags.size)
       return tags.get(t)!
     })
-    return {name,cost,power,skill,color:c.color,tags:keys,count:qty,key:c.id}
+    const fx=legacy?[]:compileFx(card,roster)
+    return {name,cost,power,skill,color:c.color,tags:keys,count:qty,key:c.id,...(fx.length?{fx}:{})}
   })
   return {tokens,label:deck.name,series:work.name,origin:deck.series,custom:!!work.custom,recipe:{...deck.cards}}
 }
@@ -156,7 +161,7 @@ export function linked(setup:Setup,p:Field,t:Side,card:Token){
 }
 // The same deterministic transfer function is used by the game, move
 // explanation, replay and AI. With draw=false a search never reads a hidden draw.
-export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolean):Pair<Field>{
+export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolean,events?:BattleEvent[]):Pair<Field>{
   if(a.token===-1)return [{...p,spent:2},q]
   const {token,lane}=a
   const c=setup.sides[side].tokens[token]
@@ -165,7 +170,8 @@ export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolea
   const next:Field={...p,hand,spent:p.spent+1,energy:p.energy-c.cost,played:[...p.played,token],power:[...p.power]}
   let opponent=q
   let base=c.power
-  switch(c.skill){
+  if(c.fx)opponent=runFx(setup.sides[side].tokens,c.fx,p,next,q,lane,draw,events)
+  else switch(c.skill){
     case '突进':if(q.power[lane]>0)base+=2;break
     case '压制':
       opponent={...q,power:[...q.power]}
@@ -190,21 +196,24 @@ export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolea
     case '连携':if(linked(setup,p,side,c))base+=3;break
     case '强化':if(p.power[lane]>0)base+=2;break
   }
+  if(draw)next.publicSize=next.hand.length
   next.power[lane]+=base
   return [next,opponent]
 }
 function refill(p:Field,round:number):Field{
   const n=Math.min(p.deck.length,Math.max(0,5-p.hand.length))
-  return {...p,hand:p.hand.concat(p.deck.slice(0,n)),deck:p.deck.slice(n),energy:3+round+p.battery,spent:0,
+  return {...p,publicSize:p.hand.length+n,hand:p.hand.concat(p.deck.slice(0,n)),deck:p.deck.slice(n),energy:3+round+p.battery,spent:0,
     power:p.carry,carry:[0,0,0],battery:0,priorPlays:[...(p.priorPlays??[]),...p.recent],recent:p.played,played:[]}
 }
 export function apply(setup:Setup,board:Board,action:Action):Frame{
   if(!legal(setup,board,action))throw Error('当前无法执行这一步')
   const t=board.turn,u=other(t)
-  const [p,q]=place(setup,t,board.state[t],board.state[u],action,true)
+  const events:BattleEvent[]=[]
+  const [p,q]=place(setup,t,board.state[t],board.state[u],action,true,events)
+  const detail=events.length?{effects:events}:{}
   const state:Pair<Field>=t===0?[p,q]:[q,p]
   if(p.spent<2||q.spent<2){
-    return {board:{...board,state,turn:q.spent<2?u:t}}
+    return {...detail,board:{...board,state,turn:q.spent<2?u:t}}
   }
   const {round,focus}=board
   const [left,right]=state
@@ -212,9 +221,9 @@ export function apply(setup:Setup,board:Board,action:Action):Frame{
   const totals:Pair<number>=[left.score+award[0],right.score+award[1]]
   const result:Result={round,focus,power:[left.power,right.power],award,totals}
   state[0]={...left,score:totals[0]};state[1]={...right,score:totals[1]}
-  if(round===ROUNDS)return {board:{...board,state,over:true},result}
+  if(round===ROUNDS)return {...detail,board:{...board,state,over:true},result}
   state[0]=refill(state[0],round+1);state[1]=refill(state[1],round+1)
-  return {board:{round:round+1,turn:round%2?other(setup.first):setup.first,focus:focusAt(setup.seed,round+1),over:false,state},result}
+  return {...detail,board:{round:round+1,turn:round%2?other(setup.first):setup.first,focus:focusAt(setup.seed,round+1),over:false,state},result}
 }
 export function reconstruct(setup:Setup,steps:Step[]){
   const frames:Frame[]=[{board:begin(setup)}]

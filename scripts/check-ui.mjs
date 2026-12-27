@@ -2,10 +2,12 @@
 // OS browser, layout, clipboard, or persisted player data is involved.
 import {DOMImplementation} from '@xmldom/xmldom'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {setTimeout as delay} from 'node:timers/promises'
-const file=readFileSync(new URL('../dist/lab.html',import.meta.url),'utf8')
+const mode=process.argv.includes('--arena')?'arena':'lab'
+const file=readFileSync(new URL('../dist/'+mode+'.html',import.meta.url),'utf8')
+if(mode==='arena')assert(file.includes('data-start="arena"'))
 const root=new DOMImplementation().createDocument('http://www.w3.org/1999/xhtml','html',null)
 const doc=root.documentElement,proto=Object.getPrototypeOf(doc)
 const create=(tag,parent,id)=>{
@@ -48,7 +50,7 @@ Object.defineProperties(proto,{
   classList:{get(){return {add(){},remove(){}}}},
 })
 Object.assign(root,events,{body,activeElement:body,hidden:false})
-doc.dataset={online:'no',start:'lab'}
+doc.dataset={online:'no',start:mode}
 function memory(){
   const map=new Map()
   return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}
@@ -59,7 +61,7 @@ const fixed=Object.create(Math)
 fixed.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
 const env={Math:fixed,...events,scrollTo(){},console,document:root,atob,TextDecoder,TextEncoder,URL,URLSearchParams,structuredClone,
   localStorage:storage,sessionStorage:memory(),performance,crypto,AbortController,
-  location:{protocol:'http:',hash:'',pathname:'/lab.html',search:'',origin:'http://localhost'},navigator:{userAgent:'node'},
+  location:{protocol:'http:',hash:'',pathname:'/'+mode+'.html',search:'',origin:'http://localhost'},navigator:{userAgent:'node'},
   HTMLIFrameElement:class {},HTMLElement:proto.constructor,
   HTMLSelectElement:class {},HTMLInputElement:class {},HTMLTextAreaElement:class {},
   setTimeout,clearTimeout,queueMicrotask,setImmediate,clearImmediate,
@@ -92,6 +94,20 @@ async function click(node,from,type='click'){
   await delay(15)
   if(errors.length)throw errors[0]
 }
+if(mode==='arena'){
+  const {checkArena}=await import('./check-arena-ui.mjs')
+  await checkArena({root,storage,nodes,labelled,hasClass,many,first,button,waitFor,click})
+  if(process.argv.includes('--example')){
+    const output=process.argv[process.argv.indexOf('--example')+1]
+    // Emit one synthetic fixture only. Never export the lesson or use the
+    // player's workspace. The example template is from sample-games.mjs.
+    const template=JSON.parse(readFileSync(output+'/体验战绩.json','utf8'))
+    const [match]=JSON.parse(storage.getItem('ua.offline.v1.matches'))
+    template.matches=[{...match,date:template.created,id:'fx-coach-demo-8',title:'演示 · 指导与检索'}]
+    assert(!template.pools.length&&!template.lessons.length&&!template.workspace.saved.length&&!template.scratch.length)
+    writeFileSync(output+'/人机指导演示.json',JSON.stringify(template))
+  }
+}else{
 await waitFor(()=>first('.tune-card'))
 assert.equal(root.getElementById('localText'),null)
 assert.match(first('.tune-title').textContent,/50 \/ 50/)
@@ -314,3 +330,4 @@ for(let k=0;k<6&&!special();k++){
 await click(special())
 assert.match(first('.look-reading',first('.tune-info')).textContent,/BP 总和.*7500/)
 console.log('Conditional effect reading visible when browsing the full pool')
+}

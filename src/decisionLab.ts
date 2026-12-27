@@ -3,6 +3,7 @@ import {
   type Action, type Board, type Field, type Force, type Pair, type RecordGame,
   type Result, type Setup, type Side, type Step,
 } from './battle.ts'
+import {visibleField} from './battleFx.ts'
 import {rank,type Lesson} from './coach.ts'
 
 // Records are stamped at completion. Only IDs made by makeID give us a
@@ -23,18 +24,13 @@ function priorLessons(game:RecordGame,lessons:Lesson[]):Lesson[]{
 // Build a new view each turn, even when the same side can act twice in a row.
 export function simulationView(setup:Setup,b:Board){
   const {round,turn,focus,over}=b
-  function visibleField(i:Side):Field{
-    const {energy,spent,score,power,carry,battery,recent,played}=b.state[i]
-    return {energy,spent,score,power,carry,battery,recent,played,
-      deck:[],hand:i===turn?b.state[i].hand:[]}
-  }
   function visibleForce(i:Side):Force{
     const own=i===turn?setup.sides[i]:null
     return {label:'',series:'',custom:false,recipe:{},tokens:own?.tokens??[],origin:own?.origin??''}
   }
   const policy:Setup={v:setup.v,first:setup.first,styles:setup.styles,trained:setup.trained,
     mode:'auto',seed:0,sides:[visibleForce(0),visibleForce(1)]}
-  const board:Board={round,turn,focus,over,state:[visibleField(0),visibleField(1)]}
+  const board:Board={round,turn,focus,over,state:[visibleField(b.state[0],turn===0),visibleField(b.state[1],turn===1)]}
   return {policy,board}
 }
 

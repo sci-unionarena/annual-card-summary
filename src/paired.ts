@@ -39,7 +39,7 @@ export async function pairedMatches(input:Setup,count:number,lessons:Lesson[],ho
 }
 const gap=(g:RecordGame)=>g.score[0]-g.score[1]
 const snapshot=(s:Setup)=>JSON.stringify([s.v,s.styles,!!s.thinking,s.trained,
-  s.sides.map(f=>[f.origin,f.tokens.map(t=>[t.key,t.count,t.cost,t.power,t.skill,t.tags])])])
+  s.sides.map(f=>[f.origin,f.tokens.map(t=>[t.key,t.count,t.cost,t.power,t.skill,t.tags,t.fx])])])
 export function pairSummary(games:RecordGame[]){
   if(!games.length||!games[0].setup.batch||games[0].setup.batch.startsWith('league-'))return null
   const example=games[0].setup,base=snapshot(example),seeds=new Map<number,RecordGame[]>()

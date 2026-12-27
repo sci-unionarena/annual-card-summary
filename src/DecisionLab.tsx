@@ -1,10 +1,12 @@
 import {useMemo,useState} from 'react'
 import {ArrowRight,ChevronDown,GitFork,MapPin,Undo2} from 'lucide-react'
 import {
-  SITES,actionKey,describe,instructions,reconstruct,resultOf,scores,
+  SITES,actionKey,apply,describe,reconstruct,resultOf,scores,
   type Action,type Pair,type RecordGame,type Side,type Step,
 } from './battle.ts'
 import type {Lesson} from './coach.ts'
+import {effectName,effectText} from './battleFx.ts'
+import {EffectTargets,StepEffects} from './BattleEffects.tsx'
 import {alternatives,compareDecision} from './decisionLab.ts'
 import {PlayReview,TeachReview} from './PlayReview.tsx'
 import {LessonReview} from './LessonReview.tsx'
@@ -66,6 +68,9 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
   const data=useMemo(()=>variant?compareDecision(game,index,variant,lessons):null,
     [game,index,choice,lessons])
   const unit=variant&&variant.token>=0?setup.sides[actor].tokens[variant.token]:null
+  // A completed replay can resolve a proposed move on the original piles,
+  // just as the existing two-branch simulation does. Never feed this to AI.
+  const variantEffects=unit?.fx?.length?apply(setup,board,variant).effects:undefined
   const action=(seat:Side,a:Action)=>a.token===-1?'停手 · 结束本轮':describe(setup,seat,a)
   const chooseStep=(step:number)=>setPin({index:step})
   const firstChange=steps.findIndex((a,i)=>alternatives(setup,frames[i].board,a).length>0)
@@ -79,7 +84,7 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
       <p>从这一步起，双方均由标准 AI 续走。两条分支从同一局面出发，沿用原始牌序，抽牌可能随行动改变。</p>
       <small>比分顺序　{names[0]}（{setup.styles[0]}）∶ {names[1]}（{setup.styles[1]}）</small>
     </div>
-    <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index}
+    <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index} events={frames[index+1].effects}
       choose={a=>setPin({index,choice:actionKey(a)})}/>
     <LessonReview {...{setup,frames,steps,index,lessons}} pin={(index,a)=>setPin({index,choice:a&&actionKey(a)})}/>
     <div className="dl-grid">
@@ -111,7 +116,9 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
           </select>
           <ChevronDown size={16}/>
         </label>
-        {unit?<p className="dl-unit"><b>{unit.skill} · {unit.power} 战力</b>{instructions[unit.skill]}</p>
+        {unit?<><p className="dl-unit"><b>{effectName(unit)} · {unit.power} 战力</b>{effectText(unit)}</p>
+          <EffectTargets key={index+'-'+unit.key} unit={unit} force={setup.sides[actor]} owner={board.state[actor]}/>
+          <StepEffects show={setup.sides[actor]} events={variantEffects} label="改走这一步的结算"/></>
           :<p className="dl-unit">保留手牌，放弃本轮剩余行动。</p>}
         <small className="dl-notice">{data.lessonCount?'仅参考开局前已有的 '+data.lessonCount+' 条指导。':'两条分支均使用基础策略。'}本次推演不写入指导记录，也不改动原局。</small>
         </>:<div className="dl-idle">

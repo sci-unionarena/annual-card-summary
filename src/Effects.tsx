@@ -1,3 +1,5 @@
+import {compileFx} from './compileFx.ts'
+import {effectName,effectText} from './battleFx.ts'
 import {qualifies} from './constraints.ts'
 import {useMemo,useState} from 'react'
 import {ArrowRight,BookOpen,ChevronRight,ChartNoAxesCombined,ScanSearch,Download,FileJson,Workflow,TriangleAlert,BookMarked,GitBranch,ExternalLink} from 'lucide-react'
@@ -18,6 +20,8 @@ export function EffectPanel({card:c}:{card:Card}){
   const {detail,deck,stats,goModels}=useApp()
   if(c.kind==='AP')return null
   const m=cardModel(c)
+  const actions=compileFx(c,w.cards.filter(x=>x.kind!=='AP'&&deck.cards[x.id]>0))
+  const profile={skill:m.practice.skill,fx:actions.length?actions:undefined}
   const {median,bpDifference,count}=compareCard(w,c)
   const links=relations(w,c).slice(0,4)
   const n=deck.cards[c.id]||0
@@ -65,7 +69,7 @@ export function EffectPanel({card:c}:{card:Card}){
     {!!links.length&&<><div className="eff-head"><h4>搭配候选</h4><span>按文本与特征推断</span></div>
       <div className="eff-links">{links.map(({target:t,reason})=><button key={t.id} onClick={()=>detail(t)}><Picture c={t} small/><span><b>{t.name} · {t.cost} 费</b><small>{reason}</small></span><ChevronRight size={14}/></button>)}</div>
     </>}
-    <p className="eff-mapping"><b>练习场映射 · {m.practice.skill}</b> {m.practice.rule}</p>
+    <p className="eff-mapping"><b>三路练习 · {actions.length?'':'基础技能 · '}{effectName(profile)}</b> {effectText(profile)}{actions.some(x=>x.op==='link'||x.op==='search')&&' 目标按当前牌组统计。'}</p>
     <button className="link" onClick={()=>goModels(w)}><ChartNoAxesCombined size={16}/>查看{w.name}的模型拆解 <ArrowRight size={15}/></button>
   </section>
 }
@@ -82,8 +86,8 @@ function csvCell(v:unknown){
 function writeModels(w:Work,items:Card[],json:boolean){
   const rows=items.map(c=>snapshot(w,c))
   if(json){download(w.name+'-卡效模型.json',JSON.stringify({version:1,series:w.name,cards:rows},null,2),'application/json');return}
-  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','产能依据','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','练习技能','练习效果'],
-    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.supply?.note,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule])]
+  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','产能依据','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','基础技能','基础练习效果','卡效实战片段（全作品）'],
+    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.supply?.note,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule,x.battle])]
   download(w.name+'-卡效模型.csv','\ufeff'+matrix.map(row=>row.map(v=>csvCell(Array.isArray(v)?v.join(' / '):v)).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 }
 export function Models(){

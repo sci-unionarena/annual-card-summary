@@ -1,9 +1,11 @@
-import {COLORS,KINDS,TRIGGERS,EDITION,initialDeck,limitOf,type Catalog,type Deck,type SavedDeck} from './cards.ts'
+import {COLORS,KINDS,TRIGGERS,EDITION,MAIN,initialDeck,limitOf,type Catalog,type Deck,type SavedDeck} from './cards.ts'
 import {install,poolId} from './pools.ts'
 import {editRows,listRows,userPools,type PoolRow} from './vault.ts'
 import {readDeck,title} from './io.ts'
-import {RULE,ROUNDS,STYLES,ROLES,begin,apply,legal,scores,toForce,sameAction,type Force,type RecordGame} from './battle.ts'
+import {RULE,ROUNDS,STYLES,ROLES,begin,apply,legal,scores,sameAction,type Force,type RecordGame} from './battle.ts'
 import {verifyTrace} from './decisionReview.ts'
+import {validFx} from './battleFx.ts'
+import {snapshotVersion} from './arenaReport.ts'
 import type {Lesson} from './coach.ts'
 
 type WorkspaceData={
@@ -103,6 +105,12 @@ function validateWorkspace(db:Catalog,s:WorkspaceData){
   requireValid(s.favorites.every(key=>db.byId.has(key)),'收藏中存在未收录的卡牌')
   unique(s.favorites)
 }
+// JSON member order can change when a backup passes through another tool.
+// Array order (tokens, instructions, targets) remains significant for replay.
+function tokenTable(side:Force){
+  return JSON.stringify(side.tokens.map(t=>[t.key,t.name,t.count,t.cost,t.power,t.color,t.skill,t.tags,
+    t.fx?.map(effect=>Object.entries(effect).sort(([a],[b])=>a<b?-1:a>b?1:0))]))
+}
 function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
   keys(f,'label series tokens custom origin recipe original')
   requireValid(isText(f.origin,22,1)&&isText(f.label,160,1)&&isText(f.series,160,1)&&bool(f.custom)&&object(f.recipe)&&list(f.tokens,50,1),'对局卡组格式不正确')
@@ -120,7 +128,8 @@ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
   let n=0
   const main:Record<string,number>={}
   for(const t of f.tokens){
-    keys(t,'name cost power skill color tags count key')
+    keys(t,'name cost power skill color tags count key fx')
+    requireValid(t.fx===undefined||validFx(t.fx,f.tokens.length),'对局卡效或目标编号不正确')
     requireValid(isText(t.name,160,1)&&isText(t.key,48,1)&&number(t.power,11,2)&&number(t.cost,6,1)&&number(t.count,50,1))
     requireValid([...COLORS,'全'].includes(t.color)&&isText(t.skill,8,1)&&Object.hasOwn(ROLES,t.skill)&&list(t.tags,40)&&t.tags.every(k=>number(k,2000)),'对局技能或标签不正确')
     const c=db.byId.get(t.key)
@@ -140,7 +149,8 @@ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
   requireValid(ap<=3,'行动点卡超出限制')
   if(work){
     const d:Deck={series:f.origin,name:f.label,format:f.original?.format??'basic',cards:main,art:{}}
-    requireValid(same(toForce(db,d).tokens,f.tokens)||same(toForce(db,d,true).tokens,f.tokens),'对局快照与卡牌数据不一致')
+    // Replays bind their actions to the exact token table, including its order.
+    requireValid(snapshotVersion(db,d,f,tokenTable),'对局快照与卡牌数据不一致')
   }
 }
 function checkGame(db:Catalog,g:RecordGame,over:boolean){
@@ -175,10 +185,14 @@ function checkLesson(db:Catalog,v:Lesson){
   const origin=p[0] as string
   requireValid(db.titles.has(origin)||workToken(origin),'指导作品不存在')
   requireValid(number(v.round,ROUNDS,1)&&v.round===p[1]&&number(p[2],2)&&number(p[3],1)&&number(p[4],2)&&v.second===!!p[3]&&v.defending===(p[4]===2),'指导轮次或行动顺序不正确')
-  requireValid(number(v.energy,15)&&v.energy===p[5]&&number(p[6],15)&&number(p[7],24)&&number(p[8],24)&&number(p[13],2)&&number(p[14],2),'指导分数或资源超出范围')
-  for(const row of p.slice(9,13))requireValid(Array.isArray(row)&&row.length===3&&row.every(n=>number(n,60)),'指导战力超出范围')
-  for(const hand of p.slice(15)){
-    requireValid(Array.isArray(hand)&&hand.length<=5&&hand.every(k=>typeof k==='string'&&(db.titles.has(origin)?db.byId.get(k)?.series===origin:detachedCard(k,origin))),'指导手牌缺少对应的卡号')
+  // Each action may resolve eight independent +8 instructions. The opponent
+  // can already have taken both actions while the trainee still has one.
+  const energyCap=(spent:number)=>3+ROUNDS+2+8*8*spent
+  requireValid(number(v.energy,energyCap(p[3] as number))&&v.energy===p[5]&&number(p[6],energyCap(p[4] as number))&&number(p[7],24)&&number(p[8],24)&&number(p[13],2)&&number(p[14],2),'指导分数或资源超出范围')
+  for(const row of p.slice(9,13))requireValid(Array.isArray(row)&&row.length===3&&row.every(n=>number(n,160)),'指导战力超出范围')
+  // Drawing extra cards can leave more than the opening five in hand.
+  for(const [i,hand] of p.slice(15).entries()){
+    requireValid(Array.isArray(hand)&&hand.length<=(i===0?MAIN:2)&&hand.every(k=>typeof k==='string'&&(db.titles.has(origin)?db.byId.get(k)?.series===origin:detachedCard(k,origin))),'指导手牌缺少对应的卡号')
   }
   for(const a of [v.before,v.after]){
     keys(a,'id lane skill focus cost deficit price gain')
@@ -210,6 +224,12 @@ export function readBackup(source:string,db:Catalog):Archive{
     requireValid(total<=60000,'自定义卡牌总数超过 60,000')
   }
   validateWorkspace(base,file.workspace)
+  // A standalone replay can omit its original user pool. If the receiving
+  // device still has it, recompile the side against that known pool as well.
+  for(const work of db.works)if(work.custom&&!base.titles.has(work.id)){
+    base.titles.set(work.id,work)
+    for(const card of [...work.cards,...work.apCards])base.byId.set(card.id,card)
+  }
   for(const g of file.matches)checkGame(base,g,true)
   for(const s of file.scratch){
     keys(s,'id game guide')

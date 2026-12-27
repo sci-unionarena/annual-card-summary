@@ -25,11 +25,13 @@ import {PairReport} from './PairReport.tsx'
 import {UnitReport} from './UnitReport.tsx'
 import {ArenaReport} from './ArenaReport.tsx'
 import {rememberForce} from './arenaReport.ts'
+import {effectName,effectText,executable} from './battleFx.ts'
+import {compiledCount,EffectCount,EffectSteps,EffectTargets,StepEffects} from './BattleEffects.tsx'
 import './arena.css'
 
 type Mode=Setup['mode']
 type View='lobby'|'game'|'records'|'lessons'|'league'
-type Config={thinking:boolean;styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side}
+type Config={thinking:boolean;styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side;seed:string}
 type Option={deck:Deck;source:string;key:string}
 type Challenge={deck:Deck;opponent?:Deck}
 type Pending={id:string;game:RecordGame;guide:boolean}
@@ -44,6 +46,11 @@ const flip=<T,>(pair:Pair<T>):Pair<T>=>[pair[1],pair[0]]
 function replace<T>(pair:Pair<T>,i:Side,v:T):Pair<T>{return i?[pair[0],v]:[v,pair[1]]}
 const deckKey=(d:Deck)=>d.series+'|'+d.name+'|'+Object.keys(d.cards).sort().map(id=>id+'='+d.cards[id]).join(',')
 const seedValue=()=>Math.floor(Math.random()*4294967296)
+function fixedSeed(input:string){
+  const text=input.trim()
+  if(!text)return undefined
+  return /^\d+$/.test(text)&&Number(text)<=0xffffffff?Number(text):null
+}
 const pct=(n:number,total:number)=>total?(n*100/total).toFixed(1).replace(/\.0$/,'')+'%':'—'
 const recent=<T extends {date:number}>(rows:T[])=>rows.sort((a,b)=>b.date-a.date)
 const screenTop=()=>window.scrollTo({top:0,behavior:'instant'})
@@ -117,7 +124,7 @@ function available(deck:Deck,item:Challenge|null,saved:Deck[],pools:string[]){
 export function Arena(){
   const {store,deck,page,modal,alert,arenaRequest,requestMatch}=useApp()
   const [view,setView]=useState<View>('lobby')
-  const [config,setConfig]=useState<Config>({thinking:false,mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false})
+  const [config,setConfig]=useState<Config>({thinking:false,mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false,seed:''})
   const [playingLeague,leagueRunning]=useState(false)
   const [returnTo,rememberPage]=useState<'league'|'records'>('records')
   const [poolIds,selectPools]=useState<string[]>([])
@@ -252,8 +259,10 @@ export function Arena(){
   }
   function launch(){
     if(!loaded||batch||!choices.every(Boolean))return
+    const seed=fixedSeed(config.seed)
+    if(seed===null){alert('固定种子应为 0 至 4294967295 的整数，留空可随机生成。');return}
     if(choices.some(c=>validate(db,c.deck,true).length)){alert('卡池已变动，请重新选择有效卡组');return}
-    const s:Setup={v:RULE,thinking:config.thinking,mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
+    const s:Setup={v:RULE,thinking:config.thinking,mode:config.mode,first:config.first,trained:config.trained,seed:seed??seedValue(),styles:config.styles,
       sides:[rememberForce(db,choices[0].deck),rememberForce(db,choices[1].deck)]}
     if(config.mode==='auto'&&config.count>1)void runMany(s,config.count)
     else protect(()=>start(s,config.guide))
@@ -315,7 +324,9 @@ type LobbyProps={
 }
 function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUnit,batch,stop,records,lessons,watch,onRecords,onLearn,loaded}:LobbyProps){
   const {mode,styles,trained,first,guide}=config
+  const forces=useMemo(()=>choices.map(o=>o&&toForce(db,o.deck)),[choices[0]?.deck,choices[1]?.deck])
   const auto=mode==='auto',many=auto&&config.count>1
+  const invalidSeed=fixedSeed(config.seed)===null
   const summary=matchStats(records.filter(g=>g.setup.mode===mode))
   const patch=(v:Partial<Config>)=>setConfig({...config,...v})
   const heading=['我方','对手']
@@ -334,7 +345,7 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
             const work=db.titles.get(opt.deck.series)!
             return <div key={i} className={'prism-side side'+i}>
               <div className="prism-role"><span className="prism-avatar">{!auto&&!i?<UserRound/>:<Bot/>}</span><span>{role}<small>{work.name}</small></span>
-                <button className="prism-text" onClick={()=>openUnit(toForce(db,opt.deck))}><Eye size={15}/>映射</button>
+                <button className="prism-text" onClick={()=>openUnit(forces[i])}><Eye size={15}/>映射</button>
               </div>
               <label className="prism-pick"><span>作品</span>
                 <span><select aria-label={role+'作品'} value={work.id} onChange={e=>pickPool(i,e.target.value)}>
@@ -349,6 +360,7 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
               <div className="prism-pick"><span>{!auto&&!i?'建议风格':'AI 风格'}</span>
                 <div className="prism-choices">{STYLES.map(v=><button key={v} aria-pressed={styles[i]===v} onClick={()=>patch({styles:replace(styles,i,v)})}>{v}</button>)}</div>
               </div>
+              <EffectCount force={forces[i]}/>
             </div>
           })}
           <div className="prism-vs"><b>VS</b><button className="icon" title="交换双方卡组和风格" aria-label="交换双方卡组和风格" onClick={swap}><ArrowRightLeft size={16}/></button></div>
@@ -363,17 +375,25 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
           </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>每两局使用相同起手，交换先手。停止时只保存完整的两局。</p>}
           {!many&&<Switch value={guide} toggle={v=>patch({guide:v})} sub="在每次 AI 出牌前暂停，允许你纠正">指导 AI</Switch>}
         </div>
+        <div className="prism-seed">
+          <label>固定种子<input type="text" inputMode="numeric" autoComplete="off" aria-label="固定种子"
+            value={config.seed} placeholder="留空随机" aria-invalid={invalidSeed} aria-describedby="prism-seed-note"
+            onInput={e=>patch({seed:e.currentTarget.value})}/></label>
+          {!!config.seed&&<button type="button" className="prism-text" aria-label="清空固定种子" onClick={()=>patch({seed:''})}>清空</button>}
+          <small id="prism-seed-note" role="status">{invalidSeed?'请输入 0 至 4294967295 的整数，或留空随机。':many?
+            '每两局共用一个种子，下一组加 1，超过上限从 0 开始。':'相同卡组、顺序和种子可复现起手。'}</small>
+        </div>
         <Switch value={config.thinking} toggle={v=>patch({thinking:v})} sub={many?'双方按已公开出牌估算应对，批量运行会更慢':'从公开牌表和历轮出牌估算应对。人机建议和本局 AI 同时生效'}>深思模式</Switch>
         <Switch value={trained} toggle={v=>patch({trained:v})} sub={lessons.length?'已有 '+lessons.length+' 条指导，会影响相似局面的选择':'纠正会保存在本机，供相似局面参考'}>应用指导记录</Switch>
       </fieldset>
       {batch?<div className="prism-progress" role="status"><span>正在对弈 {batch.done} / {batch.goal} 局</span><progress max={batch.goal} value={batch.done}/><button className="btn subtle" onClick={stop}><Square size={14}/>停止</button></div>:
-        <button disabled={!loaded||!choices.every(Boolean)} className="btn primary prism-launch" onClick={launch}><Swords size={19}/>{loaded?actions:'正在读取本地存档'}</button>}
+        <button disabled={!loaded||!choices.every(Boolean)||invalidSeed} className="btn primary prism-launch" onClick={launch}><Swords size={19}/>{loaded?actions:'正在读取本地存档'}</button>}
     </div>
     <aside className="prism-aside">
       <section className="prism-card prism-intro">
         <div className="prism-kicker"><Orbit size={16}/> PRISM FRONT</div>
         <h2>棱镜战线</h2><p>6 轮 · 3 条战线 · 每轮最多出 2 张</p>
-        <small>原创练习规则。卡组费用、战力和关键词会映射成战术单位。复杂卡文不会逐条执行，战绩仅供模拟参考。</small>
+        <small>原创练习规则。点「映射」查看每张牌的结算方式和联动目标。实战逐步显示结果，战绩仅供本规则下的练习参考。</small>
       </section>
       <section className="prism-card prism-recent">
         <div className="prism-section"><h3>{label(mode)}战绩</h3><button className="prism-text" disabled={!!batch} onClick={onRecords}>全部记录<ChevronRight size={15}/></button></div>
@@ -425,6 +445,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
   const card=slot<0?null:tokens[side.hand[slot]]
   const chosen=card&&card.cost<=side.energy
   const suggested=best&&(hint||coach)?best:undefined
+  const suggestedToken=suggested&&s.sides[t].tokens[suggested.a.token]
   const canPass=predictions.length===1
   const armed=!!pick&&legal(s,b,pick)
   const teaching=coach&&armed&&best&&!sameAction(pick!,best.a)
@@ -517,6 +538,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
               <span className="prism-avatar">{s.mode==='play'&&!i?<UserRound/>:<Bot/>}</span>
               <div className="prism-army"><b>{contest(s,i)} <small>{s.styles[i]}</small></b>
                 <span title={s.sides[i].label}>{s.sides[i].label}</span>
+                <small>卡文动作 {compiledCount(s.sides[i])} 张</small>
                 <small><Zap size={13}/>{p.energy}<Layers3 size={13}/>{p.hand.length}<i/>{end?'完赛':p.spent===2?'已结束':'余 '+(2-p.spent)+' 手'}</small>
               </div>
               <strong key={p.score}>{p.score}</strong>
@@ -550,6 +572,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
           })}
         </div>
         <p key={pos} className="prism-last" aria-live="polite"><Activity size={15}/><span>{lastChange}{frame.result&&<strong> · 第 {frame.result.round} 轮 +{frame.result.award[0]} ∶ +{frame.result.award[1]}</strong>}</span></p>
+        <StepEffects show={prev&&(replay||s.mode==='auto'||prev.turn===0)?s.sides[prev.turn]:undefined} events={frame.effects} label={'第 '+pos+' 步结算'}/>
       </div>
       {end?<div className="prism-finish">
         <Trophy size={34}/><h2>{scoreText} · {game.score.join(' ∶ ')}</h2>
@@ -568,15 +591,16 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
           {side.hand.map((id,i)=>{
             const v=tokens[id],affordable=v.cost<=side.energy
             return <button key={i+'-'+id} disabled={!replay&&!auto&&!input} aria-pressed={slot===i} onClick={()=>pickCard(i)}
-              style={unitHue(v)} title={v.name+' · '+instructions[v.skill]}
+              style={unitHue(v)} title={v.name+' · '+effectText(v)} data-fx={executable(v)}
               className={(!affordable?'locked ':'')+(slot===i?'picked ':'')+(suggested?.a.token===id&&slot===-1?'best':'')}>
               <span><strong><Zap size={13}/>{v.cost}</strong><b>{v.power}<ChevronsUp size={14}/></b></span>
               <span className="prism-sigil"><UnitIcon v={v}/></span>
-              <span className="prism-uname">{v.name}</span><small>{v.skill}</small>
+              <span className="prism-uname">{v.name}</span><small className={v.fx?.length?'fx-label':''}>{effectName(v)}</small>
             </button>
           })}
         </div>
-        {card&&<div className="prism-tip"><b>{card.name} · {card.skill}</b> {instructions[card.skill]} {!chosen&&<strong>能量不足</strong>} <small>{db.byId.has(card.key)?displayId(db.byId.get(card.key)!):card.key}</small></div>}
+        {card&&<div className="prism-tip"><b>{card.name} · {effectName(card)}</b> {effectText(card)} {!chosen&&<strong>能量不足</strong>} <small>{db.byId.has(card.key)?displayId(db.byId.get(card.key)!):card.key}</small></div>}
+        {card&&<EffectTargets key={card.key} unit={card} force={s.sides[party]} owner={side}/>}
         {input&&<div className="prism-buttons">
           <span>{armed&&pick?(pick.token<0?'结束本轮':describe(s,t,pick)):canPass?'能量不足，可结束本轮':chosen?'请选择上方战线':coach?'选其他手牌和战线即可纠正':'先选手牌，再选战线'}</span>
           {me?<button className="prism-text" onClick={()=>prompt(!hint)} aria-expanded={hint}><Lightbulb size={16}/>{hint?'收起建议':'AI 建议'}</button>:null}
@@ -589,6 +613,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
             <button onClick={()=>act(suggested.a,coach?'ai':'hint')} className="btn subtle"><Check size={14}/>{coach?'按 AI 计划执行':'采纳建议'}</button>
           </div>
           <p>{suggested.reason}</p>
+          {!!suggestedToken?.fx?.length&&<p className="fx-hint">{effectName(suggestedToken)}　{effectText(suggestedToken)}</p>}
           {predictions.length>1&&!coach&&<details><summary>其他候选</summary>{predictions.slice(1,3).map((m,i)=><p key={i}><b>{describe(s,t,m.a)}</b> · {m.reason}</p>)}</details>}
         </div>}
         {replay&&nextIsAi&&<button className="prism-text prism-correct" onClick={()=>correct(s,steps.slice(0,pos))}><GraduationCap size={16}/>从这里开始指导 AI</button>}
@@ -598,6 +623,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
     <aside className="prism-aside">
       <div className="prism-card prism-transcript">
         <div className="prism-section"><h3><ListChecks size={17}/>行动记录</h3><span>{pos} 步</span></div>
+        {replay&&<EffectSteps frames={frames} pos={pos} jump={jump}/>}
         {prev&&decision.by==='ai'&&!end&&!replay&&!coach&&<button onClick={()=>correct(s,steps.slice(0,-1))} className="prism-text prism-correct"><GraduationCap size={16}/>回到上一步指导 AI</button>}
         <Timeline {...{game,frames,pos,replay,jump}}/>
         <div className="prism-section prism-logfooter">
@@ -617,6 +643,8 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
 }
 
 function UnitIcon({v}:{v:Token}){
+  if(executable(v))return <Sparkles strokeWidth={1.55}/>
+  if(v.fx?.length)return <Swords strokeWidth={1.55}/>
   const Icon=({支援:Orbit,突进:ChevronsUp,压制:Target,驻留:Flag,补给:Layers3,侦察:Eye,守备:Shield,部署:Swords,连携:Sparkles,强化:Activity,充能:Zap})[v.skill]
   return <Icon strokeWidth={1.55}/>
 }
@@ -637,6 +665,7 @@ function Timeline({game,frames,pos,replay,jump}:{game:RecordGame;frames:Frame[];
           <b>{describe(game.setup,t,step)}</b>
           {step.proposed&&<small>原计划 {describe(game.setup,t,step.proposed)}</small>}
           {step.note&&<small>备注 · {step.note}</small>}
+          {frames[index+1].effects?.map((event,i)=><small key={i} className="fx-log" data-op={event.op}>{i+1}. {event.text}</small>)}
           {result&&<em>本轮 +{result.award[0]} ∶ +{result.award[1]}　累计 {result.totals.join(' ∶ ')}</em>}
         </span>
       </button>
@@ -727,6 +756,7 @@ function Lessons({lessons,removeAsk,practice}:{lessons:Lesson[];removeAsk:(ask:D
 
 function Popup({pop,close,remove}:{pop:Pop;close:()=>void;remove:(ask:DeleteAsk)=>void}){
   const root=useRef<HTMLDialogElement>(null)
+  const [onlyFx,showFx]=useState(false)
   useEffect(()=>{
     const dialog=root.current!
     dialog.showModal()
@@ -736,24 +766,31 @@ function Popup({pop,close,remove}:{pop:Pop;close:()=>void;remove:(ask:DeleteAsk)
   return <dialog ref={root} className="prism-popup" aria-label={title} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div><div className="prism-section"><h3>{title}</h3><button className="icon" onClick={close} aria-label="关闭"><X size={20}/></button></div>
       {pop.name==='guide'?<>
-        <p>这是一套原创三路对战练习规则，使用 50 张主卡组的数值和主要关键词。行动点卡不参与战斗，战绩仅反映这套规则下的表现。</p>
+        <p>这是一套原创三路对战练习规则，使用 50 张主卡的参数和可识别的卡文片段。行动点卡不参与战斗，战绩仅反映这套规则下的表现。</p>
         <h4>选一张牌，再选一条战线</h4>
         <p>开局抽 5 张。每轮双方交替行动，每人最多出 2 张，也可以提前结束本轮。闪电代表消耗的能量，双箭头代表基础战力。战力会叠加在对应战线，部分技能还能影响其他战线。</p>
         <h4>赢下战线，争夺轮换的 2 分路</h4>
         <p>双方行动结束后，各路战力较高的一方得分。金色目标路值 2 分，其余各 1 分，战力相同无人得分。共 6 轮，总分高者获胜，同分为平局。</p>
-        <p>每轮结束后清空战力和能量，保留手牌并补至 5 张，交换先手。每轮基础能量从 4 逐轮增加至 9。驻守和充能类技能按下表结算。</p>
+        <p>每轮结束后清空战力和能量，保留手牌并补至 5 张，交换先手。每轮基础能量从 4 逐轮增加至 9。</p>
+        <h4>卡文动作如何结算</h4>
+        <p>卡文动作只保留可识别的片段和映射说明列出的条件。超出范围的检索仅部署基础战力，其他未匹配单位使用基础技能。选中手牌看作用方式，出牌后看结算明细，回放时可用「上一处」和「下一处」定位。</p>
+        <p>卡文中每 500 BP 折算 1 点战力，增减战力的单项幅度最多 8 点，击破按单独门槛判定。己方激活 1 张 AP 折算 1 点能量。指定友方或敌方的效果作用于所选战线。低费衔接加成要求本轮或上一轮打出过匹配的底座。</p>
         <h4>两种指导方式</h4>
         <p>轮到你时点「AI 建议」，可以直接采纳。打开「指导 AI」，在 AI 行动前选择其他手牌或落点，点击「纠正并执行」。系统会记录你的选择。也可回放至某一步，再从该局面开始指导。</p>
         <p>AI 会评估每个合法出牌方案，考虑得分、战力差、下轮收益和第二手选择。它看不到对方手牌和牌库次序。「抢攻」偏重目标路，「稳守」偏重驻守，「均衡」兼顾各路。</p>
-        <h4>战术技能</h4>
+        <h4>基础技能</h4>
         {Object.entries(instructions).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}
       </>:pop.name==='units'?<>
-        <p>{pop.force.series} · {pop.force.label} · 50 张</p>
-        <p>费用与 AP 折算为 1 至 6 点能量，战力由 BP、费用和类型估算。每张牌仅映射一个练习技能，优先采用正文中归属明确的资源或压制动作。时点、代价和完整效果不在本练习中执行。</p>
-        {pop.force.tokens.map(t=><div key={t.key} style={unitHue(t)} className="prism-unit">
+        <p>{pop.force.series} · {pop.force.label}</p>
+        <EffectCount force={pop.force}/>
+        <p>费用与 AP 折算为 1 至 6 点能量，基础战力由 BP、费用和类型估算。卡文动作来自可识别片段，仅按下列说明执行。超出范围的检索仅部署基础战力。</p>
+        {compiledCount(pop.force)>0&&<Switch value={onlyFx} toggle={showFx}>只看有卡文动作的单位</Switch>}
+        {pop.force.tokens.filter(t=>!onlyFx||executable(t)).map(t=><div key={t.key} style={unitHue(t)} className="prism-unit" data-fx={executable(t)}>
           <div><b>{t.name} × {t.count}</b><span><Zap size={14}/>{t.cost} <ChevronsUp size={14}/>{t.power}</span></div>
-          <small>{db.byId.has(t.key)?displayId(db.byId.get(t.key)!):t.key} · {t.skill} · {instructions[t.skill]}</small>
-          <small>依据　{db.byId.has(t.key)&&practiceSignal(db.byId.get(t.key)!)?.reason||'类型、关键词、触发或基础参数'}</small>
+          <small>{db.byId.has(t.key)?displayId(db.byId.get(t.key)!):t.key} · {effectName(t)}</small>
+          <small className={t.fx?.length?'fx-detail':''}>{effectText(t)}</small>
+          <EffectTargets unit={t} force={pop.force}/>
+          {!t.fx?.length&&<small>基础技能依据　{db.byId.has(t.key)&&practiceSignal(db.byId.get(t.key)!)?.reason||'类型、关键词、触发或基础参数'}</small>}
         </div>)}
       </>:<>
         <p>{pop.name==='remove'?pop.item.text+' 删除后无法恢复。':'开始后，当前未完成的练习会被新局替换。已经保存的战绩和指导记录不会改变。'}</p>

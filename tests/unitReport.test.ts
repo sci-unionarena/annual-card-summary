@@ -175,3 +175,43 @@ test('长记录逐批累加与单次统计一致，分母包含未上手和镜�
     assert.ok(u.affordableHeld<=u.held.n)
   }
 })
+
+test('检索后立即弃置算上手并定位到结算步骤，从牌库直接移出的余牌不算上手',()=>{
+  const s=fixture(force('X',Array(50).fill(1)))
+  const {tokens}=s.sides[0]
+  const {hand,deck}=begin(s).state[0]
+  const source=hand[0],target=deck[0]
+  tokens[target].cost=6
+  tokens[source].fx=[{op:'search',n:3,take:1,rest:'discard',onHit:1,ids:[target]}]
+  const g=game(s,b=>!b.turn&&b.round===1&&!b.state[0].spent?{token:source,lane:0}:PASS)
+  const frames=reconstruct(s,g.steps)
+  assert.deepEqual(frames.at(-1)!.board.state[0].discard,[target])
+  assert.deepEqual(frames.at(-1)!.board.state[0].out,deck.slice(1,3))
+  const report=analyzeUnits([g]).decks[0]
+  const unit=(i:number)=>report.units.get(tokens[i].key)!
+  const held=unit(target)
+  assert.equal(held.seen.n,1)
+  assert.equal(held.held.n,1)
+  assert.equal(held.discarded,1)
+  assert.equal(held.left,0)
+  assert.equal(held.affordableHeld,0)
+  assert.equal(held.unused?.at,1)
+  assert.equal(held.unused?.discarded,true)
+  assert.equal(frames[held.unused!.at].effects?.at(-1)?.op,'discard')
+  for(const i of deck.slice(1,3))assert.equal(unit(i).missed.n,1)
+  assert.equal(findUnits(report,'检索','卡号')[0].key,tokens[source].key)
+  assert.equal([...report.units.values()].reduce((n,u)=>n+u.plays+u.left+u.discarded,0),7)
+})
+
+test('构筑签名保留效果目标，按卡号归一化排序且与旧基础技能快照分开',()=>{
+  const a=force('X',[12,18,20])
+  a.tokens[0].fx=[{op:'link',n:3,ids:[2]}]
+  const b=structuredClone(a)
+  b.tokens.reverse()
+  b.tokens[2].fx=[{op:'link',n:3,ids:[0]}]
+  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,1)
+  b.tokens[2].fx=[{op:'link',n:3,ids:[1]}]
+  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,2)
+  delete b.tokens[2].fx
+  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,2)
+})

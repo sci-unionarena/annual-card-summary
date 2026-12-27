@@ -4,21 +4,11 @@ import {
 } from './battle.ts'
 import {rank,type Advice,type Lesson} from './policy.ts'
 
-// Deliberately whitelist the public fields. Never recover the shuffle from the
-// match seed, copy a real deck, or read even the opposing hand's array length.
-function visible(p:Field,own:boolean):Field{
-  return {
-    power:p.power,carry:p.carry,score:p.score,battery:p.battery,energy:p.energy,
-    priorPlays:p.priorPlays,played:p.played,recent:p.recent,spent:p.spent,hand:own?p.hand:[],deck:[],
-  }
-}
+import {visibleField as visible,remaining,tacticalValue,drawDepth,effectReason} from './battleFx.ts'
 
-const draws=(token:Token)=>token.skill==='补给'||token.skill==='侦察'
+const draws=(token:Token)=>drawDepth(token)>0
 function pool(tokens:Token[],p:Field){
-  const left=tokens.map(t=>t.count)
-  // All plays are public. The two most recent rounds still have a separate
-  // meaning for the link ability. Unknown cards aren't read from real piles.
-  for(const i of [...p.hand,...(p.priorPlays??[]),...p.recent,...p.played])left[i]--
+  const left=remaining(tokens,p)
   const cards:number[]=[]
   for(let i=0;i<left.length;i++)for(let n=0;n<left[i];n++)cards.push(i)
   return cards
@@ -41,7 +31,7 @@ function asTurn(b:Board,t:Side,p:Field,q:Field):Board{
 // carries a small opportunity cost while a fresh hand is still coming.
 function reserve(tokens:Token[],round:number){
   const values=tokens.map(c=>{
-    const extra=c.skill==='支援'?4:c.skill==='守备'||c.skill==='驻留'?2:
+    const extra=c.fx?tacticalValue(c):c.skill==='支援'?4:c.skill==='守备'||c.skill==='驻留'?2:
       c.skill==='突进'||c.skill==='压制'||c.skill==='连携'?1.7:
       c.skill==='强化'||c.skill==='充能'?1:0
     return c.power+extra-c.cost*(round<4 ? .72 : .44)
@@ -141,16 +131,18 @@ export function tacticalRank(s:Setup,b:Board,lessons:Lesson[]=[],explain=true):A
   if(base.length<=1)return base
   const own=s.sides[t].tokens,rival=s.sides[u].tokens
   const myPool=pool(own,p),theirPool=pool(rival,q)
-  const handSize=5-q.played.filter(i=>!draws(rival[i])).length
+  const handSize=q.publicSize??(5-q.played.filter(i=>!draws(rival[i])).length)
   const mayDraw=p.spent===0&&p.hand.some(i=>draws(own[i])&&own[i].cost<=p.energy)
+  const myDepth=mayDraw?Math.max(3,...p.hand.map(i=>drawDepth(own[i]))):0
+  const rivalDepth=Math.max(3,...rival.map(drawDepth))
   const unknown=q.spent<2||mayDraw
   // Three potential decisions follow a round opener, only one after
   // the penultimate move. Allocate more samples as the search narrows.
   const n=!unknown?1:p.spent===1?28:q.spent===0?(base.length>10?6:8):16
   const random=seeded(0x5a287e19+b.round*1763+b.focus*521+t*29+p.spent*31+q.spent*11)
   const scenarios=Array.from({length:n},()=>{
-    const mine=mayDraw?{...p,deck:sample(myPool,3,random)}:p
-    const cards=q.spent===2?[]:sample(theirPool,handSize+3,random)
+    const mine=mayDraw?{...p,deck:sample(myPool,myDepth,random)}:p
+    const cards=q.spent===2?[]:sample(theirPool,handSize+rivalDepth,random)
     const theirs={...q,hand:cards.slice(0,handSize),deck:cards.slice(handSize)}
     return {mine,theirs}
   })
@@ -175,9 +167,9 @@ export function tacticalRank(s:Setup,b:Board,lessons:Lesson[]=[],explain=true):A
     const next=votes.find(v=>v.n>n/2)?.a
     const score=value/n+r.bias+(r.score-r.bias)*(q.spent===2 ? .001 : .04)
     const card=own[r.a.token]
-    const carry=b.round<ROUNDS&&(card?.skill==='守备'||card?.skill==='驻留')
+    const carry=!card?.fx&&b.round<ROUNDS&&(card?.skill==='守备'||card?.skill==='驻留')
     const uncertain=q.spent<2||Boolean(card&&mayDraw&&draws(card))
-    return {...r,score,next,reason:explain?describe(r,n,net,replies,uncertain,carry):''}
+    return {...r,score,next,reason:explain?describe(r,n,net,replies,uncertain,carry)+(card?effectReason(card,p,q,r.a.lane):''):''}
   })
   all.sort((x,y)=>Number(y.exact)-Number(x.exact)||y.score-x.score||x.a.token-y.a.token||x.a.lane-y.a.lane)
   for(let i=5;i<all.length;i++)all[i].reason=''

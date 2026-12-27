@@ -1,5 +1,7 @@
 import {awardAt,choices,describe,earned,other,place,ROUNDS,SITES,lanes,type Setup,type Board,type Field,type Side,type Style,type Action,type Skill} from './battle.ts'
 
+import {effectReason,handEstimate,visibleField} from './battleFx.ts'
+
 type MoveProfile={id:string;lane:number;skill:Skill|'停手';focus:boolean;cost:number;deficit:number;price:number;gain:number}
 export type Lesson={
   id:string;date:number;position:string;round:number;second:boolean;energy:number;defending:boolean
@@ -105,10 +107,11 @@ function reasonFor(s:Setup,b:Board,a:Action,p:Field,q:Field,bias:number,next?:Ac
   const lead=delta===0?'追平敌方':delta>0?'领先 '+delta+' 点战力':'还差 '+(-delta)+' 点追平'
   const swing=prev<=0&&delta>0?'可拿下':prev<0&&delta===0?'能阻止对手独得':prev>0?'可巩固':'可争夺'
   const parts=[k.cost+' 点能量投入'+SITES[i as 0|1|2]+'，'+lead+'，'+swing+awardAt(b,i)+' 分。']
-  if(k.skill==='压制'&&enemy.power[i]>0)parts.push('同时削去 '+(enemy.power[i]-q.power[i])+' 点敌方战力。')
-  if(k.skill==='支援')parts.push('其余两路各获得 1 点战力。')
-  if((k.skill==='驻留'||k.skill==='守备')&&b.round<ROUNDS)parts.push('下轮仍有 '+p.carry[i]+' 点驻守战力。')
-  if(next&&p.spent<2)parts.push('若局势不变，下一手可打「'+describe(s,side,next)+'」。')
+  if(k.fx)parts.push(effectReason(k,own,enemy,i))
+  if(!k.fx&&k.skill==='压制'&&enemy.power[i]>0)parts.push('同时削去 '+(enemy.power[i]-q.power[i])+' 点敌方战力。')
+  if(!k.fx&&k.skill==='支援')parts.push('其余两路各获得 1 点战力。')
+  if(!k.fx&&(k.skill==='驻留'||k.skill==='守备')&&b.round<ROUNDS)parts.push('下轮仍有 '+p.carry[i]+' 点驻守战力。')
+  if(next&&p.spent<2&&!k.fx?.some(x=>x.op==='discard'||x.op==='search'&&x.onHit))parts.push('若局势不变，下一手可打「'+describe(s,side,next)+'」。')
   if(bias>100)parts.unshift('采用你对相同局面的纠正。')
   else if(bias>.05)parts.push('参考了你在相似局面的偏好。')
   return parts.join('')
@@ -117,7 +120,8 @@ type Score={a:Action;score:number;bias:number;exact:boolean;change:number;next?:
 export function rank(s:Setup,b:Board,examples:Lesson[]=[],explain=true):Advice[]{
   const moves=choices(s,b)
   if(!moves.length)return []
-  const t=b.turn,p=b.state[t],q=b.state[other(t)],style=s.styles[t]
+  const t=b.turn,p=visibleField(b.state[t],true),q=visibleField(b.state[other(t)],false),style=s.styles[t]
+  const estimates=new Map<number,number>()
   const adjust=preferences(s,b,examples),start=inc(p,q,b.focus)
   const all:Score[]=[]
   for(const a of moves){
@@ -131,8 +135,13 @@ export function rank(s:Setup,b:Board,examples:Lesson[]=[],explain=true):Advice[]
     if(a.token>=0){
       const c=s.sides[t].tokens[a.token]
       if(b.round<ROUNDS){
-        score+=(c.skill==='补给'||c.skill==='侦察')?.46:0
-        if(c.skill==='充能'&&x.spent<2)score+=.28
+        if(c.fx){
+          if(!estimates.has(a.token))estimates.set(a.token,handEstimate(s.sides[t].tokens,p,c))
+          score+=estimates.get(a.token)!
+        }else{
+          score+=(c.skill==='补给'||c.skill==='侦察')?.46:0
+          if(c.skill==='充能'&&x.spent<2)score+=.28
+        }
         score-=.026*c.power
       }
       if(style==='抢攻'&&a.lane===b.focus&&q.spent<2)score+=.81

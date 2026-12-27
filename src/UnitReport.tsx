@@ -85,7 +85,7 @@ function Results({decks,skipped,watch}:Report&Pick<Props,'watch'>){
         <div className="ur-sub">
           <b>{row.name}</b> · {row.series} · {row.games} 局{row.mirrors?'（其中 '+row.mirrors+' 局镜像对战）':''} · {row.total.n} 次参赛 · {summary(row.total)}
         </div>
-        <p>上手率和出场率均按本构筑的参赛次数计算。每次至少拿到或打出 1 张即计入对应项。持有未用指拿到但整局未打出该卡。展开单卡可看回放。</p>
+        <p>上手率和出场率均按本构筑的参赛次数计算。上手包括刚拿到就弃置的牌，直接从牌库移出的牌不计。持有未用指上手后整局未打出该卡。展开单卡可看回放。</p>
         <p className="ur-note">{row.seeds.size} 个不同种子 · 同种子和镜像样本可能相关。对手、操作与局势都会影响战绩，不能据此判断单卡强弱。</p>
         <div className="ur-row ur-labels">
           <span>战术单位 · 投入</span><span>上手率</span><span>出场率</span><span>持有未用</span><span>出场胜 / 平 / 负</span>
@@ -105,7 +105,7 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
   const playedLane=best?SITES[best.game.steps[best.at].lane]:null
   return <details className="ur-unit" style={{'--ur-tone':HUES[u.color]} as CSSProperties}>
     <summary className="ur-row">
-      <span className="ur-name"><b>{u.name} × {u.copies}</b><small>{code(u.key)} · {u.skill}</small></span>
+      <span className="ur-name"><b>{u.name} × {u.copies}</b><small>{code(u.key)} · {u.effectName}</small></span>
       <span>{fmtRate(seen.n,total)}<small>{ratio(seen.n,total)}</small></span>
       <span>{fmtRate(played.n,total)}<small>{ratio(played.n,total)}</small></span>
       <span>{held.n} 次<small>{u.affordableHeld} 次可打</small></span>
@@ -114,7 +114,8 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
       <ChevronDown size={15}/>
     </summary>
     <div className="ur-info">
-      <p>投入 {u.copies} 张，消耗 {u.cost} 能量。起手拿到 {u.opening} 次（{fmtRate(u.opening,total)}）。累计上手 {u.plays+u.left} 张，打出 {u.plays} 张，结束时仍在手中 {u.left} 张。</p>
+      <p><b>{u.effectName}</b>　{u.effectText}</p>
+      <p>投入 {u.copies} 张，消耗 {u.cost} 能量。起手拿到 {u.opening} 次（{fmtRate(u.opening,total)}）。累计上手 {u.plays+u.left+u.discarded} 张，打出 {u.plays} 张，手牌弃置 {u.discarded} 张，结束时仍在手中 {u.left} 张。</p>
       <div className="ur-outcomes">
         {split.map(([name,s])=><div key={name}><b>{name} · {s.n} 次</b>
           <small>{s.n?summary(s):'暂无记录'}</small>
@@ -128,8 +129,8 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
         </span>
       </button>}
       {unused&&<button className="ur-link" onClick={()=>watch(unused.game,unused.at)}>
-        <Play size={14}/><span>{unused.affordable?'可打未用':'没有可打机会'} · {sideLabel(unused.side)}第 {unused.round} 轮
-          <small>{unused.affordable?'回看最近一局中最后一次能量足够的选择。':'查看持牌时的能量和行动机会。'}</small>
+        <Play size={14}/><span>{unused.affordable?'可打未用':unused.discarded?'上手后弃置':'没有可打机会'} · {sideLabel(unused.side)}第 {unused.round} 轮
+          <small>{unused.affordable?'回看最近一局中最后一次能量足够的选择。':unused.discarded?'此局未获得可打机会，跳到从手牌弃置的那一步。':'查看持牌时的能量和行动机会。'}</small>
         </span>
       </button>}
     </div>

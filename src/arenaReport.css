@@ -77,3 +77,12 @@
   .pa-observation .prism-section{flex-wrap:wrap;gap:4px}
   .pa-units>div{font-size:11px}
 }
+.pa-effects{margin-top:14px;border:1px solid #3c3849;border-radius:12px;padding:14px;background:#191922}
+.pa-effects p{font-size:12px;color:#bcb8cc;line-height:1.55}
+.pa-effects>div{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.25fr 1.25fr;align-items:center;text-align:center;font-size:13px;min-height:34px;border-top:1px solid #34303f;font-variant-numeric:tabular-nums}
+.pa-effects .prism-text{justify-self:center;gap:3px;padding:6px 0;font-size:13px}
+.pa-skills>div{grid-template-columns:minmax(68px,1fr) 1fr 60px 54px;overflow-wrap:anywhere}
+.pa-targets{margin-top:10px;font-size:13px}
+.pa-targets summary{color:#9bdfd3;cursor:pointer;padding:8px 0}
+.pa-targets article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:8px 0;border-top:1px solid #34303f}
+.pa-targets small{display:block;color:#b7b4c6;line-height:1.7;font-size:12px}

@@ -175,7 +175,7 @@ const shifts=[1,37,86,139].slice(0,passes)
 assert(shifts.at(-1)*2<decks.length)
 for(const [pass,offset] of shifts.entries())for(let i=0;i<decks.length;i++){
   const roster=[decks[i],decks[(i+offset)%decks.length]]
-  const schedule=scheduleLeague(roster,{seed:8192+4*(pass*decks.length+i),cycles:4,style:'均衡',trained:false,id:'check'+pass+'-'+i})
+  const schedule=scheduleLeague(roster,{seed:8192+4*(pass*decks.length+i),cycles:4,style:'均衡',trained:false,id:'fxcheck'+pass+'-'+i})
   const samples=[]
   for(const fixture of schedule.fixtures){
     const pair=playFixture(fixture,[],()=>String(entries++))
@@ -233,7 +233,7 @@ const data=units.finish()
 assert.equal(traceCount,steps)
 assert.equal(data.skipped,0)
 assert.equal(data.decks.length,decks.length)
-const sheet=[['构筑编号','作品','构筑','卡号','练习技能','投入','参赛次数','起手出现局数','上手局数','出场局数','持有未用局数','曾可打仍未用局数','未上手局数','上手总张数','打出总张数','结束时持有总张数']]
+const sheet=[['构筑编号','作品','构筑','卡号','练习技能','投入','参赛次数','起手出现局数','上手局数','出场局数','持有未用局数','曾可打仍未用局数','未上手局数','上手总张数','打出总张数','结束时持有总张数','手牌弃置','实战动作']]
 for(const row of data.decks){
   assert.equal(row.total.n,passes*16)
   assert.equal(row.seeds.size,passes*8)
@@ -243,13 +243,13 @@ for(const row of data.decks){
     assert.equal(u.seen.n,u.played.n+u.held.n)
     assert.equal(u.missed.n+u.seen.n,row.total.n)
     assert(u.seen.n>=u.opening&&u.plays>=u.played.n&&u.affordableHeld<=u.held.n)
-    sheet.push([id,row.series,row.name,u.key,u.skill,u.copies,row.total.n,u.opening,u.seen.n,u.played.n,u.held.n,u.affordableHeld,u.missed.n,u.plays+u.left,u.plays,u.left])
+    sheet.push([id,row.series,row.name,u.key,u.skill,u.copies,row.total.n,u.opening,u.seen.n,u.played.n,u.held.n,u.affordableHeld,u.missed.n,u.plays+u.left+u.discarded,u.plays,u.left,u.discarded,u.effectName])
   }
 }
 const message=[
   '组牌与对局整体验证',
   '本地完整卡文版，按主卡号去重，排除 AP。所有数字都来自本次构建。',
-  total+' 种主卡，'+sources.filter(c=>practiceSignal(c)).length+' 种使用正文动作选择练习技能，其余使用类型、参数、关键词或触发。每种只映射一个技能。',
+  total+' 种主卡，'+sources.filter(c=>practiceSignal(c)).length+' 种在基础档案中按正文动作分配练习技能。实战优先按已编译的卡效序列结算，详见卡效实测。',
   '逐卡比对模型拆解与对局映射，并核对了所有入组卡的对局快照技能。',
   db.works.length+' 部作品，'+opened+' 部有可用的 50 张方案。其余作品为 '+(blank.join('、')||'无')+'。',
   plans+' 个自动方案均通过内置亚洲构筑校验，按主卡张数去重后为 '+decks.length+' 套。逐一检查了新旧快照还原。',
@@ -262,7 +262,7 @@ const message=[
   drills+' 局可作最后一步练习，共 '+answers+' 个合法选择，逐一按正式结算函数执行并对照比分和最优净分。相同局面可能重复。',
   '概率采用不放回抽样，零费产能指消耗 1 AP、费用为零、有产能的非事件牌。只要 1 张时，首次未中再搁置重抽的命中概率等于一次看 14 张，已逐套复核。',
   ...(writer?['额外生成 '+games/8+' 份可导入的 8 局记录，见交换先手比分表。单独的 20 局标准与深思体验样本未计入上述统计。']:[]),
-  '表格可按本次导出的构筑编号关联。单卡对局样本按构筑与卡号记录。起手为练习的 5 张，与组牌精算的 7 张分开。双方的每次出场均各计一次。上手局数等于出场与持有未用局数之和。',
+  '表格可按本次导出的构筑编号关联。单卡对局样本按构筑与卡号记录。起手为练习的 5 张，与组牌精算的 7 张分开。双方的每次出场均各计一次。上手局数等于出场与持有未用局数之和，计入手牌弃置，不计牌库直接移出。',
   '本报告检查程序一致性。练习为原创三路规则，对局结果无法预测实体赛事胜率。'
 ].join('\n')
 writeFileSync(join(dir,'单卡对局样本.csv'),'\ufeff'+sheet.map(row=>row.map(quote).join(',')).join('\r\n'))

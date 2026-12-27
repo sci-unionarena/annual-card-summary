@@ -2,6 +2,7 @@ import {
   earned,other,reconstruct,ROLES,ROUNDS,RULE,seats,
   type Force,type Frame,type RecordGame,type Side,type Token,type Triple,type Lane,
 } from './battle.ts'
+import {effectName,effectText,fxKey} from './battleFx.ts'
 
 // Each outcome counts one seat, even when both players brought this list.
 function outcomes(){return {n:0,wins:0,draws:0,losses:0}}
@@ -15,7 +16,7 @@ function count(t:Outcomes,margin:number){
 
 type Sample={game:RecordGame;at:number;round:number;side:Side}
 type Played=Sample&{swing:number}
-type Held=Sample&{affordable:boolean}
+type Held=Sample&{affordable:boolean;discarded:boolean}
 export function tacticalName(t:Token,index:number){
   return (t.color==='全'?'星':t.color)+'·'+ROLES[t.skill]+' '+String(index+1).padStart(2,'0')
 }
@@ -23,7 +24,8 @@ function unit(t:Token,index:number){
   return {
     key:t.key,name:tacticalName(t,index),color:t.color,cost:t.cost,skill:t.skill,copies:t.count,
     opening:0,seen:outcomes(),played:outcomes(),held:outcomes(),missed:outcomes(),affordableHeld:0,
-    plays:0,left:0,best:null as Played|null,unused:null as Held|null,
+    effectName:effectName(t),effectText:effectText(t),
+    plays:0,left:0,discarded:0,best:null as Played|null,unused:null as Held|null,
   }
 }
 export type UnitResult=ReturnType<typeof unit>
@@ -40,7 +42,7 @@ function snapshot(f:Force){
       if(!tags.has(tag))tags.set(tag,[])
       tags.get(tag)!.push(t.key)
     }
-    return [t.key,t.count,t.cost,t.power,t.color,t.skill]
+    return [t.key,t.count,t.cost,t.power,t.color,t.skill,fxKey(t,f.tokens)]
   })
   if(size!==50)throw Error('主卡数量异常')
   const counts=Object.keys(f.recipe).sort().map(k=>[k,f.recipe[k]])
@@ -71,11 +73,19 @@ function addSeat(row:UnitDeck,game:RecordGame,frames:Frame[],side:Side){
   count(row.total,diff)
   row.seeds.add(game.setup.seed)
   const tokens=game.setup.sides[side].tokens
-  const uses=tokens.map(t=>({r:row.units.get(t.key)!,plays:0,remaining:0,last:-1,opportunity:-1}))
+  const uses=tokens.map(t=>({r:row.units.get(t.key)!,plays:0,remaining:0,discarded:0,discardAt:-1,last:-1,opportunity:-1}))
   const opening=frames[0].board.state[side].hand
   for(const token of new Set(opening))uses[token].r.opening++
+  let discards=0
   for(let at=0;at<frames.length;at++){
     const b=frames[at].board,p=b.state[side]
+    // A search or draw can immediately discard its prize. There may be no
+    // frame in which that card is still visible or can legally be played.
+    while(p.discard&&discards<p.discard.length){
+      const use=uses[p.discard[discards++]]
+      use.discarded++
+      use.discardAt=at
+    }
     const deciding=!b.over&&b.turn===side
     if(!deciding&&!b.over)continue
     for(const id of p.hand){
@@ -94,20 +104,22 @@ function addSeat(row:UnitDeck,game:RecordGame,frames:Frame[],side:Side){
       r.best={game,side,at,round:b.round,swing:change}
     }
   }
-  // A card can only leave the hand by being played. Plays plus final hand
-  // therefore counts every drawn copy, including a last-action supply draw.
-  for(const {r,plays,remaining,last,opportunity} of uses){
-    if(!plays&&!remaining){count(r.missed,diff);continue}
+  // Physical copies entering hand end in one of three disjoint places.
+  // Cards moved directly from deck to "out" have never entered the hand.
+  for(const {r,plays,remaining,discarded,discardAt,last,opportunity} of uses){
+    if(!plays&&!remaining&&!discarded){count(r.missed,diff);continue}
     count(r.seen,diff)
     r.plays+=plays
     r.left+=remaining
+    r.discarded+=discarded
     if(plays){count(r.played,diff);continue}
     count(r.held,diff)
     const affordable=opportunity>=0
     if(affordable)r.affordableHeld++
-    const at=affordable?opportunity:last
+    const showDiscard=!affordable&&!remaining&&discardAt>0
+    const at=affordable?opportunity:showDiscard?discardAt:last
     if(!r.unused||(affordable&&!r.unused.affordable)||(r.unused.affordable===affordable&&game.date>r.unused.game.date)){
-      r.unused={game,side,at,round:frames[at].board.round,affordable}
+      r.unused={game,side,at,round:frames[showDiscard?at-1:at].board.round,affordable,discarded:showDiscard}
     }
   }
 }
@@ -157,7 +169,7 @@ export function findUnits(d:UnitDeck,query:string,order:UnitOrder,display:(key:s
   const rows=Array.from(d.units.values()).filter(u=>{
     if(!terms.length)return true
     if(byName)return clean(u.name)===whole
-    const text=clean([u.name,u.key,display(u.key),u.skill].join('/'))
+    const text=clean([u.name,u.key,display(u.key),u.effectName,u.effectText].join('/'))
     return terms.every(t=>text.includes(t))
   })
   const value=(u:UnitResult)=>order==='出场最多'?u.played.n:order==='持有未用最多'?u.held.n:order==='上手最多'?u.seen.n:0

@@ -3,30 +3,33 @@ import {ArrowRight,BookOpenCheck,Check,GraduationCap} from 'lucide-react'
 import {db} from './state.tsx'
 import {displayId} from './cards.ts'
 import {evidenceFor,rawText} from './evidence.ts'
-import {actionKey,describe,instructions,practiceSignal,sameAction,type Board,type Action,type Step,type Setup,type Token} from './battle.ts'
+import {actionKey,describe,practiceSignal,sameAction,type Board,type Action,type Step,type Setup,type Token,type Frame} from './battle.ts'
+import {effectName,effectText} from './battleFx.ts'
+import {EffectTargets,StepEffects} from './BattleEffects.tsx'
 import {lesson,stateKey,type Lesson} from './policy.ts'
 import {reviewStep} from './decisionReview.ts'
 import './playReview.css'
 
 const signed=(n:number)=>n>0?'+'+n:String(n)
 const playedBy={human:'自主出牌',coach:'玩家纠正',hint:'采纳建议',ai:'AI 决定'}
-function Source({token}:{token:Token}){
+function Source({token,setup,board}:{token:Token;setup:Setup;board:Board}){
   const c=db.byId.get(token.key)
   const src=c&&evidenceFor(c),signal=c&&practiceSignal(c)
   const code=c?displayId(c):token.key
   const raw=rawText(src?.detail.effect||c?.effect||'')
   return <details className="dr-source">
-    <summary><BookOpenCheck size={15}/>{code} · {token.skill}的映射依据</summary>
-    <p>当局练习技能　{instructions[token.skill]}</p>
-    {c?<><p>当前卡库　{signal?(signal.skill===token.skill?signal.reason:'当前映射为'+signal.skill+'，历史战绩保留原技能'):'依据类型、关键词、触发或基础参数'}</p>
+    <summary><BookOpenCheck size={15}/>{code} · {effectName(token)}的映射依据</summary>
+    <p>当局结算说明　{effectText(token)}</p>
+    <EffectTargets unit={token} force={setup.sides[board.turn]} owner={board.state[board.turn]}/>
+    {c?<>{!token.fx?.length&&<p>基础技能参考　{signal?.skill===token.skill?signal.reason:'类型、关键词、触发或基础参数'}</p>}
       {src?.body&&<p>时机　{src.body.timings.join('、')||'未标明'}　条件　{src.body.conditions.join('、')||'未提取'}　代价　{src.body.costs.join('、')||'未提取'}</p>}
-      <p>正文　{raw||(src||c.reviewed?'无':'暂无原文')}</p>
-      <small>每张牌只执行一个练习技能。正文、条件和代价供核对，触发栏单独处理。</small>
+      <p>当前卡库正文　{raw||(src||c.reviewed?'无':'暂无原文')}</p>
+      <small>核对时以当局快照为准。卡文动作只采用可识别片段，原文的其他条件和代价供查阅。</small>
     </>:<p>原卡池已移除，保留对局时的技能快照。</p>}
   </details>
 }
-type Props={setup:Setup;board:Board;step:Step;variant?:Action;choose:(a:Action)=>void;index:number}
-export function PlayReview({setup,board,step,variant,choose,index}:Props){
+type Props={setup:Setup;board:Board;step:Step;variant?:Action;choose:(a:Action)=>void;index:number;events?:Frame['effects']}
+export function PlayReview({setup,board,step,variant,choose,index,events}:Props){
   const {log,saved,candidates,actual}=reviewStep(setup,board,step)
   const t=board.turn
   const view=(a:Action)=>describe(setup,t,a)
@@ -44,7 +47,8 @@ export function PlayReview({setup,board,step,variant,choose,index}:Props){
         <p>{log.reason}</p>
         <div className="dr-fact"><b>{playedBy[step.by]}</b> {match?'与推荐一致':view(step)}　能量 {board.state[t].energy} → {actual.energy}　即时净分 {signed(actual.diff)}</div>
         {step.note&&<p>当时的指导　{step.note}</p>}
-        {unit&&<Source token={unit}/>}
+        <StepEffects show={setup.sides[t]} events={events} label="原局这一步的结算"/>
+        {unit&&<Source token={unit} setup={setup} board={board}/>}
       </div>
       <div>
         <div className="dr-line dr-label"><span>候选 · 可点选改走</span><span>策略分</span><span>即时净分</span></div>

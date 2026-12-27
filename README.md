@@ -20,6 +20,8 @@ node scripts/verify-studio.mjs dist/verification 4 --records
 
 询问大模型支持复制牌表和概率到对话，或由用户主动发送到自选的兼容 Chat Completions 接口。密钥仅留在页面内存。真实服务可能产生费用，并需支持所在页面的跨域请求。
 
+完成验证后，可运行 `python -B scripts/prioritize-review.py ../UA-card-text dist/verification`。第一个参数指向完整卡文目录，第二个参数指向同批次战绩表目录。生成的「卡效复核顺序.csv」优先列出已入组且有字段或名称分歧的卡，同组内按入组套数、出场局数排序。出场次数只用于选择复核样本。
+
 ## 快速使用
 
 下载 `dist/index.html`，用最新版 Chrome、Edge、Firefox 或 Safari 打开。直接打开文件时，一些浏览器会限制持久存储。长期使用建议通过固定的本地网址访问，并定期导出完整备份。

@@ -95,6 +95,8 @@ def review(item):
         reasons.append(item["raid"]["nameResolution"]["review"])
     if item["conflicts"]:
         reasons.append("详情与索引不同")
+    if normalize(item["detail"].get("generatedEnergy", "")) in ("【+】", "[+]"):
+        reasons.append("条件产能，基础为零")
     if item.get("localAlternative"):
         reasons.append("繁中跨卡种正文相同，分析改用同号日版")
     if item.get("energyComparison"):
@@ -292,11 +294,14 @@ def discrepancies(items):
         raid=r["raid"]
         e=r.get("energyComparison")
         local=r.get("localAlternative")
-        if not (r["conflicts"] or e or local or (raid and (raid["status"]!="exact" or raid.get("nameResolution")))):
+        conditional = "条件产能，基础为零" in r["review"]
+        if not (r["conflicts"] or e or local or conditional or (raid and (raid["status"]!="exact" or raid.get("nameResolution")))):
             continue
         result.extend(["",r["id"]+"　"+r["series"]+"　"+r["name"]])
         for d in r["conflicts"]:
             result.append("  "+names.get(d["field"],d["field"])+"　"+show(d["expected"])+" → "+show(d["actual"])+"　"+d.get("raw",""))
+        if conditional:
+            result.append("  产能只有加号，基础为零。增加量与适用对象按正文条件判断。")
         if e:
             result.append("  产能采用同号日版　"+e["jp"]+"　繁中标记　"+e["tc"])
         if local:

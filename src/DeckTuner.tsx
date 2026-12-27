@@ -193,6 +193,7 @@ export function DeckTuner({w,p,edit}:{w:Work;p:Plan;edit:Edit}){
             <PrintedText title="触发" facts={evidenceFor(c)?.life} text={rawText(detail?.trigger||c.extraTrigger||'')||c.trigger||'无'}/>
             <RaidPair work={w} plan={p} swap={edit.swap} card={c} deck={d} size={stats.total} groups={groups} pick={g=>{group(g);jump('math')}}/>
             {detail&&<a className="link" target="_blank" rel="noreferrer" href={detail.url.replace('detail_iframe.php','detail.php')}>核对官网原文 ↗</a>}
+            {m.supply?.note&&<p className="energy-source">{m.supply.note}</p>}
             {m.cautions.length>0&&<p>{m.cautions.join(' ')}</p>}
             <CopyComparison qty={qty} cap={max} draw={groups.draw} pick={n=>edit.adjust(c,n)}/>
             <button className="link" onClick={()=>jump('bot',true)}>询问大模型 · 此卡放几张合适？</button>

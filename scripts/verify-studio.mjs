@@ -9,14 +9,14 @@ import {makeCatalog,validate,tally,change} from '../src/cards.ts'
 import {evidenceFor,installEvidence} from '../src/evidence.ts'
 import {sampleWriter} from './sample-games.mjs'
 import {raidRepair} from '../src/raidRepair.ts'
-import {indexWork} from '../src/model.ts'
+import {cardModel,indexWork} from '../src/model.ts'
 import {plansFor} from '../src/engines.ts'
 import {verifyTrace} from '../src/decisionReview.ts'
 import {unitAccumulator} from '../src/unitReport.ts'
 import {lastCardOptions} from '../src/lastCard.ts'
 import {exactDraw,exactPanel,printChance} from '../src/exact.ts'
 import {solveClosing} from '../src/closingDrill.ts'
-import {apply,choices,other,practiceSignal,reconstruct,scores,toForce} from '../src/battle.ts'
+import {apply,choices,mappedSkill,other,practiceSignal,reconstruct,scores,toForce} from '../src/battle.ts'
 import {rememberForce,recoverDeck} from '../src/arenaReport.ts'
 import {scheduleLeague,playFixture,leagueHistory,leagueResults,leagueDeckKey} from '../src/league.ts'
 const dir=process.argv[2]||'dist/verification'
@@ -28,6 +28,7 @@ const total=installEvidence(db,JSON.parse(gunzipSync(Buffer.from(body,'base64'))
 const writer=process.argv.includes('--records')?sampleWriter(db,dir):null
 const sources=db.all.filter(c=>c.kind!=='AP')
 assert.equal(total,sources.length)
+for(const card of sources)assert.equal(cardModel(card).practice.skill,mappedSkill(card),card.id)
 const passes=Number(process.argv[3]||1)
 assert(Number.isInteger(passes)&&passes>=1&&passes<=4)
 const units=unitAccumulator()
@@ -48,6 +49,7 @@ for(const w of db.works){
     const d=p.deck
     assert.deepEqual(validate(db,d,true),[])
     const f=rememberForce(db,d)
+    for(const token of f.tokens)assert.equal(cardModel(db.byId.get(token.key)).practice.skill,token.skill,token.key)
     assert.deepEqual(recoverDeck(db,f).deck.cards,d.cards)
     assert.deepEqual(recoverDeck(db,toForce(db,d,true)).deck.cards,d.cards)
     const counts=tally(db,d)
@@ -195,6 +197,7 @@ const message=[
   '组牌与对局整体验证',
   '本地完整卡文版，按主卡号去重，排除 AP。所有数字都来自本次构建。',
   total+' 种主卡，'+sources.filter(c=>practiceSignal(c)).length+' 种使用正文动作选择练习技能，其余使用类型、参数、关键词或触发。每种只映射一个技能。',
+  '逐卡比对模型拆解与对局映射，并核对了所有入组卡的对局快照技能。',
   db.works.length+' 部作品，'+opened+' 部有可用的 50 张方案。其余作品为 '+(blank.join('、')||'无')+'。',
   plans+' 个自动方案均通过内置亚洲构筑校验，按主卡张数去重后为 '+decks.length+' 套。逐一检查了新旧快照还原。',
   '牌表中共 '+(raidSheet.length-1)+' 处突袭投入，'+raidHits+' 处有其他卡号的低费底座。逐条核对底座范围，以容斥法验证同时上手概率。未投入低费底座的配置中有 '+repairs+' 处提供同色同费可选调整，逐项独立计算。无低费底座不代表无法登场。',

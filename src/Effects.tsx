@@ -53,6 +53,7 @@ export function EffectPanel({card:c}:{card:Card}){
         <dl><Fact label="时机" values={cl.when}/><Fact label="条件" values={cl.requires}/><Fact label="资源变化" values={cl.price}/><Fact label="对象" values={cl.targets}/><Fact label="结果标签" values={cl.outcomes.length?cl.outcomes:['未匹配，按原句核对']}/><Fact label="数值" values={cl.values}/><Fact label="时限" values={cl.limits}/></dl>
       </div>)}
     </details>}
+    {m.supply?.note&&<p className="hint energy-source">{m.supply.note}</p>}
     {m.cautions.length>0&&<p className="eff-warn"><TriangleAlert size={14}/><span>{m.cautions.join(' ')}</span></p>}
     <div className="eff-numbers">
       <div><small>投入</small><b>{c.cost} 费 · {c.ap} AP</b></div>
@@ -81,8 +82,8 @@ function csvCell(v:unknown){
 function writeModels(w:Work,items:Card[],json:boolean){
   const rows=items.map(c=>snapshot(w,c))
   if(json){download(w.name+'-卡效模型.json',JSON.stringify({version:1,series:w.name,cards:rows},null,2),'application/json');return}
-  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','练习技能','练习效果'],
-    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule])]
+  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','产能依据','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','练习技能','练习效果'],
+    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.supply?.note,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule])]
   download(w.name+'-卡效模型.csv','\ufeff'+matrix.map(row=>row.map(v=>csvCell(Array.isArray(v)?v.join(' / '):v)).join(',')).join('\r\n'),'text/csv;charset=utf-8')
 }
 export function Models(){

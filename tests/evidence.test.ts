@@ -140,3 +140,48 @@ test('练习技能使用己方资源或对方受影响动作，忽略引用、�
     assert.equal(practiceSignal(life),undefined)
   }
 })
+
+test('模型拆解与实战共用原对象和正文证据，不能让索引关键词覆盖已识别动作',async()=>{
+  const {db,items,a}=sample()
+  a.detail.effect='抽牌'
+  a.body=fact('抽牌')
+  installEvidence(db,items)
+  const {mappedSkill}=await import('../src/battle.ts')
+  const main=db.all[0]
+  assert.equal(mappedSkill(main),'补给')
+  assert.equal(analyzeEffect(main).practice.skill,'补给')
+  assert.notEqual(mappedSkill({...main}),mappedSkill(main))
+})
+
+test('独立加号为零基础，带颜色的加号只计固定部分，不识别的输入不默认为一',async()=>{
+  const {readEnergy}=await import('../src/energy.ts')
+  for(const icon of ['【+】','[＋]'])assert.deepEqual(readEnergy(icon),{count:0,color:'',variable:true})
+  assert.deepEqual(readEnergy('【緑緑+】'),{count:2,color:'绿',variable:true})
+  assert.deepEqual(readEnergy('【赤3】'),{count:3,color:'红',variable:false})
+  assert.deepEqual(readEnergy('－'),{count:0,color:'',variable:false})
+  for(const icon of ['','+','【+】【緑】','【绿+】?','【蓝5】','【未知】'])assert.equal(readEnergy(icon),null)
+})
+
+test('产能对照必须对应同号日版和印刷图标，整批验证失败不写入卡库',()=>{
+  for(const wrong of [{count:3},{jp:'【紫】'},{color:'绿'},{url:'https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=A/OTHER'}]){
+    const {db,items,b}=sample()
+    b.energyComparison={jp:'【赤】',tc:'【紅紅】',count:1,color:'红',url:b.detail.url,...wrong}
+    assert.throws(()=>installEvidence(db,items),/日版产能/)
+    assert(db.all.every(c=>!evidenceFor(c)))
+  }
+})
+test('导入表格改产能时保留相同正文，卡库单位和导入值分别说明',()=>{
+  const {db,items,b}=sample()
+  b.detail.generatedEnergy='【赤赤】'
+  b.conflicts=[{field:'generatedEnergy',expected:1,actual:2,reason:'mismatch'}]
+  installEvidence(db,items)
+  const regular=db.byId.get(b.id)!
+  assert.equal(regular.gen,2)
+  assert.match(analyzeEffect(regular).supply!.note,/采用基础产能 2 点/)
+  const report=compilePool(db,tableText('卡号,产能\nLAB-1-002,0'))
+  const imported=install(db,report.groups[0]).cards[0]
+  assert.equal(evidenceFor(imported)?.id,b.id)
+  assert.equal(imported.gen,0)
+  assert.match(analyzeEffect(imported).supply!.note,/导入表格指定基础产能 0 点/)
+  assert.equal(regular.gen,2)
+})

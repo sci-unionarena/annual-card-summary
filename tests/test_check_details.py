@@ -98,6 +98,16 @@ class DetailTests(unittest.TestCase):
             if d["field"].startswith("generated"):
                 self.assertEqual(d["raw"], "【赤】")
 
+    def test_standalone_plus_keeps_zero_printed_energy(self):
+        row, detail = fixture()
+        row[8] = 0
+        for value in ("【+】", "[＋]"):
+            self.assertFalse(issues(row, detail | {"generatedEnergy": value}))
+        for value in ("【++】", "【+】【緑】", "【+】?", "+"):
+            self.assertEqual(issues(row, detail | {"generatedEnergy": value}), {"generatedEnergy"})
+        row[8] = 1
+        self.assertEqual(issues(row, detail | {"generatedEnergy": "【+】"}), {"generatedEnergy"})
+
     def test_invalid_icons_and_partial_numeric_text(self):
         row, detail = fixture()
         for field, value in [("generatedEnergy", "【緑緑】?"), ("generatedEnergy", "【NO】"),

@@ -51,9 +51,9 @@ def main():
             return sum(int(x[field]) for x in group.values())
         def terms(part):
             return "、".join((card[part] or {}).get("actions", []))
-        sensitive = bool(card["conflicts"] or (card["raid"] or {}).get("nameResolution") or card.get("energyComparison"))
+        sensitive = bool("条件产能，基础为零" in flags or card["conflicts"] or (card["raid"] or {}).get("nameResolution") or card.get("energyComparison"))
         band = (0 if sensitive else 1) + (0 if group else 2)
-        cause = ("入组且有字段或名称分歧", "入组且待核语境", "未入组且有字段或名称分歧", "未入组且待核语境")[band]
+        cause = ("入组且需核对字段或条件产能", "入组且待核语境", "未入组且需核对字段或条件产能", "未入组且待核语境")[band]
         examples = sorted(group, key=lambda k: (-int(group[k]["出场局数"]), k))
         row = [cause, works[card["work"]], code, card["name"], "、".join(flags),
                len(group), total("投入"), total("参赛次数"), total("上手局数"), total("出场局数"),

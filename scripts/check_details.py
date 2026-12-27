@@ -71,6 +71,10 @@ def generated_energy(value):
     groups = icons(value)
     if not groups:
         return None
+    # A lone plus has no printed base color. It denotes a modifier,
+    # not an unconditional unit, and must never be counted as one.
+    if groups == ["+"]:
+        return "", 0
     units = []
     for icon in groups:
         many = re.fullmatch(r"([红蓝黄绿紫全])([1-3])[+±-]?", icon)

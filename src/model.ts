@@ -2,7 +2,7 @@ import {collectLinks,type LinkGroup} from './synergy.ts'
 import {targetKey,allTargetRules} from './constraints.ts'
 import {displayId,type Card,type Work} from './cards.ts'
 import {mappedSkill,instructions} from './battle.ts'
-import {evidenceFor,textClauses} from './evidence.ts'
+import {energyFor,evidenceFor,textClauses} from './evidence.ts'
 import {norm,semanticSteps,splitTrigger,safeKeywords,type Operation,type SemanticContext} from './semantics.ts'
 export type {Operation} from './semantics.ts'
 
@@ -98,8 +98,7 @@ export function analyzeEffect(card:Card){
   const limits=unique(clauses.flatMap(x=>x.limits))
   const targets=unique(clauses.flatMap(x=>x.targets))
   const cautions:string[]=[]
-  if(native?.review.length)cautions.push('待复核　'+native.review.join('、'))
-  if(official?.conflicts.some(f=>f.field==='generatedEnergy'&&f.actual===card.gen))cautions.push('产能与筛选索引不同，按详情图标计。')
+  if(official?.review.length)cautions.push('待复核　'+official.review.join('、'))
   if(cues.length){
     cautions.push('官网检索词可能出现在正文、条件或触发栏。请点官网原文核对对象与时机。')
     const extras:[RegExp,string][]=[[/弃 1 张/,'弃牌'],[/抽 [12] 张/,'抽牌'],[/激活登场|休息登场/,'展开'],[/牌库顶|牌库底/,'牌库操作'],[/返回手牌/,'返回手牌'],[/BP 下降/,'削弱'],[/从己方场外/,'场外利用']]
@@ -118,9 +117,11 @@ export function analyzeEffect(card:Card){
     else if(card.kind==='角色'&&card.bp>=4000)roles.push('高战力')
     else roles.push('基础')
   }
-  const skill=mappedSkill({...card,keywords:checkedKeywords})
+  // Evidence is keyed by object identity. Use exactly the same card as
+  // the battle snapshot. Imports already normalize keywords at ingestion.
+  const skill=mappedSkill(card)
   return {source,roles,cues,rules:native?[]:allTargetRules(body),names:unique(names),traits:unique(traits),text,keywords:card.keywords,when,conditions,costs,limits,targets,clauses,
-    trigger,operations,review:cautions.length>0,cautions,practice:{skill,rule:instructions[skill]}}
+    supply:energyFor(card),trigger,operations,review:cautions.length>0,cautions,practice:{skill,rule:instructions[skill]}}
 }
 export type EffectModel=ReturnType<typeof analyzeEffect>
 const cache=new WeakMap<Card,EffectModel>()

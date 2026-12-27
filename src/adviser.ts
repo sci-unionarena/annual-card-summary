@@ -33,6 +33,10 @@ export function askContext(db:Catalog,d:Deck,base:Deck,g:Groups,question:string,
     '不放回抽 '+g.draw+' 张。'+(g.retry?'各项独立按未命中时搁置首手再抽一次计算。':'不换牌。')+'零费产能按费用 0、消耗 1 AP 且有产能的非事件牌统计。',
     'A 组 '+group(g.a,g.minA)+'　B 组 '+group(g.b,g.minB)+'。两组选满时要求同时达标。',
     '原方案 '+measure(origin),'当前 '+measure(p),'调整 '+(changes.join('、')||'无'),
+    ...entries.flatMap(({card:c})=>{
+      const info=cardModel(c).supply
+      return info?.note?['产能说明 '+displayId(c)+'　'+info.note]:[]
+    }),
     '当前主卡清单，包含卡号、卡名、类型、数量、上限、颜色、费用、AP、BP、产能、触发与分析标签。',
     ...entries.map(({card:c,qty})=>{
       const raw=evidenceFor(c)?.detail

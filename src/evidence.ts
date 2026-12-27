@@ -1,6 +1,7 @@
 // Optional evidence for the CLI or a locally assembled studio. Keep the public index,
 // offline labels, authoritative fields and user-provided text independent.
 import {clean,type Card,type Catalog} from './cards.ts'
+import {resolveEnergy} from './energy.ts'
 import type {Clause} from './model.ts'
 
 export const fields=['timings','actions','costs','conditions','zones','limitations','keywords'] as const
@@ -19,6 +20,15 @@ export type Evidence={
   conflicts:{field:string;expected:unknown;actual:unknown;reason:string}[]
 }
 const store=new WeakMap<Card,Evidence>()
+const energy=new WeakMap<Evidence,ReturnType<typeof resolveEnergy>>()
+export function energyFor(c:Card){
+  const e=store.get(c)
+  const result=e&&energy.get(e)
+  if(!result)return
+  if(c.sourceId&&result.count!==c.gen)return {...result,count:c.gen,changed:true,
+    note:'导入表格指定基础产能 '+c.gen+' 点，优先于内置卡库的 '+result.count+' 点。'}
+  return result
+}
 export const evidenceFor=(card:Card)=>store.get(card)
 export const rawText=(s:string)=>s.normalize('NFKC').trim()==='-'?'':s
 export const targetCode=(id:string)=>'#'+id
@@ -59,6 +69,7 @@ export function installEvidence(db:Catalog,rows:Evidence[],allowPartial=false){
       })||raid.lowerTargets.some(id=>!eligible.has(id)||db.byId.get(id)!.cost>=c.cost))
         throw Error('突袭底座范围不符　'+r.id)
     }
+    energy.set(r,resolveEnergy(r))
     staged.set(c,r)
   }
   if(!allowPartial&&staged.size!==db.all.filter(c=>c.kind!=='AP').length)
@@ -74,10 +85,7 @@ export function installEvidence(db:Catalog,rows:Evidence[],allowPartial=false){
     c.match+=' '+[r.detail.effect,r.detail.trigger,...terms].map(clean).join(' ')
     // The official filter and icon can disagree. Retain the filter in r.index
     // and use the printed, parseable symbol count in this local snapshot.
-    const fix=r.conflicts.find(f=>f.field==='generatedEnergy'&&f.reason==='mismatch')
-    if(fix&&typeof fix.actual==='number'&&Number.isInteger(fix.actual)&&fix.actual>=0&&fix.actual<=3)
-      c.gen=fix.actual
-    if(r.energyComparison)c.gen=r.energyComparison.count
+    c.gen=energy.get(r)!.count
     if(!c.traits.length&&r.conflicts.some(f=>f.field==='attribute'&&f.actual===true)){
       const tags=r.detail.attribute.split(/\s*[/／]\s*/).map(s=>s.trim())
       if(tags.every(s=>knownTraits.has(s)||/^[0-9A-Za-z]+-[0-9A-Za-z]+$/.test(s)))c.traits=tags

@@ -1,0 +1,3230 @@
+{
+  "main": {
+    "total": 7454,
+    "found": 7454,
+    "missing": 0,
+    "matched": 7386,
+    "mismatched": 68,
+    "categorySkipped": 188
+  },
+  "ap": {
+    "total": 0,
+    "found": 0,
+    "missing": 0,
+    "matched": 0,
+    "mismatched": 0,
+    "categorySkipped": 0
+  },
+  "works": {
+    "AND": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "AOT": {
+      "main": {
+        "total": 187,
+        "found": 187,
+        "missing": 0,
+        "matched": 183,
+        "mismatched": 4,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "ARK": {
+      "main": {
+        "total": 188,
+        "found": 188,
+        "missing": 0,
+        "matched": 187,
+        "mismatched": 1,
+        "categorySkipped": 188
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "BCV": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "BLC": {
+      "main": {
+        "total": 276,
+        "found": 276,
+        "missing": 0,
+        "matched": 276,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "BLK": {
+      "main": {
+        "total": 120,
+        "found": 120,
+        "missing": 0,
+        "matched": 120,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "BTR": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 96,
+        "mismatched": 17,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "CGD": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "CGH": {
+      "main": {
+        "total": 185,
+        "found": 185,
+        "missing": 0,
+        "matched": 185,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "CSM": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "DGM": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "DST": {
+      "main": {
+        "total": 112,
+        "found": 112,
+        "missing": 0,
+        "matched": 112,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "EVA": {
+      "main": {
+        "total": 114,
+        "found": 114,
+        "missing": 0,
+        "matched": 114,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "FMA": {
+      "main": {
+        "total": 114,
+        "found": 114,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 1,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "GIM": {
+      "main": {
+        "total": 151,
+        "found": 151,
+        "missing": 0,
+        "matched": 151,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "GMR": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "GNT": {
+      "main": {
+        "total": 112,
+        "found": 112,
+        "missing": 0,
+        "matched": 112,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "HIQ": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "HTR": {
+      "main": {
+        "total": 189,
+        "found": 189,
+        "missing": 0,
+        "matched": 189,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "ICG": {
+      "main": {
+        "total": 3,
+        "found": 3,
+        "missing": 0,
+        "matched": 3,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "IMC": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "IMS": {
+      "main": {
+        "total": 236,
+        "found": 236,
+        "missing": 0,
+        "matched": 234,
+        "mismatched": 2,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "IYS": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "JJK": {
+      "main": {
+        "total": 193,
+        "found": 193,
+        "missing": 0,
+        "matched": 193,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KGD": {
+      "main": {
+        "total": 114,
+        "found": 114,
+        "missing": 0,
+        "matched": 114,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KGR": {
+      "main": {
+        "total": 83,
+        "found": 83,
+        "missing": 0,
+        "matched": 83,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KIN": {
+      "main": {
+        "total": 81,
+        "found": 81,
+        "missing": 0,
+        "matched": 81,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KJ8": {
+      "main": {
+        "total": 81,
+        "found": 81,
+        "missing": 0,
+        "matched": 81,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KJN": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KMR": {
+      "main": {
+        "total": 218,
+        "found": 218,
+        "missing": 0,
+        "matched": 218,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "KMY": {
+      "main": {
+        "total": 196,
+        "found": 196,
+        "missing": 0,
+        "matched": 196,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MCR": {
+      "main": {
+        "total": 191,
+        "found": 191,
+        "missing": 0,
+        "matched": 191,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MGS": {
+      "main": {
+        "total": 187,
+        "found": 187,
+        "missing": 0,
+        "matched": 186,
+        "mismatched": 1,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MHA": {
+      "main": {
+        "total": 196,
+        "found": 196,
+        "missing": 0,
+        "matched": 196,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MKR": {
+      "main": {
+        "total": 3,
+        "found": 3,
+        "missing": 0,
+        "matched": 2,
+        "mismatched": 1,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MMM": {
+      "main": {
+        "total": 187,
+        "found": 187,
+        "missing": 0,
+        "matched": 187,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MSS": {
+      "main": {
+        "total": 85,
+        "found": 85,
+        "missing": 0,
+        "matched": 85,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "MST": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "NGR": {
+      "main": {
+        "total": 83,
+        "found": 83,
+        "missing": 0,
+        "matched": 77,
+        "mismatched": 6,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "NIK": {
+      "main": {
+        "total": 168,
+        "found": 168,
+        "missing": 0,
+        "matched": 168,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "OPM": {
+      "main": {
+        "total": 116,
+        "found": 116,
+        "missing": 0,
+        "matched": 116,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "REZ": {
+      "main": {
+        "total": 187,
+        "found": 187,
+        "missing": 0,
+        "matched": 158,
+        "mismatched": 29,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "RLY": {
+      "main": {
+        "total": 82,
+        "found": 82,
+        "missing": 0,
+        "matched": 82,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "RNK": {
+      "main": {
+        "total": 114,
+        "found": 114,
+        "missing": 0,
+        "matched": 111,
+        "mismatched": 3,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SAO": {
+      "main": {
+        "total": 184,
+        "found": 184,
+        "missing": 0,
+        "matched": 184,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SHY": {
+      "main": {
+        "total": 83,
+        "found": 83,
+        "missing": 0,
+        "matched": 83,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SLG": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SMD": {
+      "main": {
+        "total": 81,
+        "found": 81,
+        "missing": 0,
+        "matched": 81,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SNF": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "STG": {
+      "main": {
+        "total": 80,
+        "found": 80,
+        "missing": 0,
+        "matched": 80,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "SYN": {
+      "main": {
+        "total": 112,
+        "found": 112,
+        "missing": 0,
+        "matched": 109,
+        "mismatched": 3,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TKG": {
+      "main": {
+        "total": 117,
+        "found": 117,
+        "missing": 0,
+        "matched": 117,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TKN": {
+      "main": {
+        "total": 109,
+        "found": 109,
+        "missing": 0,
+        "matched": 109,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TLR": {
+      "main": {
+        "total": 83,
+        "found": 83,
+        "missing": 0,
+        "matched": 83,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TOA": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TRK": {
+      "main": {
+        "total": 112,
+        "found": 112,
+        "missing": 0,
+        "matched": 112,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TSK": {
+      "main": {
+        "total": 185,
+        "found": 185,
+        "missing": 0,
+        "matched": 185,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "TTG": {
+      "main": {
+        "total": 81,
+        "found": 81,
+        "missing": 0,
+        "matched": 81,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "UPD": {
+      "main": {
+        "total": 113,
+        "found": 113,
+        "missing": 0,
+        "matched": 113,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "WBK": {
+      "main": {
+        "total": 81,
+        "found": 81,
+        "missing": 0,
+        "matched": 81,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    },
+    "YYH": {
+      "main": {
+        "total": 116,
+        "found": 116,
+        "missing": 0,
+        "matched": 116,
+        "mismatched": 0,
+        "categorySkipped": 0
+      },
+      "ap": {
+        "total": 0,
+        "found": 0,
+        "missing": 0,
+        "matched": 0,
+        "mismatched": 0,
+        "categorySkipped": 0
+      }
+    }
+  },
+  "missing": [],
+  "differences": [
+    {
+      "id": "AOT-1-035",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【緑緑】"
+    },
+    {
+      "id": "AOT-2-048",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "AOT-2-049",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "AOT-2-061",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "ARK-2-022",
+      "field": "generatedEnergy",
+      "expected": 2,
+      "actual": 1,
+      "reason": "mismatch",
+      "raw": "【藍】"
+    },
+    {
+      "id": "BTR-1-028",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-029",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-030",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-031",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-032",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-033",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-062",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-063",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-064",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-065",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-066",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-067",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-096",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-097",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-098",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-099",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "BTR-1-100",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "FMA-1-044",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "IMS-2-009",
+      "field": "generatedEnergy",
+      "expected": 2,
+      "actual": 1,
+      "reason": "mismatch",
+      "raw": "【黃】"
+    },
+    {
+      "id": "IMS-P-002",
+      "field": "attribute",
+      "expected": false,
+      "actual": true,
+      "reason": "mismatch"
+    },
+    {
+      "id": "MGS-1-091",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "MKR-1-059",
+      "field": "attribute",
+      "expected": false,
+      "actual": true,
+      "reason": "mismatch"
+    },
+    {
+      "id": "NGR-1-035",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "NGR-1-036",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "NGR-1-037",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "NGR-1-038",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "NGR-1-039",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "NGR-1-040",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-029",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-030",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-031",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-032",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-033",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-041",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-047",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-050",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-054",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-057",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-059",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【藍藍】"
+    },
+    {
+      "id": "REZ-1-061",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-062",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-063",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-064",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-065",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-066",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-070",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-079",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-080",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-088",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-089",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-094",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【紫紫】"
+    },
+    {
+      "id": "REZ-1-095",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-096",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-097",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-098",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-099",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-100",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "RNK-1-106",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "RNK-1-112",
+      "field": "generatedColor",
+      "expected": "紫",
+      "actual": "蓝",
+      "reason": "mismatch",
+      "raw": "【藍】"
+    },
+    {
+      "id": "RNK-1-113",
+      "field": "generatedColor",
+      "expected": "紫",
+      "actual": "蓝",
+      "reason": "mismatch",
+      "raw": "【藍】"
+    },
+    {
+      "id": "SYN-1-020",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【黄黄】"
+    },
+    {
+      "id": "SYN-1-022",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【黄黄】"
+    },
+    {
+      "id": "SYN-1-023",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 2,
+      "reason": "mismatch",
+      "raw": "【黄黄】"
+    }
+  ],
+  "languages": {
+    "jp": 4304,
+    "tc": 3150
+  },
+  "byField": {
+    "attribute": 2,
+    "generatedColor": 2,
+    "generatedEnergy": 64
+  },
+  "text": {
+    "total": {
+      "total": 7454,
+      "references": 5701,
+      "reference_targets": 62669,
+      "fetched": 7454,
+      "jp": 4308,
+      "effect_only": 2018,
+      "with_text": 7428,
+      "to_review": 4986,
+      "parsed": 7428,
+      "conflicts": 68,
+      "body": 6916,
+      "body_tagged": 6916,
+      "body_actions": 6464,
+      "spans": 66324,
+      "numbers": 13501,
+      "both": 4898,
+      "trigger": 5410,
+      "trigger_tagged": 5410,
+      "trigger_actions": 5410,
+      "raid": 806,
+      "raid_exact": 806,
+      "trigger_only": 512,
+      "neither": 26,
+      "tc": 3146,
+      "raid_jp_resolution": 7,
+      "energy_jp": 18,
+      "raid_local_name_check": 1,
+      "duplicate_jp": 4,
+      "missing": 0
+    },
+    "works": {
+      "AND": {
+        "total": 80,
+        "references": 47,
+        "reference_targets": 688,
+        "fetched": 80,
+        "jp": 80,
+        "effect_only": 24,
+        "with_text": 80,
+        "to_review": 47,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 72,
+        "body_tagged": 72,
+        "body_actions": 59,
+        "spans": 594,
+        "numbers": 126,
+        "both": 48,
+        "trigger": 56,
+        "trigger_tagged": 56,
+        "trigger_actions": 56,
+        "raid": 9,
+        "raid_exact": 9,
+        "trigger_only": 8
+      },
+      "AOT": {
+        "total": 187,
+        "references": 148,
+        "reference_targets": 2472,
+        "fetched": 187,
+        "jp": 114,
+        "trigger_only": 17,
+        "with_text": 186,
+        "to_review": 129,
+        "parsed": 186,
+        "conflicts": 4,
+        "trigger": 138,
+        "trigger_tagged": 138,
+        "trigger_actions": 138,
+        "spans": 1713,
+        "numbers": 358,
+        "both": 121,
+        "body": 169,
+        "body_tagged": 169,
+        "body_actions": 161,
+        "effect_only": 48,
+        "raid": 27,
+        "raid_exact": 27,
+        "neither": 1,
+        "tc": 73,
+        "raid_jp_resolution": 1
+      },
+      "ARK": {
+        "total": 188,
+        "references": 85,
+        "reference_targets": 920,
+        "fetched": 188,
+        "jp": 115,
+        "both": 133,
+        "with_text": 187,
+        "to_review": 124,
+        "parsed": 187,
+        "conflicts": 1,
+        "body": 174,
+        "body_tagged": 174,
+        "body_actions": 160,
+        "spans": 1683,
+        "numbers": 385,
+        "trigger": 146,
+        "trigger_tagged": 146,
+        "trigger_actions": 146,
+        "effect_only": 41,
+        "trigger_only": 13,
+        "raid": 19,
+        "raid_exact": 19,
+        "neither": 1,
+        "tc": 73,
+        "energy_jp": 1
+      },
+      "BCV": {
+        "total": 113,
+        "references": 66,
+        "reference_targets": 1310,
+        "fetched": 113,
+        "jp": 113,
+        "effect_only": 38,
+        "with_text": 112,
+        "to_review": 73,
+        "parsed": 112,
+        "conflicts": 0,
+        "body": 101,
+        "body_tagged": 101,
+        "body_actions": 95,
+        "spans": 952,
+        "numbers": 187,
+        "trigger_only": 11,
+        "trigger": 74,
+        "trigger_tagged": 74,
+        "trigger_actions": 74,
+        "both": 63,
+        "raid": 11,
+        "raid_exact": 11,
+        "neither": 1
+      },
+      "BLC": {
+        "total": 276,
+        "references": 194,
+        "reference_targets": 2923,
+        "fetched": 276,
+        "jp": 193,
+        "effect_only": 72,
+        "with_text": 275,
+        "to_review": 171,
+        "parsed": 275,
+        "conflicts": 0,
+        "body": 255,
+        "body_tagged": 255,
+        "body_actions": 238,
+        "spans": 2425,
+        "numbers": 504,
+        "trigger_only": 20,
+        "trigger": 203,
+        "trigger_tagged": 203,
+        "trigger_actions": 203,
+        "both": 183,
+        "raid": 24,
+        "raid_exact": 24,
+        "neither": 1,
+        "tc": 83
+      },
+      "BLK": {
+        "total": 120,
+        "references": 82,
+        "reference_targets": 837,
+        "fetched": 120,
+        "jp": 120,
+        "trigger_only": 6,
+        "with_text": 119,
+        "to_review": 77,
+        "parsed": 119,
+        "conflicts": 0,
+        "trigger": 82,
+        "trigger_tagged": 82,
+        "trigger_actions": 82,
+        "spans": 1209,
+        "numbers": 202,
+        "effect_only": 37,
+        "body": 113,
+        "body_tagged": 113,
+        "body_actions": 104,
+        "both": 76,
+        "raid": 14,
+        "raid_exact": 14,
+        "neither": 1
+      },
+      "BTR": {
+        "total": 113,
+        "references": 79,
+        "reference_targets": 534,
+        "fetched": 113,
+        "jp": 113,
+        "effect_only": 40,
+        "with_text": 112,
+        "to_review": 75,
+        "parsed": 112,
+        "conflicts": 17,
+        "body": 107,
+        "body_tagged": 107,
+        "body_actions": 101,
+        "spans": 924,
+        "numbers": 190,
+        "both": 67,
+        "trigger": 72,
+        "trigger_tagged": 72,
+        "trigger_actions": 72,
+        "raid": 10,
+        "raid_exact": 10,
+        "trigger_only": 5,
+        "neither": 1
+      },
+      "CGD": {
+        "total": 80,
+        "references": 82,
+        "reference_targets": 493,
+        "fetched": 80,
+        "jp": 80,
+        "effect_only": 19,
+        "with_text": 80,
+        "to_review": 54,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 74,
+        "body_tagged": 74,
+        "body_actions": 69,
+        "spans": 795,
+        "numbers": 149,
+        "both": 55,
+        "trigger": 61,
+        "trigger_tagged": 61,
+        "trigger_actions": 61,
+        "trigger_only": 6,
+        "raid": 15,
+        "raid_exact": 15
+      },
+      "CGH": {
+        "total": 185,
+        "references": 133,
+        "reference_targets": 1362,
+        "fetched": 185,
+        "jp": 185,
+        "effect_only": 64,
+        "with_text": 184,
+        "to_review": 94,
+        "parsed": 184,
+        "conflicts": 0,
+        "body": 168,
+        "body_tagged": 168,
+        "body_actions": 156,
+        "spans": 1350,
+        "numbers": 280,
+        "trigger_only": 16,
+        "trigger": 120,
+        "trigger_tagged": 120,
+        "trigger_actions": 120,
+        "both": 104,
+        "raid": 30,
+        "raid_exact": 30,
+        "neither": 1
+      },
+      "CSM": {
+        "total": 80,
+        "references": 84,
+        "reference_targets": 591,
+        "fetched": 80,
+        "tc": 80,
+        "both": 57,
+        "with_text": 80,
+        "to_review": 55,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 73,
+        "spans": 771,
+        "numbers": 148,
+        "trigger": 62,
+        "trigger_tagged": 62,
+        "trigger_actions": 62,
+        "effect_only": 18,
+        "raid": 9,
+        "raid_exact": 9,
+        "trigger_only": 5
+      },
+      "DGM": {
+        "total": 80,
+        "references": 116,
+        "reference_targets": 1236,
+        "fetched": 80,
+        "tc": 80,
+        "both": 62,
+        "with_text": 80,
+        "to_review": 64,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 76,
+        "body_tagged": 76,
+        "body_actions": 74,
+        "spans": 906,
+        "numbers": 185,
+        "trigger": 66,
+        "trigger_tagged": 66,
+        "trigger_actions": 66,
+        "trigger_only": 4,
+        "raid": 9,
+        "raid_exact": 9,
+        "effect_only": 14
+      },
+      "DST": {
+        "total": 112,
+        "references": 91,
+        "reference_targets": 647,
+        "fetched": 112,
+        "jp": 112,
+        "both": 68,
+        "with_text": 111,
+        "to_review": 72,
+        "parsed": 111,
+        "conflicts": 0,
+        "body": 103,
+        "body_tagged": 103,
+        "body_actions": 96,
+        "spans": 1037,
+        "numbers": 200,
+        "trigger": 76,
+        "trigger_tagged": 76,
+        "trigger_actions": 76,
+        "effect_only": 35,
+        "trigger_only": 8,
+        "raid": 11,
+        "raid_exact": 11,
+        "neither": 1
+      },
+      "EVA": {
+        "total": 114,
+        "references": 63,
+        "reference_targets": 557,
+        "fetched": 114,
+        "tc": 113,
+        "effect_only": 36,
+        "with_text": 114,
+        "to_review": 84,
+        "parsed": 114,
+        "conflicts": 0,
+        "body": 108,
+        "body_tagged": 108,
+        "body_actions": 102,
+        "spans": 1034,
+        "numbers": 202,
+        "both": 72,
+        "trigger": 78,
+        "trigger_tagged": 78,
+        "trigger_actions": 78,
+        "trigger_only": 6,
+        "raid": 15,
+        "raid_exact": 15,
+        "jp": 1
+      },
+      "FMA": {
+        "total": 114,
+        "references": 69,
+        "reference_targets": 410,
+        "fetched": 114,
+        "tc": 113,
+        "both": 73,
+        "with_text": 114,
+        "to_review": 75,
+        "parsed": 114,
+        "conflicts": 1,
+        "body": 102,
+        "body_tagged": 102,
+        "body_actions": 97,
+        "spans": 988,
+        "numbers": 204,
+        "trigger": 85,
+        "trigger_tagged": 85,
+        "trigger_actions": 85,
+        "effect_only": 29,
+        "trigger_only": 12,
+        "raid": 12,
+        "raid_exact": 12,
+        "energy_jp": 1,
+        "raid_jp_resolution": 1,
+        "jp": 1
+      },
+      "GIM": {
+        "total": 151,
+        "references": 136,
+        "reference_targets": 1386,
+        "fetched": 151,
+        "jp": 81,
+        "effect_only": 42,
+        "with_text": 151,
+        "to_review": 97,
+        "parsed": 151,
+        "conflicts": 0,
+        "body": 141,
+        "body_tagged": 141,
+        "body_actions": 134,
+        "spans": 1251,
+        "numbers": 281,
+        "trigger_only": 10,
+        "trigger": 109,
+        "trigger_tagged": 109,
+        "trigger_actions": 109,
+        "both": 99,
+        "raid": 13,
+        "raid_exact": 13,
+        "tc": 70,
+        "raid_jp_resolution": 1
+      },
+      "GMR": {
+        "total": 80,
+        "references": 63,
+        "reference_targets": 643,
+        "fetched": 80,
+        "jp": 80,
+        "effect_only": 23,
+        "with_text": 80,
+        "to_review": 49,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 71,
+        "spans": 709,
+        "numbers": 139,
+        "both": 52,
+        "trigger": 57,
+        "trigger_tagged": 57,
+        "trigger_actions": 57,
+        "raid": 9,
+        "raid_exact": 9,
+        "trigger_only": 5
+      },
+      "GNT": {
+        "total": 112,
+        "references": 75,
+        "reference_targets": 572,
+        "fetched": 112,
+        "jp": 112,
+        "trigger_only": 10,
+        "with_text": 111,
+        "to_review": 59,
+        "parsed": 111,
+        "conflicts": 0,
+        "trigger": 73,
+        "trigger_tagged": 73,
+        "trigger_actions": 73,
+        "spans": 839,
+        "numbers": 186,
+        "both": 63,
+        "body": 101,
+        "body_tagged": 101,
+        "body_actions": 93,
+        "raid": 11,
+        "raid_exact": 11,
+        "effect_only": 38,
+        "neither": 1
+      },
+      "HIQ": {
+        "total": 113,
+        "references": 42,
+        "reference_targets": 518,
+        "fetched": 113,
+        "jp": 113,
+        "both": 71,
+        "with_text": 112,
+        "to_review": 66,
+        "parsed": 112,
+        "conflicts": 0,
+        "body": 103,
+        "body_tagged": 103,
+        "body_actions": 95,
+        "spans": 840,
+        "numbers": 182,
+        "trigger": 80,
+        "trigger_tagged": 80,
+        "trigger_actions": 80,
+        "trigger_only": 9,
+        "effect_only": 32,
+        "raid": 10,
+        "raid_exact": 10,
+        "neither": 1
+      },
+      "HTR": {
+        "total": 189,
+        "references": 118,
+        "reference_targets": 1179,
+        "fetched": 189,
+        "jp": 189,
+        "effect_only": 65,
+        "with_text": 188,
+        "to_review": 116,
+        "parsed": 188,
+        "conflicts": 0,
+        "body": 178,
+        "body_tagged": 178,
+        "body_actions": 165,
+        "spans": 1465,
+        "numbers": 285,
+        "both": 113,
+        "trigger": 123,
+        "trigger_tagged": 123,
+        "trigger_actions": 123,
+        "trigger_only": 10,
+        "raid": 12,
+        "raid_exact": 12,
+        "neither": 1
+      },
+      "ICG": {
+        "total": 3,
+        "references": 2,
+        "reference_targets": 0,
+        "fetched": 3,
+        "jp": 3,
+        "effect_only": 1,
+        "with_text": 3,
+        "to_review": 3,
+        "parsed": 3,
+        "conflicts": 0,
+        "body": 3,
+        "body_tagged": 3,
+        "body_actions": 3,
+        "spans": 18,
+        "numbers": 4,
+        "both": 2,
+        "trigger": 2,
+        "trigger_tagged": 2,
+        "trigger_actions": 2
+      },
+      "IMC": {
+        "total": 113,
+        "references": 105,
+        "reference_targets": 1385,
+        "fetched": 113,
+        "tc": 113,
+        "effect_only": 27,
+        "with_text": 113,
+        "to_review": 82,
+        "parsed": 113,
+        "conflicts": 0,
+        "body": 108,
+        "body_tagged": 108,
+        "body_actions": 105,
+        "spans": 1103,
+        "numbers": 249,
+        "both": 81,
+        "trigger": 86,
+        "trigger_tagged": 86,
+        "trigger_actions": 86,
+        "trigger_only": 5,
+        "raid": 14,
+        "raid_exact": 14
+      },
+      "IMS": {
+        "total": 236,
+        "references": 190,
+        "reference_targets": 3142,
+        "fetched": 236,
+        "tc": 232,
+        "effect_only": 61,
+        "with_text": 235,
+        "to_review": 149,
+        "parsed": 235,
+        "conflicts": 2,
+        "body": 220,
+        "body_tagged": 220,
+        "body_actions": 207,
+        "spans": 2057,
+        "numbers": 402,
+        "trigger_only": 15,
+        "trigger": 174,
+        "trigger_tagged": 174,
+        "trigger_actions": 174,
+        "both": 159,
+        "raid": 40,
+        "raid_exact": 40,
+        "neither": 1,
+        "jp": 4
+      },
+      "IYS": {
+        "total": 80,
+        "references": 60,
+        "reference_targets": 356,
+        "fetched": 80,
+        "tc": 80,
+        "both": 55,
+        "with_text": 80,
+        "to_review": 53,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 69,
+        "spans": 711,
+        "numbers": 139,
+        "trigger": 60,
+        "trigger_tagged": 60,
+        "trigger_actions": 60,
+        "trigger_only": 5,
+        "effect_only": 20,
+        "raid": 6,
+        "raid_exact": 6
+      },
+      "JJK": {
+        "total": 193,
+        "references": 179,
+        "reference_targets": 1236,
+        "fetched": 193,
+        "jp": 193,
+        "effect_only": 61,
+        "with_text": 192,
+        "to_review": 113,
+        "parsed": 192,
+        "conflicts": 0,
+        "body": 174,
+        "body_tagged": 174,
+        "body_actions": 163,
+        "spans": 1589,
+        "numbers": 321,
+        "both": 113,
+        "trigger": 131,
+        "trigger_tagged": 131,
+        "trigger_actions": 131,
+        "trigger_only": 18,
+        "raid": 18,
+        "raid_exact": 18,
+        "neither": 1
+      },
+      "KGD": {
+        "total": 114,
+        "references": 94,
+        "reference_targets": 902,
+        "fetched": 114,
+        "tc": 113,
+        "both": 85,
+        "with_text": 114,
+        "to_review": 90,
+        "parsed": 114,
+        "conflicts": 0,
+        "body": 109,
+        "body_tagged": 109,
+        "body_actions": 101,
+        "spans": 1063,
+        "numbers": 214,
+        "trigger": 90,
+        "trigger_tagged": 90,
+        "trigger_actions": 90,
+        "trigger_only": 5,
+        "effect_only": 24,
+        "raid": 10,
+        "raid_exact": 10,
+        "jp": 1
+      },
+      "KGR": {
+        "total": 83,
+        "references": 86,
+        "reference_targets": 579,
+        "fetched": 83,
+        "tc": 82,
+        "both": 57,
+        "with_text": 83,
+        "to_review": 63,
+        "parsed": 83,
+        "conflicts": 0,
+        "body": 78,
+        "body_tagged": 78,
+        "body_actions": 76,
+        "spans": 829,
+        "numbers": 165,
+        "trigger": 62,
+        "trigger_tagged": 62,
+        "trigger_actions": 62,
+        "effect_only": 21,
+        "raid": 6,
+        "raid_exact": 6,
+        "trigger_only": 5,
+        "jp": 1
+      },
+      "KIN": {
+        "total": 81,
+        "references": 63,
+        "reference_targets": 658,
+        "fetched": 81,
+        "tc": 80,
+        "both": 50,
+        "with_text": 81,
+        "to_review": 59,
+        "parsed": 81,
+        "conflicts": 0,
+        "body": 73,
+        "body_tagged": 73,
+        "body_actions": 63,
+        "spans": 747,
+        "numbers": 164,
+        "trigger": 58,
+        "trigger_tagged": 58,
+        "trigger_actions": 58,
+        "effect_only": 23,
+        "trigger_only": 8,
+        "raid": 8,
+        "raid_exact": 8,
+        "jp": 1
+      },
+      "KJ8": {
+        "total": 81,
+        "references": 35,
+        "reference_targets": 220,
+        "fetched": 81,
+        "jp": 81,
+        "trigger_only": 8,
+        "with_text": 81,
+        "to_review": 45,
+        "parsed": 81,
+        "conflicts": 0,
+        "trigger": 61,
+        "trigger_tagged": 61,
+        "trigger_actions": 61,
+        "spans": 618,
+        "numbers": 144,
+        "effect_only": 20,
+        "body": 73,
+        "body_tagged": 73,
+        "body_actions": 62,
+        "both": 53,
+        "raid": 7,
+        "raid_exact": 7
+      },
+      "KJN": {
+        "total": 80,
+        "references": 72,
+        "reference_targets": 718,
+        "fetched": 80,
+        "tc": 80,
+        "both": 55,
+        "with_text": 80,
+        "to_review": 59,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 74,
+        "spans": 827,
+        "numbers": 160,
+        "trigger": 60,
+        "trigger_tagged": 60,
+        "trigger_actions": 60,
+        "effect_only": 20,
+        "raid": 8,
+        "raid_exact": 8,
+        "trigger_only": 5
+      },
+      "KMR": {
+        "total": 218,
+        "references": 257,
+        "reference_targets": 1457,
+        "fetched": 218,
+        "jp": 118,
+        "both": 157,
+        "with_text": 217,
+        "to_review": 177,
+        "parsed": 217,
+        "conflicts": 0,
+        "body": 205,
+        "body_tagged": 205,
+        "body_actions": 195,
+        "spans": 2374,
+        "numbers": 427,
+        "trigger": 169,
+        "trigger_tagged": 169,
+        "trigger_actions": 169,
+        "raid": 29,
+        "raid_exact": 29,
+        "trigger_only": 12,
+        "effect_only": 48,
+        "neither": 1,
+        "tc": 100,
+        "raid_jp_resolution": 2
+      },
+      "KMY": {
+        "total": 196,
+        "references": 186,
+        "reference_targets": 1876,
+        "fetched": 196,
+        "jp": 196,
+        "both": 122,
+        "with_text": 195,
+        "to_review": 116,
+        "parsed": 195,
+        "conflicts": 0,
+        "body": 184,
+        "body_tagged": 184,
+        "body_actions": 173,
+        "spans": 1595,
+        "numbers": 325,
+        "trigger": 133,
+        "trigger_tagged": 133,
+        "trigger_actions": 133,
+        "effect_only": 62,
+        "trigger_only": 11,
+        "raid": 17,
+        "raid_exact": 17,
+        "raid_local_name_check": 1,
+        "neither": 1
+      },
+      "MCR": {
+        "total": 191,
+        "references": 202,
+        "reference_targets": 2014,
+        "fetched": 191,
+        "jp": 114,
+        "effect_only": 45,
+        "with_text": 191,
+        "to_review": 150,
+        "parsed": 191,
+        "conflicts": 0,
+        "body": 178,
+        "body_tagged": 178,
+        "body_actions": 173,
+        "spans": 1989,
+        "numbers": 389,
+        "trigger_only": 13,
+        "trigger": 146,
+        "trigger_tagged": 146,
+        "trigger_actions": 146,
+        "both": 133,
+        "raid": 28,
+        "raid_exact": 28,
+        "tc": 77
+      },
+      "MGS": {
+        "total": 187,
+        "references": 157,
+        "reference_targets": 1700,
+        "fetched": 187,
+        "tc": 186,
+        "effect_only": 43,
+        "with_text": 187,
+        "to_review": 135,
+        "parsed": 187,
+        "conflicts": 1,
+        "body": 178,
+        "body_tagged": 178,
+        "body_actions": 169,
+        "spans": 1872,
+        "numbers": 373,
+        "both": 135,
+        "trigger": 144,
+        "trigger_tagged": 144,
+        "trigger_actions": 144,
+        "trigger_only": 9,
+        "raid": 18,
+        "raid_exact": 18,
+        "energy_jp": 1,
+        "raid_jp_resolution": 1,
+        "jp": 1
+      },
+      "MHA": {
+        "total": 196,
+        "references": 126,
+        "reference_targets": 1283,
+        "fetched": 196,
+        "jp": 196,
+        "both": 120,
+        "with_text": 195,
+        "to_review": 130,
+        "parsed": 195,
+        "conflicts": 0,
+        "body": 182,
+        "body_tagged": 182,
+        "body_actions": 166,
+        "spans": 1754,
+        "numbers": 356,
+        "trigger": 133,
+        "trigger_tagged": 133,
+        "trigger_actions": 133,
+        "effect_only": 62,
+        "trigger_only": 13,
+        "raid": 19,
+        "raid_exact": 19,
+        "neither": 1
+      },
+      "MKR": {
+        "total": 3,
+        "references": 4,
+        "reference_targets": 2,
+        "fetched": 3,
+        "jp": 3,
+        "effect_only": 1,
+        "with_text": 3,
+        "to_review": 3,
+        "parsed": 3,
+        "conflicts": 1,
+        "body": 3,
+        "body_tagged": 3,
+        "body_actions": 3,
+        "spans": 38,
+        "numbers": 6,
+        "both": 2,
+        "trigger": 2,
+        "trigger_tagged": 2,
+        "trigger_actions": 2,
+        "raid": 1,
+        "raid_exact": 1
+      },
+      "MMM": {
+        "total": 187,
+        "references": 157,
+        "reference_targets": 4730,
+        "fetched": 187,
+        "jp": 114,
+        "both": 127,
+        "with_text": 186,
+        "to_review": 124,
+        "parsed": 186,
+        "conflicts": 0,
+        "body": 172,
+        "body_tagged": 172,
+        "body_actions": 161,
+        "spans": 1655,
+        "numbers": 344,
+        "trigger": 141,
+        "trigger_tagged": 141,
+        "trigger_actions": 141,
+        "raid": 19,
+        "raid_exact": 19,
+        "effect_only": 45,
+        "trigger_only": 14,
+        "neither": 1,
+        "tc": 73
+      },
+      "MSS": {
+        "total": 85,
+        "references": 116,
+        "reference_targets": 1566,
+        "fetched": 85,
+        "tc": 81,
+        "effect_only": 21,
+        "with_text": 85,
+        "to_review": 69,
+        "parsed": 85,
+        "conflicts": 0,
+        "body": 81,
+        "body_tagged": 81,
+        "body_actions": 77,
+        "spans": 838,
+        "numbers": 151,
+        "both": 60,
+        "trigger": 64,
+        "trigger_tagged": 64,
+        "trigger_actions": 64,
+        "raid": 7,
+        "raid_exact": 7,
+        "trigger_only": 4,
+        "jp": 4
+      },
+      "MST": {
+        "total": 80,
+        "references": 67,
+        "reference_targets": 566,
+        "fetched": 80,
+        "tc": 80,
+        "trigger_only": 6,
+        "with_text": 80,
+        "to_review": 57,
+        "parsed": 80,
+        "conflicts": 0,
+        "trigger": 58,
+        "trigger_tagged": 58,
+        "trigger_actions": 58,
+        "spans": 736,
+        "numbers": 157,
+        "both": 52,
+        "body": 74,
+        "body_tagged": 74,
+        "body_actions": 70,
+        "effect_only": 22,
+        "raid": 8,
+        "raid_exact": 8
+      },
+      "NGR": {
+        "total": 83,
+        "references": 66,
+        "reference_targets": 782,
+        "fetched": 83,
+        "jp": 83,
+        "trigger_only": 9,
+        "with_text": 83,
+        "to_review": 49,
+        "parsed": 83,
+        "conflicts": 6,
+        "trigger": 64,
+        "trigger_tagged": 64,
+        "trigger_actions": 64,
+        "spans": 737,
+        "numbers": 153,
+        "effect_only": 19,
+        "body": 74,
+        "body_tagged": 74,
+        "body_actions": 71,
+        "both": 55,
+        "raid": 14,
+        "raid_exact": 14
+      },
+      "NIK": {
+        "total": 168,
+        "references": 159,
+        "reference_targets": 1482,
+        "fetched": 168,
+        "jp": 117,
+        "effect_only": 51,
+        "with_text": 167,
+        "to_review": 125,
+        "parsed": 167,
+        "conflicts": 0,
+        "body": 158,
+        "body_tagged": 158,
+        "body_actions": 151,
+        "spans": 1627,
+        "numbers": 319,
+        "both": 107,
+        "trigger": 116,
+        "trigger_tagged": 116,
+        "trigger_actions": 116,
+        "trigger_only": 9,
+        "raid": 20,
+        "raid_exact": 20,
+        "neither": 1,
+        "tc": 51
+      },
+      "OPM": {
+        "total": 116,
+        "references": 66,
+        "reference_targets": 700,
+        "fetched": 116,
+        "jp": 116,
+        "both": 77,
+        "with_text": 115,
+        "to_review": 78,
+        "parsed": 115,
+        "conflicts": 0,
+        "body": 108,
+        "body_tagged": 108,
+        "body_actions": 96,
+        "spans": 1006,
+        "numbers": 188,
+        "trigger": 84,
+        "trigger_tagged": 84,
+        "trigger_actions": 84,
+        "effect_only": 31,
+        "trigger_only": 7,
+        "raid": 10,
+        "raid_exact": 10,
+        "neither": 1
+      },
+      "REZ": {
+        "total": 187,
+        "references": 139,
+        "reference_targets": 1852,
+        "fetched": 187,
+        "tc": 186,
+        "both": 132,
+        "with_text": 187,
+        "to_review": 141,
+        "parsed": 187,
+        "conflicts": 29,
+        "body": 174,
+        "body_tagged": 174,
+        "body_actions": 169,
+        "spans": 1746,
+        "numbers": 382,
+        "trigger": 145,
+        "trigger_tagged": 145,
+        "trigger_actions": 145,
+        "effect_only": 42,
+        "trigger_only": 13,
+        "raid": 20,
+        "raid_exact": 20,
+        "energy_jp": 12,
+        "jp": 1
+      },
+      "RLY": {
+        "total": 82,
+        "references": 38,
+        "reference_targets": 407,
+        "fetched": 82,
+        "jp": 82,
+        "effect_only": 19,
+        "with_text": 82,
+        "to_review": 46,
+        "parsed": 82,
+        "conflicts": 0,
+        "body": 74,
+        "body_tagged": 74,
+        "body_actions": 69,
+        "spans": 704,
+        "numbers": 156,
+        "both": 55,
+        "trigger": 63,
+        "trigger_tagged": 63,
+        "trigger_actions": 63,
+        "trigger_only": 8,
+        "raid": 6,
+        "raid_exact": 6
+      },
+      "RNK": {
+        "total": 114,
+        "references": 93,
+        "reference_targets": 730,
+        "fetched": 114,
+        "tc": 109,
+        "both": 84,
+        "with_text": 114,
+        "to_review": 87,
+        "parsed": 114,
+        "conflicts": 3,
+        "body": 109,
+        "body_tagged": 109,
+        "body_actions": 103,
+        "spans": 1027,
+        "numbers": 190,
+        "trigger": 89,
+        "trigger_tagged": 89,
+        "trigger_actions": 89,
+        "effect_only": 25,
+        "raid": 11,
+        "raid_exact": 11,
+        "trigger_only": 5,
+        "duplicate_jp": 4,
+        "jp": 5,
+        "energy_jp": 3
+      },
+      "SAO": {
+        "total": 184,
+        "references": 139,
+        "reference_targets": 1751,
+        "fetched": 184,
+        "jp": 184,
+        "effect_only": 51,
+        "with_text": 183,
+        "to_review": 107,
+        "parsed": 183,
+        "conflicts": 0,
+        "body": 169,
+        "body_tagged": 169,
+        "body_actions": 154,
+        "spans": 1451,
+        "numbers": 311,
+        "both": 118,
+        "trigger": 132,
+        "trigger_tagged": 132,
+        "trigger_actions": 132,
+        "raid": 19,
+        "raid_exact": 19,
+        "trigger_only": 14,
+        "neither": 1
+      },
+      "SHY": {
+        "total": 83,
+        "references": 74,
+        "reference_targets": 1302,
+        "fetched": 83,
+        "jp": 83,
+        "both": 56,
+        "with_text": 83,
+        "to_review": 56,
+        "parsed": 83,
+        "conflicts": 0,
+        "body": 78,
+        "body_tagged": 78,
+        "body_actions": 73,
+        "spans": 728,
+        "numbers": 157,
+        "trigger": 61,
+        "trigger_tagged": 61,
+        "trigger_actions": 61,
+        "effect_only": 22,
+        "trigger_only": 5,
+        "raid": 8,
+        "raid_exact": 8
+      },
+      "SLG": {
+        "total": 80,
+        "references": 72,
+        "reference_targets": 734,
+        "fetched": 80,
+        "jp": 80,
+        "effect_only": 21,
+        "with_text": 80,
+        "to_review": 60,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 69,
+        "spans": 806,
+        "numbers": 161,
+        "both": 54,
+        "trigger": 59,
+        "trigger_tagged": 59,
+        "trigger_actions": 59,
+        "trigger_only": 5,
+        "raid": 8,
+        "raid_exact": 8
+      },
+      "SMD": {
+        "total": 81,
+        "references": 44,
+        "reference_targets": 463,
+        "fetched": 81,
+        "tc": 80,
+        "both": 55,
+        "with_text": 81,
+        "to_review": 60,
+        "parsed": 81,
+        "conflicts": 0,
+        "body": 77,
+        "body_tagged": 77,
+        "body_actions": 64,
+        "spans": 640,
+        "numbers": 130,
+        "trigger": 59,
+        "trigger_tagged": 59,
+        "trigger_actions": 59,
+        "effect_only": 22,
+        "trigger_only": 4,
+        "raid_jp_resolution": 1,
+        "raid": 10,
+        "raid_exact": 10,
+        "jp": 1
+      },
+      "SNF": {
+        "total": 80,
+        "references": 44,
+        "reference_targets": 244,
+        "fetched": 80,
+        "jp": 80,
+        "both": 57,
+        "with_text": 80,
+        "to_review": 50,
+        "parsed": 80,
+        "conflicts": 0,
+        "body": 78,
+        "body_tagged": 78,
+        "body_actions": 75,
+        "spans": 683,
+        "numbers": 152,
+        "trigger": 59,
+        "trigger_tagged": 59,
+        "trigger_actions": 59,
+        "effect_only": 21,
+        "raid": 6,
+        "raid_exact": 6,
+        "trigger_only": 2
+      },
+      "STG": {
+        "total": 80,
+        "references": 54,
+        "reference_targets": 378,
+        "fetched": 80,
+        "tc": 80,
+        "trigger_only": 5,
+        "with_text": 80,
+        "to_review": 53,
+        "parsed": 80,
+        "conflicts": 0,
+        "trigger": 63,
+        "trigger_tagged": 63,
+        "trigger_actions": 63,
+        "spans": 736,
+        "numbers": 163,
+        "both": 58,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 69,
+        "effect_only": 17,
+        "raid": 7,
+        "raid_exact": 7
+      },
+      "SYN": {
+        "total": 112,
+        "references": 92,
+        "reference_targets": 774,
+        "fetched": 112,
+        "jp": 112,
+        "effect_only": 32,
+        "with_text": 111,
+        "to_review": 65,
+        "parsed": 111,
+        "conflicts": 3,
+        "body": 100,
+        "body_tagged": 100,
+        "body_actions": 94,
+        "spans": 933,
+        "numbers": 185,
+        "both": 68,
+        "trigger": 79,
+        "trigger_tagged": 79,
+        "trigger_actions": 79,
+        "raid": 11,
+        "raid_exact": 11,
+        "trigger_only": 11,
+        "neither": 1
+      },
+      "TKG": {
+        "total": 117,
+        "references": 74,
+        "reference_targets": 1161,
+        "fetched": 117,
+        "tc": 113,
+        "both": 79,
+        "with_text": 117,
+        "to_review": 85,
+        "parsed": 117,
+        "conflicts": 0,
+        "body": 107,
+        "body_tagged": 107,
+        "body_actions": 105,
+        "spans": 1150,
+        "numbers": 255,
+        "trigger": 89,
+        "trigger_tagged": 89,
+        "trigger_actions": 89,
+        "trigger_only": 10,
+        "effect_only": 28,
+        "raid": 12,
+        "raid_exact": 12,
+        "jp": 4
+      },
+      "TKN": {
+        "total": 109,
+        "references": 42,
+        "reference_targets": 240,
+        "fetched": 109,
+        "jp": 109,
+        "both": 60,
+        "with_text": 108,
+        "to_review": 59,
+        "parsed": 108,
+        "conflicts": 0,
+        "body": 98,
+        "body_tagged": 98,
+        "body_actions": 91,
+        "spans": 846,
+        "numbers": 172,
+        "trigger": 70,
+        "trigger_tagged": 70,
+        "trigger_actions": 70,
+        "effect_only": 38,
+        "raid": 14,
+        "raid_exact": 14,
+        "trigger_only": 10,
+        "neither": 1
+      },
+      "TLR": {
+        "total": 83,
+        "references": 47,
+        "reference_targets": 327,
+        "fetched": 83,
+        "tc": 82,
+        "both": 55,
+        "with_text": 83,
+        "to_review": 55,
+        "parsed": 83,
+        "conflicts": 0,
+        "body": 74,
+        "body_tagged": 74,
+        "body_actions": 69,
+        "spans": 668,
+        "numbers": 146,
+        "trigger": 64,
+        "trigger_tagged": 64,
+        "trigger_actions": 64,
+        "effect_only": 19,
+        "trigger_only": 9,
+        "raid": 10,
+        "raid_exact": 10,
+        "jp": 1
+      },
+      "TOA": {
+        "total": 113,
+        "references": 58,
+        "reference_targets": 665,
+        "fetched": 113,
+        "tc": 109,
+        "effect_only": 35,
+        "with_text": 112,
+        "to_review": 78,
+        "parsed": 112,
+        "conflicts": 0,
+        "body": 106,
+        "body_tagged": 106,
+        "body_actions": 97,
+        "spans": 866,
+        "numbers": 187,
+        "both": 71,
+        "trigger": 77,
+        "trigger_tagged": 77,
+        "trigger_actions": 77,
+        "raid": 15,
+        "raid_exact": 15,
+        "trigger_only": 6,
+        "neither": 1,
+        "jp": 4
+      },
+      "TRK": {
+        "total": 112,
+        "references": 108,
+        "reference_targets": 901,
+        "fetched": 112,
+        "jp": 112,
+        "both": 75,
+        "with_text": 111,
+        "to_review": 79,
+        "parsed": 111,
+        "conflicts": 0,
+        "body": 107,
+        "body_tagged": 107,
+        "body_actions": 97,
+        "spans": 994,
+        "numbers": 201,
+        "trigger": 79,
+        "trigger_tagged": 79,
+        "trigger_actions": 79,
+        "effect_only": 32,
+        "raid": 9,
+        "raid_exact": 9,
+        "trigger_only": 4,
+        "neither": 1
+      },
+      "TSK": {
+        "total": 185,
+        "references": 98,
+        "reference_targets": 1696,
+        "fetched": 185,
+        "jp": 185,
+        "both": 121,
+        "with_text": 184,
+        "to_review": 114,
+        "parsed": 184,
+        "conflicts": 0,
+        "body": 168,
+        "body_tagged": 168,
+        "body_actions": 149,
+        "spans": 1510,
+        "numbers": 342,
+        "trigger": 137,
+        "trigger_tagged": 137,
+        "trigger_actions": 137,
+        "effect_only": 47,
+        "trigger_only": 16,
+        "raid": 21,
+        "raid_exact": 21,
+        "neither": 1
+      },
+      "TTG": {
+        "total": 81,
+        "references": 113,
+        "reference_targets": 998,
+        "fetched": 81,
+        "tc": 81,
+        "effect_only": 22,
+        "with_text": 81,
+        "to_review": 69,
+        "parsed": 81,
+        "conflicts": 0,
+        "body": 79,
+        "body_tagged": 79,
+        "body_actions": 75,
+        "spans": 852,
+        "numbers": 142,
+        "both": 57,
+        "trigger": 59,
+        "trigger_tagged": 59,
+        "trigger_actions": 59,
+        "raid": 12,
+        "raid_exact": 12,
+        "trigger_only": 2
+      },
+      "UPD": {
+        "total": 113,
+        "references": 46,
+        "reference_targets": 221,
+        "fetched": 113,
+        "tc": 113,
+        "both": 81,
+        "with_text": 113,
+        "to_review": 91,
+        "parsed": 113,
+        "conflicts": 0,
+        "body": 107,
+        "body_tagged": 107,
+        "body_actions": 102,
+        "spans": 1078,
+        "numbers": 209,
+        "trigger": 87,
+        "trigger_tagged": 87,
+        "trigger_actions": 87,
+        "trigger_only": 6,
+        "effect_only": 26,
+        "raid": 11,
+        "raid_exact": 11
+      },
+      "WBK": {
+        "total": 81,
+        "references": 59,
+        "reference_targets": 952,
+        "fetched": 81,
+        "tc": 80,
+        "both": 56,
+        "with_text": 81,
+        "to_review": 48,
+        "parsed": 81,
+        "conflicts": 0,
+        "body": 75,
+        "body_tagged": 75,
+        "body_actions": 69,
+        "spans": 676,
+        "numbers": 127,
+        "trigger": 62,
+        "trigger_tagged": 62,
+        "trigger_actions": 62,
+        "effect_only": 19,
+        "trigger_only": 6,
+        "raid": 7,
+        "raid_exact": 7,
+        "jp": 1
+      },
+      "YYH": {
+        "total": 116,
+        "references": 45,
+        "reference_targets": 241,
+        "fetched": 116,
+        "jp": 116,
+        "effect_only": 37,
+        "with_text": 115,
+        "to_review": 73,
+        "parsed": 115,
+        "conflicts": 0,
+        "body": 106,
+        "body_tagged": 106,
+        "body_actions": 100,
+        "spans": 962,
+        "numbers": 190,
+        "both": 69,
+        "trigger": 78,
+        "trigger_tagged": 78,
+        "trigger_actions": 78,
+        "raid": 12,
+        "raid_exact": 12,
+        "trigger_only": 9,
+        "neither": 1
+      }
+    }
+  },
+  "sha256": "98fb06b49206f445a726a4bbf45870fe23c88dbfdee0119e7563d48f2448598a"
+}

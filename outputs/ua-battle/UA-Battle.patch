@@ -1,0 +1,2933 @@
+diff --git a/README.md b/README.md
+index d9d14cc..8cb8352 100644
+--- a/README.md
++++ b/README.md
+@@ -10,11 +10,21 @@
+ UA_CARD_TEXT=/path/to/card-text.jsonl node scripts/build.mjs --studio
+ node scripts/check-ui.mjs
+ node scripts/verify-studio.mjs dist/verification 4 --records
++node scripts/check-ui.mjs --arena --example dist/verification
+ node scripts/search-variants.mjs dist/verification
++node scripts/verify-effects.mjs dist/verification
+ python3 -B scripts/verify-lookups.py dist/verification --cards /path/to
+ ```
+ 
+-生成的 dist/lab.html 和 dist/arena.html 分别从组牌和对局进入同一套工具。任选一个固定使用。离线版使用本地示意图。`check-ui.mjs` 在内存 DOM 中驱动完整版 React 页面，覆盖编辑、标注定位、补入和撤销、问答预览、批量练习、复盘与指导。它不检查浏览器渲染。验证脚本的第二个参数可填 1 至 4，表示每套分别对阵 2、4、6 或 8 个不同对手。把新结果写到空目录，表格中的构筑编号仅用于关联同一批次。加 `--records` 会生成分组战绩、比分索引和体验战绩，需约 120 MB 磁盘空间。用「我的卡组 → 导入备份」选择单个 JSON 即可预览合并。样本的日期是按卡库版本固定的测试时间，用于排序和去重。
++生成的 dist/lab.html 和 dist/arena.html 分别从组牌和对局进入同一套工具。任选一个固定使用。离线版使用本地示意图。`check-ui.mjs` 在内存 DOM 中驱动完整版 React 页面，覆盖编辑、标注定位、补入和撤销、问答预览、批量练习、复盘与指导。它不检查浏览器渲染。验证脚本的第二个参数可填 1 至 4，表示每套分别对阵 2、4、6 或 8 个不同对手。把新结果写到空目录，表格中的构筑编号仅用于关联同一批次。加 `--records` 会生成分组战绩、比分索引和体验战绩，需约 130 MB 磁盘空间。用「我的卡组 → 导入备份」选择单个 JSON 即可预览合并。样本的日期是按卡库版本固定的测试时间，用于排序和去重。
++
++### 卡效实战与复盘
++
++用完整卡文版打开 `dist/arena.html`。首次使用保留默认卡组和风格，填入固定种子 `8`，打开「指导 AI」，点「开始人机练习 → AI 建议 → 采纳建议」。首手应显示查看 4 张、取入 1 张、其余 3 张沉底。展开匹配和去向可核对逐张卡号。用「纠正并执行」改动对手的计划，或继续自动对弈。固定种子留空时重新随机。
++
++「对局记录 → 对局分析 → 卡效实测」按实际结算统计，点击生效或落空次数可定位示例。展开逐卡检查，按发动卡确认组内可匹配数量。复盘还可跳到上一次或下一次卡效，比较原步与改走的牌库操作。玩家实战中只显示自己查询所得的卡号，完整回放可以检查双方。战绩和牌组存于本机，样本会计入本机统计。
++
++`scripts/verify-effects.mjs` 逐步核对牌张守恒，重跑同种子、同双方及同先手的基础技能对照。生成的「卡效覆盖与实测.csv」按卡号列执行范围和回放位置，「卡效落空核对.csv」按构筑逐项列出未命中原因与对应补强试验。「卡效专项复测.csv」逐项保留改牌与费用、颜色及其他目标变化，B 方试验组可能为了检验某种衔接而减少另一项检索的目标。表内候选不写回原配。「卡效专项回放.json」按首次生效的种子及换先手配对筛选，不可据此估计胜率。样本仅来自构建产物。`--example` 参数指定已含体验战绩的验证目录，保存 1 局人机演示，不写入指导。
+ 
+ 智能组牌默认打开完整牌表。查看原配和选牌依据后可直接改张数，选择 A、B 组门槛精算。每张牌的投入对照表固定为 50 张。改好后保存或发起微调版与原方案的对照练习。对局室支持跨作品练习、单局与批量深思、2 至 6 组循环赛和分支复盘。批量自对弈按相同种子互换先手。提前停止时只保留完成的对照组。
+ 
+@@ -79,7 +89,8 @@ python3 -B scripts/verify-lookups.py dist/verification --cards /path/to
+ - 《明日方舟》188 种主卡有逐张核对的中文简析，174 种有正文，14 种确认无正文，146 种有触发。另从官网检索 24 类文本片段，命中 5,000 种主卡，与简析有交集。页面把完整简析、导入文本、检索线索和仅参数的卡分开展示。检索命中可能来自触发栏或条件句，不能据此确定完整能力。
+ - `src/model.ts` 与 `src/constraints.ts` 用文本模式识别效果和目标。BP、AP、费用等阈值逐项匹配。遇到替代、否定、选择或复杂时序仍需核对原文。中位数取本作品同类型同费用同 AP 且有 BP 的样本。关联候选未自动验证全部施放条件。
+ - `src/engines.ts` 结合指定体系、特征、卡名、数值条件、费用与功能推断联动。`src/analysis.ts` 在卡号上限、库存、主卡数量和限制触发约束内比较多套构筑。结构评分对存在可用低费底座但未投入的点名突袭，每种扣 1.5 分。这是启发式偏好，不影响构筑合法性。起手概率用无放回抽样精确计算。首次不命中时，换牌模型将原 7 张暂放一旁。两种不同编号同时出现的概率用容斥法计算。
+-- `src/battle.ts` 实现独立的「棱镜战线」六轮三路模拟。每轮两次行动，焦点路值 2 分，其他各值 1 分。内置牌匿名映射，自定义卡可显示用户提供的名字。每张牌映射为单一练习技能。模拟不执行官方完整规则和任意自然语言卡效。
++- `src/battle.ts` 实现独立的「棱镜战线」六轮三路模拟。每轮两次行动，焦点路值 2 分，其他各值 1 分。内置牌匿名映射，自定义卡可显示用户提供的名字。新对局优先结算 `src/compileFx.ts` 与 `src/plainFx.ts` 提取的动作序列。`src/battleFx.ts` 只读取有界数字指令与组内索引。超出范围的检索只部署，其他未识别的牌保留基础技能。效果按可确认片段转译，不能据此推断官方规则结果。
++- 检索按实体位置分配目标，自动选取优先考虑本轮可用性和单位价值，弃牌优先移出低估值牌，余牌按原相对顺序处理。AP 激活按上限每张恢复 1 点能量。增减每 500 BP 对应 1 点战力，增减上限 8。指定战线的击破按当前敌方总战力判阈值。衔接按本轮或上轮已打出的精确低费底座加 3 点。跨轮持续、复合支付和生命触发没有通用执行器。
+ - `src/coach.ts` 依据公开局势、己方可见手牌和后续行动评估走法。最近 180 次纠正中，相同局面优先沿用纠正，相似局面给有限权重。文字备注仅供复盘。关闭「应用指导记录」可比较基础策略。对局策略独立于组牌问答，使用本地评估和指导记录。
+ - 对战可一次跑 1、10、50、100 局。批量模式用同一随机种子成对交换先后手。对局分析以实际记录为准，保留样本量和先后手差异。模拟胜率仅用于本工具内横向对比。
+ 
+diff --git a/scripts/check-arena-ui.mjs b/scripts/check-arena-ui.mjs
+new file mode 100644
+index 0000000..246c29f
+--- /dev/null
++++ b/scripts/check-arena-ui.mjs
+@@ -0,0 +1,135 @@
++// Run through "node scripts/check-ui.mjs --arena". Exercise only the public
++// React controls and the test harness's empty, memory-backed local storage.
++import assert from 'node:assert/strict'
++
++export async function checkArena({root,storage,nodes,labelled,hasClass,many,first,button,waitFor,click}){
++  const rows=table=>JSON.parse(storage.getItem('ua.offline.v1.'+table)||'[]')
++  const hand=()=>first('.prism-hand')
++  const boardEvents=()=>first('.fx-events',first('.prism-board'))
++  const actualEvents=()=>first('.fx-events',first('.dr'))
++  const seed=8
++  await waitFor(()=>button('开始人机练习')&&!first('.prism-launch').disabled)
++  assert.equal(root.getElementById('localText'),null)
++  assert.equal(many('.fx-count').length,2)
++  const input=labelled('固定种子')
++  async function typeSeed(s){
++    input.value=String(s)
++    await click(input,null,'input')
++  }
++  await typeSeed('4294967296')
++  assert.equal(first('.prism-launch').disabled,true)
++  await typeSeed('4294967295')
++  assert.equal(first('.prism-launch').disabled,false)
++  await typeSeed('-1')
++  assert.equal(first('.prism-launch').disabled,true)
++  await typeSeed(0)
++  assert.equal(first('.prism-launch').disabled,false)
++  await click(labelled('清空固定种子'))
++  assert.equal(input.value,'')
++  await typeSeed(seed)
++  const guide=nodes('button',first('.prism-setup')).find(b=>b.getAttribute('role')==='switch'&&b.textContent.startsWith('指导 AI'))
++  await click(guide)
++  assert.equal(guide.getAttribute('aria-checked'),'true')
++  await click('开始人机练习')
++  await waitFor(()=>hand()&&rows('scratch').length)
++  assert.equal(rows('scratch')[0].game.setup.seed,seed)
++  assert.match(first('.prism-logfooter').textContent,/种子 8/)
++  console.log('Arena opens directly, seed validation and local pending match OK')
++
++  // This opening offers the player a four-card search and the opponent
++  // another search. Coach the opponent to use a different lane.
++  await click('AI 建议')
++  const ours=first('.best',hand())
++  assert.equal(ours.getAttribute('data-fx'),'true')
++  assert.match(ours.textContent,/检索/)
++  assert.match(first('.prism-advice').textContent,/看顶 4 张/)
++  await click(ours)
++  assert.match(first('.prism-tip').textContent,/看顶 4 张.*ARK-1-061/)
++  assert.match(first('.fx-targets',first('.prism-field')).textContent,/检索目标/)
++  await click('采纳建议')
++  await waitFor(()=>button('按 AI 计划执行'))
++  assert.match(boardEvents().textContent,/查看 4 张，取入 1 张，3 张沉底/)
++  const slots=nodes('div',first('.fx-slots',boardEvents()))
++  assert.equal(slots.length,4)
++  assert.equal(slots.filter(s=>s.textContent.includes('取入手牌')).length,1)
++  assert.equal(slots.filter(s=>s.textContent.includes('沉底')).length,3)
++  const firstEvent=boardEvents().textContent
++  const theirs=first('.best',hand())
++  assert.match(theirs.textContent,/检索/)
++  const advice=first('.prism-advice').textContent
++  assert.match(advice,/AI 计划/)
++  await click(theirs)
++  const lane=advice.includes('→ 左路')?'中路':'左路'
++  await click(labelled('选择'+lane))
++  await click('纠正并执行')
++  await waitFor(()=>rows('lessons').length===1)
++  const [lesson]=rows('lessons')
++  assert.equal(lesson.before.id,lesson.after.id)
++  assert.notEqual(lesson.before.lane,lesson.after.lane)
++  assert(lesson.to.endsWith(lane))
++  assert.match(boardEvents().textContent,/第 2 步结算.*查看/)
++  assert(!first('.fx-slots',boardEvents()),'live opponent search must hide the identities')
++  const secondEvent=boardEvents().textContent
++  assert(many('.fx-log').length>=2)
++  console.log('Resolved two searches, followed player advice and saved AI lane correction',lesson.from,'=>',lesson.to)
++
++  let manual=false
++  for(let i=2;i<24&&!first('.prism-finish');i++){
++    if(button('按 AI 计划执行'))await click('按 AI 计划执行')
++    else{
++      const card=nodes('button',hand()).find(b=>!hasClass(b,'locked'))
++      if(card&&!manual){
++        await click(card)
++        await click(labelled('选择中路'))
++        await click('出牌')
++        manual=true
++      }else{
++        await click('AI 建议')
++        await click('采纳建议')
++      }
++    }
++  }
++  await waitFor(()=>first('.prism-finish')&&rows('matches').length===1)
++  assert(manual)
++  assert.deepEqual(rows('scratch'),[])
++  const [game]=rows('matches')
++  assert.equal(game.setup.seed,seed)
++  assert.equal(game.setup.mode,'play')
++  assert.equal(game.steps[0].by,'hint')
++  assert.equal(game.steps[1].by,'coach')
++  assert.equal(game.steps[1].lane,lesson.after.lane)
++  assert.equal(game.steps[1].proposed.lane,lesson.before.lane)
++  assert(game.steps.some(s=>s.by==='human'&&s.token>=0))
++  assert(game.steps.some(s=>s.by==='ai'))
++  assert(game.steps.every(s=>s.trace?.reason&&s.trace.top.length))
++  assert.equal(many('b',first('.prism-recap')).length,6)
++  assert(first('.prism-finish').textContent.includes(game.score.join(' ∶ ')))
++  console.log('Played through all six rounds, saved one traced match',game.steps.length,'steps',game.score)
++
++  await click('逐步回放')
++  await waitFor(()=>labelled('下一次卡效结算'))
++  assert(!boardEvents())
++  assert.equal(labelled('上一次卡效结算').disabled,true)
++  await click(labelled('下一次卡效结算'))
++  assert.equal(boardEvents().textContent,firstEvent)
++  assert.match(actualEvents().textContent,/查看 4 张，取入 1 张/)
++  await click(labelled('下一次卡效结算'))
++  assert(boardEvents().textContent.startsWith(secondEvent))
++  assert(first('.fx-slots',boardEvents()),'completed replay can inspect the opponent search')
++  assert.match(first('.dr').textContent,/玩家纠正/)
++  await click(labelled('上一次卡效结算'))
++  assert.equal(boardEvents().textContent,firstEvent)
++  await click('返回记录')
++  await waitFor(()=>first('.pa-title'))
++  await click(first('.pa-title'))
++  await click(many('.pa-report-row').find(b=>b.textContent.includes(game.setup.sides[0].label)))
++  assert.match(first('.pa-effects').textContent,/卡效实测/)
++  assert.match(first('.pa-targets').textContent,/ARK-1-061 · 检索/)
++  await click(labelled('回看检索生效'))
++  await waitFor(()=>first('.prism-board'))
++  assert.equal(boardEvents().textContent,firstEvent)
++  assert.match(actualEvents().textContent,/查看 4 张，取入 1 张/)
++  assert.deepEqual(rows('matches'),[game])
++  assert.deepEqual(rows('lessons'),[lesson])
++  console.log('Replay seeks and measured search success return to original effects without changing history')
++}
+diff --git a/scripts/check-ui.mjs b/scripts/check-ui.mjs
+index 86c71f3..f0bd681 100644
+--- a/scripts/check-ui.mjs
++++ b/scripts/check-ui.mjs
+@@ -2,10 +2,12 @@
+ // OS browser, layout, clipboard, or persisted player data is involved.
+ import {DOMImplementation} from '@xmldom/xmldom'
+ import assert from 'node:assert/strict'
+-import {readFileSync} from 'node:fs'
++import {readFileSync,writeFileSync} from 'node:fs'
+ import {runInNewContext} from 'node:vm'
+ import {setTimeout as delay} from 'node:timers/promises'
+-const file=readFileSync(new URL('../dist/lab.html',import.meta.url),'utf8')
++const mode=process.argv.includes('--arena')?'arena':'lab'
++const file=readFileSync(new URL('../dist/'+mode+'.html',import.meta.url),'utf8')
++if(mode==='arena')assert(file.includes('data-start="arena"'))
+ const root=new DOMImplementation().createDocument('http://www.w3.org/1999/xhtml','html',null)
+ const doc=root.documentElement,proto=Object.getPrototypeOf(doc)
+ const create=(tag,parent,id)=>{
+@@ -48,7 +50,7 @@ Object.defineProperties(proto,{
+   classList:{get(){return {add(){},remove(){}}}},
+ })
+ Object.assign(root,events,{body,activeElement:body,hidden:false})
+-doc.dataset={online:'no',start:'lab'}
++doc.dataset={online:'no',start:mode}
+ function memory(){
+   const map=new Map()
+   return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)}
+@@ -59,7 +61,7 @@ const fixed=Object.create(Math)
+ fixed.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const env={Math:fixed,...events,scrollTo(){},console,document:root,atob,TextDecoder,TextEncoder,URL,URLSearchParams,structuredClone,
+   localStorage:storage,sessionStorage:memory(),performance,crypto,AbortController,
+-  location:{protocol:'http:',hash:'',pathname:'/lab.html',search:'',origin:'http://localhost'},navigator:{userAgent:'node'},
++  location:{protocol:'http:',hash:'',pathname:'/'+mode+'.html',search:'',origin:'http://localhost'},navigator:{userAgent:'node'},
+   HTMLIFrameElement:class {},HTMLElement:proto.constructor,
+   HTMLSelectElement:class {},HTMLInputElement:class {},HTMLTextAreaElement:class {},
+   setTimeout,clearTimeout,queueMicrotask,setImmediate,clearImmediate,
+@@ -92,6 +94,20 @@ async function click(node,from,type='click'){
+   await delay(15)
+   if(errors.length)throw errors[0]
+ }
++if(mode==='arena'){
++  const {checkArena}=await import('./check-arena-ui.mjs')
++  await checkArena({root,storage,nodes,labelled,hasClass,many,first,button,waitFor,click})
++  if(process.argv.includes('--example')){
++    const output=process.argv[process.argv.indexOf('--example')+1]
++    // Emit one synthetic fixture only. Never export the lesson or use the
++    // player's workspace. The example template is from sample-games.mjs.
++    const template=JSON.parse(readFileSync(output+'/体验战绩.json','utf8'))
++    const [match]=JSON.parse(storage.getItem('ua.offline.v1.matches'))
++    template.matches=[{...match,date:template.created,id:'fx-coach-demo-8',title:'演示 · 指导与检索'}]
++    assert(!template.pools.length&&!template.lessons.length&&!template.workspace.saved.length&&!template.scratch.length)
++    writeFileSync(output+'/人机指导演示.json',JSON.stringify(template))
++  }
++}else{
+ await waitFor(()=>first('.tune-card'))
+ assert.equal(root.getElementById('localText'),null)
+ assert.match(first('.tune-title').textContent,/50 \/ 50/)
+@@ -314,3 +330,4 @@ for(let k=0;k<6&&!special();k++){
+ await click(special())
+ assert.match(first('.look-reading',first('.tune-info')).textContent,/BP 总和.*7500/)
+ console.log('Conditional effect reading visible when browsing the full pool')
++}
+diff --git a/scripts/retest-effects.mjs b/scripts/retest-effects.mjs
+new file mode 100644
+index 0000000..8ea7fc0
+--- /dev/null
++++ b/scripts/retest-effects.mjs
+@@ -0,0 +1,170 @@
++// Supplement to verify-effects.mjs. Never change the original plan. Retain
++// every original card number, itemize the cost of any experimental trade.
++import assert from 'node:assert/strict'
++import {writeFileSync,readFileSync} from 'node:fs'
++import {join} from 'node:path'
++import {plansFor} from '../src/engines.ts'
++import {change,limitOf,tally,validate} from '../src/cards.ts'
++import {coverLookups,deckLookups,evaluateLookup} from '../src/lookup.ts'
++import {evidenceFor} from '../src/evidence.ts'
++import {raidRepair} from '../src/raidRepair.ts'
++import {targetCopies,labels} from '../src/battleFx.ts'
++import {reconstruct} from '../src/battle.ts'
++import {rememberForce} from '../src/arenaReport.ts'
++import {readBackup,planMerge} from '../src/backup.ts'
++import {simulate} from '../src/coach.ts'
++
++function safe(db,before,after){
++  if(validate(db,after,true).length||!Object.keys(before.cards).every(k=>after.cards[k]))return false
++  if(tally(db,after).producers<tally(db,before).producers)return false
++  return deckLookups(db,before).every(({parsed,result})=>{
++    if(!parsed.rule||!result)return true
++    const next=evaluateLookup(db,after,parsed.rule)
++    return next&&next.hits>=result.hits&&next.full.favorable>=result.full.favorable
++  })
++}
++// When the normal same-cost suggestion is missing, allow a different cost
++// or color only in the separate experimental roster. Report every trade.
++function linkOption(db,p,c){
++  const d=p.deck,fix=raidRepair(db,d,c,p)
++  if(fix&&safe(db,d,fix.deck))return fix.deck
++  let best
++  const units=tally(db,d).entries
++  const protectedIds=new Set()
++  for(const {card} of units){
++    const raid=evidenceFor(card)?.raid
++    if(raid){
++      protectedIds.add(card.id)
++      for(const id of raid.lowerTargets)protectedIds.add(id)
++    }
++  }
++  for(const target of evidenceFor(c).raid.lowerTargets){
++    const add=db.byId.get(target)
++    if(!add||d.cards[target]||add.kind!=='角色'||add.cost>=c.cost)continue
++    for(const {card:remove,qty} of units){
++      if(qty===1||remove.kind!=='角色'||p.core.includes(remove)||protectedIds.has(remove.id))continue
++      for(const n of [2,1]){
++        if(n>=qty||n>limitOf(add,d.format))continue
++        const score=20*Number(add.color===remove.color)+7*Number(add.ap===remove.ap)+n*3-
++          Math.abs(remove.cost-add.cost)-2*Number(p.members.includes(remove))+Number(remove.trigger===add.trigger)
++        if(best&&score<=best.score)continue
++        const deck=change(change(d,remove,-n),add,n)
++        if(safe(db,d,deck))best={deck,score}
++      }
++    }
++  }
++  if(best)return best.deck
++  // A safety preference for deck suggestions is not a legality constraint.
++  // If no neutral edit exists, minimize and disclose any lost targets.
++  let trade
++  for(const target of evidenceFor(c).raid.lowerTargets){
++    const add=db.byId.get(target)
++    if(!add||d.cards[target]||add.kind!=='角色'||add.cost>=c.cost)continue
++    for(const {card:remove,qty} of units){
++      if(qty<2||remove===c||remove.kind==='AP')continue
++      const deck=change(change(d,remove,-1),add,1)
++      if(validate(db,deck,true).length)continue
++      const loss=losses(db,d,deck)
++      const score=-loss.price-8*Number(p.core.includes(remove))-4*Number(protectedIds.has(remove.id))
++        -4*Number(remove.color!==add.color)-2*Number(remove.kind!=='角色')-Math.abs(remove.cost-add.cost)
++      if(!trade||score>trade.score)trade={deck,score}
++    }
++  }
++  return trade?.deck
++}
++function losses(db,before,after){
++  const notes=[]
++  const delta=tally(db,after).producers-tally(db,before).producers
++  let price=0
++  if(delta<0){notes.push('零费产能 '+delta);price+=200*-delta}
++  const pct=n=>(100*n).toFixed(2)+'%'
++  for(const {parsed,result} of deckLookups(db,before)){
++    if(!parsed.rule||!result)continue
++    const next=evaluateLookup(db,after,parsed.rule)
++    if(next.hits<result.hits||next.full.favorable<result.full.favorable){
++      notes.push(parsed.rule.source.id+' 目标 '+result.hits+'→'+next.hits+'，取满 '+pct(result.full.ratio)+'→'+pct(next.full.ratio))
++      price+=10+100*(result.full.ratio-next.full.ratio)+(next.hits===0?200:0)
++    }
++  }
++  for(const {card} of tally(db,before).entries){
++    const r=evidenceFor(card).raid
++    if(!r)continue
++    const count=d=>r.lowerTargets.reduce((n,k)=>n+(d.cards[k]||0),0)
++    const old=count(before),now=count(after)
++    if(now<old){notes.push(card.id+' 底座 '+old+'→'+now);price+=now?4:200}
++  }
++  return {price,note:notes.join('。')||'原有目标和零费产能无减少'}
++}
++function delta(before,after){
++  return [...new Set([...Object.keys(before.cards),...Object.keys(after.cards)])].flatMap(key=>{
++    const a=before.cards[key]??0,b=after.cards[key]??0
++    return a===b?[]:[key+' '+a+'→'+b]
++  }).join('、')||'维持原配'
++}
++export function retest(db,dir,details,csv){
++  const pairs=128,filename='卡效专项回放.json'
++  const template=JSON.parse(readFileSync(join(dir,'体验战绩.json'),'utf8'))
++  const sample={...template,matches:[],lessons:[],scratch:[]}
++  const table=[['构筑编号','发动卡','动作','原组目标','复测目标','本次调整','总费用变化','其他颜色张数变化','复测局数','判定次数','生效次数','首次生效种子','先手','步骤','实测结果','备注','其他构筑影响','固定起始种子']]
++  const plans=new Map()
++  for(const w of db.works)for(const p of plansFor(db,w,'asia')){
++    if(p.deck)plans.set(w.id+'-'+String(plans.size+1).padStart(3,'0'),p)
++  }
++  let tested=0,activated=0,changed=0,total=0
++  for(const d of [...details.values()].filter(x=>x.played&&!x.hits).sort((a,b)=>(a.id+a.key).localeCompare(b.id+b.key,'en'))){
++    const {id,key,op,copies}=d,p=plans.get(id),before=p.deck,card=db.byId.get(key)
++    const base=[id,key,labels[op],copies]
++    const edited=copies?before:op==='link'?linkOption(db,p,card):coverLookups(db,before,p.core,p.members)?.deck
++    if(!edited){
++      const reason=op==='link'&&!evidenceFor(card).raid.lowerTargets.length?'全作品没有更低费用的匹配底座':'未找到能保留原卡号的合法调整'
++      table.push([...base,0,'维持原配',0,0,0,0,0,'','','','',reason,'无调整','']);continue
++    }
++    assert(!validate(db,edited,true).length&&Object.keys(before.cards).every(k=>edited.cards[k]))
++    const loss=losses(db,before,edited)
++    const trial=rememberForce(db,{...edited,name:(id+' '+key+' · 复测').slice(0,40)})
++    const after=targetCopies(trial.tokens.find(t=>t.key===key),trial.tokens,op)
++    assert(after>0)
++    const opponent=rememberForce(db,{...before,name:(id+' · 原配').slice(0,40)})
++    const sum=(deck,f)=>tally(db,deck).entries.reduce((v,x)=>v+f(x.card)*x.qty,0)
++    const fee=c=>c.cost,other=c=>Number(c.color!==card.color&&c.color!=='全')
++    const cost=sum(edited,fee)-sum(before,fee),colors=sum(edited,other)-sum(before,other)
++    const pairName='fx-retest-'+id+'-'+key
++    const start=120000+tested*pairs
++    let checks=0,hits=0,example
++    for(let r=0;r<pairs;r++){
++      const seed=start+r,pair=[]
++      let marker
++      for(const first of [0,1]){
++        const setup={v:1,seed,first,styles:['均衡','均衡'],trained:false,mode:'auto',sides:[opponent,trial],batch:pairName}
++        const game=simulate(setup,pairName+'-'+seed+'-'+first,[],template.created+(seed*2+first)*1000)
++        const frames=reconstruct(setup,game.steps)
++        for(const [i,step] of game.steps.entries()){
++          if(frames[i].board.turn!==1||trial.tokens[step.token]?.key!==key)continue
++          const event=frames[i+1].effects.find(x=>x.op===op)
++          checks++
++          if(event.amount){
++            hits++
++            marker??=[seed,first?'B':'A',i+1,event.text]
++          }
++        }
++        pair.push(game);total++
++      }
++      if(!example&&marker){
++        example=marker
++        sample.matches.push(...pair)
++      }
++    }
++    tested++
++    if(edited!==before)changed++
++    if(hits)activated++
++    table.push([...base,after,delta(before,edited),cost,colors,2*pairs,checks,hits,...(example??['','','','']),
++      !hits?'本批没有命中':!copies?'B 方使用调整版，回放只选首次命中及配对局':'未改牌，B 方换种子复测',loss.note,start])
++  }
++  const text=JSON.stringify(sample)
++  const read=readBackup(text,db)
++  assert.equal(read.matches.length,activated*2)
++  assert.equal(planMerge(read,read).extra,0)
++  writeFileSync(join(dir,filename),text)
++  csv('卡效专项复测.csv',table)
++  return '专项复测另计。'+tested+' 项各跑 '+pairs+' 对，共 '+total+' 局，'+changed+' 项调整牌表，'+activated+' 项至少生效一次。专项回放仅保留首次生效及其换先手配对，共 '+sample.matches.length+' 局。按效果筛选，不能用来估计胜率。'
++}
+diff --git a/scripts/sample-games.mjs b/scripts/sample-games.mjs
+index b199068..f6d98c6 100644
+--- a/scripts/sample-games.mjs
++++ b/scripts/sample-games.mjs
+@@ -10,7 +10,7 @@ import {RULE,begin} from '../src/battle.ts'
+ 
+ // Fixed artificial timestamps keep a regenerated test fixture idempotent.
+ // The values order the samples only. Never read a browser's saved data.
+-const epoch=Date.parse(EDITION+'T00:00:00Z')
++const epoch=Date.parse(EDITION+'T01:00:00Z')
+ export function sampleWriter(db,out){
+   const initial=initialDeck(db)
+   const template={format:'ua-deck-studio',version:1,edition:EDITION,created:epoch,
+@@ -34,7 +34,7 @@ export function sampleWriter(db,out){
+       assert.equal(y.setup.first,1)
+       schedule.push([a,b,x.setup.seed,...x.score,...y.score,x.score[0]-x.score[1]+y.score[0]-y.score[1],name])
+     }
+-    const fixed=games.map(g=>({...g,id:'check-'+EDITION+'-'+g.setup.seed+'-'+g.setup.first,
++    const fixed=games.map(g=>({...g,id:'fx-check-'+EDITION+'-'+g.setup.seed+'-'+g.setup.first,
+       date:epoch+(2*g.setup.seed+g.setup.first)*1000}))
+     save(join(dir,name),fixed)
+   }
+@@ -42,7 +42,7 @@ export function sampleWriter(db,out){
+     const duo=[decks[0],decks.find(f=>f.origin!==decks[0].origin)]
+     const demo=[]
+     for(const thinking of [false,true]){
+-      const batch='example-'+EDITION+(thinking?'-deep':'-standard')
++      const batch='fx-example-'+EDITION+(thinking?'-deep':'-standard')
+       const group=[]
+       for(let seed=2070;seed<2075;seed++)for(const first of [0,1]){
+         const setup={v:RULE,mode:'auto',first,sides:duo,seed,styles:['均衡','均衡'],thinking,trained:false,batch}
+diff --git a/scripts/search-variants.mjs b/scripts/search-variants.mjs
+index 7702a0a..2a82d0e 100644
+--- a/scripts/search-variants.mjs
++++ b/scripts/search-variants.mjs
+@@ -18,7 +18,7 @@ const dir=process.argv[2]||'dist/verification'
+ const html=readFileSync(new URL('../dist/lab.html',import.meta.url),'utf8')
+ const db=makeCatalog(cards,works)
+ installEvidence(db,JSON.parse(gunzipSync(Buffer.from(html.split('id="localText">')[1].split('</script>')[0],'base64'))))
+-const epoch=Date.parse(EDITION+'T00:00:00Z'),initial=initialDeck(db)
++const epoch=Date.parse(EDITION+'T01:00:00Z'),initial=initialDeck(db)
+ const blank={format:'ua-deck-studio',version:1,edition:EDITION,created:epoch,
+   workspace:{active:initial.series,drafts:{[initial.series]:initial},layout:'grid',favorites:[],saved:[]},
+   pools:[],matches:[],lessons:[],scratch:[]}
+@@ -51,11 +51,11 @@ for(const w of db.works)for(const plan of plansFor(db,w,'asia')){
+   assert(deckLookups(db,deck).every(row=>!row.result||row.result.hits>0&&
+     (row.parsed.rule.quota?.kind!=='each'||row.result.full.favorable>0n)),id)
+   const name=(id+' '+plan.label+' · 检索补强').slice(0,40)
+-  const updated={...deck,name,savedId:'cover-'+EDITION+'-'+id,date:epoch+plans*1000}
++  const updated={...deck,name,savedId:'fx-cover-'+EDITION+'-'+id,date:epoch+plans*1000}
+   saved.push(updated)
+   const forces=[rememberForce(db,{...orig,name:(id+' '+plan.label+' · 原配').slice(0,40)}),rememberForce(db,updated)]
+   const seed=84000+4*plans
+-  const schedule=scheduleLeague(forces,{id:'cover-'+id,cycles:4,style:'均衡',seed,trained:false})
++  const schedule=scheduleLeague(forces,{id:'fx-cover-'+id,cycles:4,style:'均衡',seed,trained:false})
+   let wins=0,ties=0,i=0
+   for(const fixture of schedule.fixtures){
+     const pair=playFixture(fixture,[],()=>updated.savedId+'-'+i++)
+diff --git a/scripts/verify-effects.mjs b/scripts/verify-effects.mjs
+new file mode 100644
+index 0000000..5f25662
+--- /dev/null
++++ b/scripts/verify-effects.mjs
+@@ -0,0 +1,214 @@
++// Reproduce the effect audit using ONLY the offline build and synthetic
++// sample-games export. Never import a player's local files or training.
++import assert from 'node:assert/strict'
++import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
++import {gunzipSync} from 'node:zlib'
++import {join} from 'node:path'
++import cards from '../public/data/cards.json' with {type:'json'}
++import works from '../public/data/works.json' with {type:'json'}
++import {makeCatalog} from '../src/cards.ts'
++import {installEvidence} from '../src/evidence.ts'
++import {compileFx} from '../src/compileFx.ts'
++import {labels,targetCopies,validFx,effectName,effectText,executable} from '../src/battleFx.ts'
++import {mappedSkill,begin,reconstruct,scores,sameAction,resultOf} from '../src/battle.ts'
++import {simulate} from '../src/coach.ts'
++import {retest} from './retest-effects.mjs'
++import {readBackup} from '../src/backup.ts'
++import {parseLookup} from '../src/lookup.ts'
++const dir=process.argv[2]||'dist/verification'
++const db=makeCatalog(cards,works)
++const file=readFileSync(new URL('../dist/arena.html',import.meta.url),'utf8')
++installEvidence(db,JSON.parse(gunzipSync(Buffer.from(file.split('id="localText">')[1].split('</script>')[0],'base64'))))
++const get=name=>readFileSync(join(dir,name),'utf8')
++const csv=(file,rows)=>writeFileSync(join(dir,file),'\ufeff'+rows.map(row=>row.map(x=>{
++  const v=String(x??'')
++  return '"'+(/^[=+\-@\t\r]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'
++}).join(',')).join('\r\n'))
++const roster=new Map(),coverage=new Map(),details=new Map(),ops=new Map()
++const uses=new Set(),changedDecks=new Set(),seen=new Set()
++const summary={main:0,compiled:0,works:0,plans:0,withEffects:0,entries:0,copies:0,types:0,triggeredTypes:0,changedTypes:0,
++  games:0,steps:0,played:0,programPlays:0,programGames:0,changedGames:0,changedMoves:0,differentScores:0,differentResults:0}
++const workIds=new Set()
++for(const w of db.works){
++  const pool=w.cards.filter(c=>c.kind!=='AP')
++  for(const c of pool){
++    const fx=compileFx(c,pool),token={fx:fx.length?fx:undefined,skill:mappedSkill(c)}
++    const active=executable(token)
++    if(active){summary.compiled++;workIds.add(w.id)}
++    summary.main++
++    const state=active?'卡效动作':fx.length?'仅部署':'基础技能'
++    const desc=effectText(token).replaceAll('本组 ','全作品 ').replaceAll('组内 ','全作品 ')
++    coverage.set(c.id,{start:[w.id,w.name,c.id,state,effectName(token),desc],active,decks:0,plays:0,checks:0,hits:0,example:[]})
++  }
++}
++summary.works=workIds.size
++function baseline(force){
++  return {...force,tokens:force.tokens.map(({fx,...t})=>t)}
++}
++function checkRoster(id,f){
++  const table=JSON.stringify(f.tokens)
++  if(roster.has(id)){assert.equal(roster.get(id),table);return}
++  roster.set(id,table)
++  const pool=f.tokens.map(t=>db.byId.get(t.key))
++  for(const [i,t] of f.tokens.entries()){
++    const expected=compileFx(pool[i],pool)
++    assert.deepEqual(t.fx??[],expected,t.key)
++    const r=coverage.get(t.key)
++    r.decks++
++    if(!t.fx)continue
++    assert(validFx(t.fx,pool.length))
++    if(!executable(t))continue
++    changedDecks.add(id);uses.add(t.key)
++    summary.entries++;summary.copies+=t.count
++    for(const op of t.fx){
++      if(op.op==='search'){
++        const rule=parseLookup(pool[i])?.rule
++        assert(rule&&op.n===rule.draw&&op.take===rule.take)
++        assert.deepEqual(op.ids,pool.flatMap((c,j)=>rule.matches(c)?[j]:[]))
++      }
++      if(op.op==='link'||op.op==='search'){
++        const copies=targetCopies(t,f.tokens,op.op)
++        details.set([id,t.key,op.op].join('|'),{id,key:t.key,op:op.op,copies,played:0,hits:0,example:[]})
++      }
++    }
++  }
++}
++function zoneCheck(field,force){
++  const counts=force.tokens.map(t=>t.count)
++  for(const zone of [field.hand,field.deck,field.played,field.priorPlays,field.recent,field.discard,field.out]){
++    if(zone)for(const token of zone)counts[token]--
++  }
++  assert(counts.every(n=>n===0))
++  assert.equal(field.publicSize??5,field.hand.length)
++}
++const compare=[['记录文件','种子','先手','基础技能 A','基础技能 B','实战 A','实战 B','首次行动不同步骤','胜平负变化','卡效出牌','产生数值变化的步骤']]
++for(const name of readdirSync(join(dir,'对局样本')).filter(n=>n.endsWith('.json')).sort()){
++  const ids=name.slice(0,-5).split('-vs-')
++  const matches=JSON.parse(get('对局样本/'+name)).matches
++  assert.equal(matches.length,8)
++  const stripped=matches[0].setup.sides.map(baseline)
++  for(const game of matches){
++    const {setup,steps}=game
++    assert(!seen.has(game.id));seen.add(game.id)
++    assert(!setup.trained&&!setup.thinking&&setup.mode==='auto')
++    for(const i of [0,1])checkRoster(ids[i],setup.sides[i])
++    const base={...setup,sides:stripped}
++    const frames=reconstruct(setup,steps)
++    assert.deepEqual(begin(base),frames[0].board)
++    const shadow=simulate(base,'baseline')
++    let different=0,plays=0,hits=0
++    for(const [i,step] of steps.entries()){
++      if(!different&&(!shadow.steps[i]||!sameAction(step,shadow.steps[i])))different=i+1
++      const f=frames[i+1]
++      for(const side of [0,1])zoneCheck(f.board.state[side],setup.sides[side])
++      if(step.token<0)continue
++      summary.played++
++      const t=setup.sides[frames[i].board.turn].tokens[step.token]
++      const row=coverage.get(t.key)
++      row.plays++
++      if(!executable(t))continue
++      plays++
++      assert(f.effects?.length)
++      if(f.effects.some(e=>e.amount>0))hits++
++      for(const e of f.effects){
++        assert(Number.isInteger(e.amount)&&e.amount>=0&&e.op!=='defer')
++        if(!ops.has(e.op))ops.set(e.op,{checks:0,hits:0,amount:0,types:new Set()})
++        const stat=ops.get(e.op)
++        if(e.op==='link'||e.op==='search'){
++          const detail=details.get([ids[frames[i].board.turn],t.key,e.op].join('|'))
++          detail.played++
++          detail.hits+=Number(e.amount>0)
++          if(!e.amount&&!detail.example.length)detail.example=[name,setup.seed,setup.first?'B':'A',i+1,e.text]
++          if(!detail.copies)assert.equal(e.amount,0)
++        }
++        stat.types.add(t.key)
++        row.checks++;stat.checks++
++        stat.amount+=e.amount
++        if(e.amount){row.hits++;stat.hits++}
++        if(!row.example.length||!row.example[4]&&e.amount)row.example=[name,setup.seed,setup.first?'B':'A',i+1,e.amount,e.text]
++      }
++    }
++    assert.deepEqual(scores(frames.at(-1).board),game.score)
++    if(!different&&steps.length!==shadow.steps.length)different=steps.length+1
++    summary.games++;summary.steps+=steps.length
++    summary.programPlays+=plays;summary.programGames+=Number(plays>0);summary.changedGames+=Number(hits>0)
++    summary.changedMoves+=Number(!!different)
++    summary.differentScores+=Number(game.score.join()!==shadow.score.join())
++    const flip=resultOf(game.score)!==resultOf(shadow.score)
++    summary.differentResults+=Number(flip)
++    compare.push([name,setup.seed,setup.first?'B':'A',...shadow.score,...game.score,different||'',flip?'是':'否',plays,hits])
++  }
++}
++summary.plans=roster.size;summary.withEffects=changedDecks.size;summary.types=uses.size
++const report=[['作品编号','作品','卡号','处理方式','实战动作','按全作品计算的片段说明','入组套数','打出次数','动作判定次数','产生数值次数','示例文件','种子','先手','步骤','示例数量','示例结果']]
++for(const row of coverage.values()){
++  summary.triggeredTypes+=Number(row.checks>0)
++  summary.changedTypes+=Number(row.hits>0)
++  report.push([...row.start,row.decks,row.plays,row.checks,row.hits,...(row.example.length?row.example:Array(6).fill(''))])
++}
++assert.equal(summary.main,coverage.size)
++assert.equal(summary.games,compare.length-1)
++assert.equal(summary.games,seen.size)
++assert(summary.changedMoves&&summary.differentScores&&summary.differentResults)
++const totals=[...ops].map(([op,v])=>({action:labels[op],checks:v.checks,hits:v.hits,amount:v.amount,types:v.types.size}))
++// Compare each missing slot with the actual replacement roster. Never
++// infer a hit from a projected probability or a bigger target pool.
++const extras=readBackup(get('检索补强与对照.json'),db).matches
++for(const game of extras){
++  const [,force]=game.setup.sides
++  const id=force.label.split(' ')[0]
++  const frames=reconstruct(game.setup,game.steps)
++  for(const t of force.tokens){
++    const detail=details.get([id,t.key,'search'].join('|'))
++    if(!detail)continue
++    const copies=targetCopies(t,force.tokens,'search')
++    if(copies===undefined||copies<=detail.copies)continue
++    detail.after??={copies,played:0,hits:0}
++    for(const [i,step] of game.steps.entries()){
++      if(frames[i].board.turn!==1||force.tokens[step.token]?.key!==t.key)continue
++      const search=frames[i+1].effects.find(x=>x.op==='search')
++      detail.after.played++
++      detail.after.hits+=Number(search.amount>0)
++      if(search.amount)detail.after.example??=[game.setup.seed,game.setup.first?'B':'A',i+1]
++    }
++  }
++}
++const misses=[['构筑编号','卡号','动作','原组有效目标张数','判定次数','本项生效次数','全样本该卡有过正数动作','落空原因','原组文件','种子','先手','步骤','结算结果','补强版目标','补强版判定','补强版生效','补强示例种子','先手','步骤']]
++let repaired=0,activated=0
++const zeroTypes=new Set()
++for(const d of [...details.values()].sort((a,b)=>a.copies-b.copies||b.played-a.played)){
++  if(d.hits||!d.played)continue
++  const reason=d.copies?(d.op==='link'?'判定时近两轮没有打出匹配底座':'查看范围内没有匹配目标'):
++    (d.op==='link'?'原配无匹配低费底座':'扣除发动卡后无匹配目标')
++  const any=coverage.get(d.key).hits
++  if(!any)zeroTypes.add(d.key)
++  if(d.after)repaired++
++  if(d.after?.hits)activated++
++  misses.push([d.id,d.key,labels[d.op],d.copies,d.played,d.hits,any?'有':'无',reason,...d.example,d.after?.copies,d.after?.played,d.after?.hits,...(d.after?.example??['','',''])])
++}
++csv('卡效落空核对.csv',misses)
++assert.equal(zeroTypes.size,summary.triggeredTypes-summary.changedTypes)
++const demo=readBackup(get('人机指导演示.json'),db).matches[0]
++const demoFrames=reconstruct(demo.setup,demo.steps)
++assert.equal(demo.setup.mode,'play')
++assert.deepEqual(scores(demoFrames.at(-1).board),demo.score)
++assert(demo.steps.some(s=>s.by==='coach')&&demo.steps.some(s=>s.by==='hint')&&demo.steps.some(s=>s.by==='human'))
++assert(demoFrames[1].effects.some(e=>e.op==='search'&&e.looked===4&&e.amount===1))
++csv('卡效覆盖与实测.csv',report)
++csv('同种子卡效对照.csv',compare)
++const explain=[
++  '卡效实测 · 棱镜战线',
++  '按主卡号去重，不含 AP。覆盖指至少能执行一个卡效动作，可为部分片段。衔接是根据精确低费底座关系设计的练习加成。',
++  summary.main+' 种中 '+summary.compiled+' 种有动作，分布于 '+summary.works+' 部作品。'+summary.plans+' 套中 '+summary.withEffects+' 套带动作，合计 '+summary.types+' 种、'+summary.entries+' 个投入项、'+summary.copies+' 张。',
++  summary.games+' 局，'+summary.steps+' 步。非停手 '+summary.played+' 次，打出有动作的牌 '+summary.programPlays+' 次，分布于 '+summary.programGames+' 局。其中 '+summary.changedGames+' 局至少一次产生正的动作数量。',
++  summary.triggeredTypes+' 种实际判定过，'+summary.changedTypes+' 种至少一次产生正的动作数量。每步核对双方牌库、手牌、已打出、弃牌和移出共 50 张，逐卡号检查守恒。',
++  '按构筑和动作拆开，'+(misses.length-1)+' 项检索或衔接判定过但全落空。其中 '+repaired+' 项在配对补强版中增加了目标，'+activated+' 项在补强样本中实际生效。见卡效落空核对表，补强示例对应检索补强与对照文件。',
++  retest(db,dir,details,csv),
++  '动作　　　 判定　生效　数量合计　涉及卡号',
++  ...totals.map(x=>[x.action,x.checks,x.hits,x.amount,x.types].join('　')),
++  '每条指令各计一次。检索按入手，弃牌按实际弃置，削弱与击破按扣除战力，衔接按获得加成。未拿到牌但移动余牌仍记为检索落空。命中后弃牌也计入弃牌行。',
++  '将相同双方、起手、种子、先手和风格的整队效果关闭，保留基础技能，交给同一版标准 AI 重跑。'+summary.changedMoves+' 局出牌或落点序列有变化，'+summary.differentScores+' 局最终比分不同，'+summary.differentResults+' 局胜平负不同。两边同时切换，不能解释为胜率提升。',
++  '以上只统计对局样本。卡效覆盖与实测表可按文件、种子、先手和步骤定位回放。另有独立人机演示，使用测试界面操作，种子 '+demo.setup.seed+'，'+demo.steps.length+' 步，得分 '+demo.score.join(' ∶ ')+'。'
++]
++writeFileSync(join(dir,'卡效实测.txt'),explain.join('\n')+'\n')
++console.log(explain.join('\n'))
+diff --git a/scripts/verify-fields.py b/scripts/verify-fields.py
+index da597eb..6aa5b9f 100644
+--- a/scripts/verify-fields.py
++++ b/scripts/verify-fields.py
+@@ -107,13 +107,13 @@ def main():
+     with (args.report / "卡牌字段核对.csv").open("w",encoding="utf-8-sig",newline="") as f:
+         out = csv.writer(f)
+         out.writerow(["卡号","作品","卡名","类型","处理方式","原索引产能","繁中图标","日版图标",
+-                      "计算基础产能","产能颜色","取值依据","练习技能","入组套数","出场局数","构筑编号","繁中详情","日版详情"])
++                      "计算基础产能","产能颜色","取值依据","基础练习技能","入组套数","出场局数","构筑编号","繁中详情","日版详情"])
+         for _, line in sorted(rows):
+             out.writerow(map(safe,line))
+     summary = [f"核对 {total} 种主卡的原始字段与卡库取值，其中 {variable} 种产能带可变标记。",
+                "按同一印刷的详情图标计算基础产能。繁中与日文图标有分歧时沿用本地日版优先口径，未认定任何地区的官方勘误。",
+                "图标列中空白表示没有该语种的对照记录，横线代表详情明确无基础产能。",
+-               "表内逐卡列出需要单独说明的字段。入组卡排在前面，同一张卡在不同构筑中的练习技能均与卡库一致。"]
++               "表内逐卡列出需要单独说明的字段。入组卡排在前面，同一张卡在不同构筑中的基础技能均与卡库一致。实战按单卡对局样本的实战动作列结算。"]
+     for label in sorted({k[0] for k in groups}):
+         a, b = groups[label, True], groups[label, False]
+         summary.append(f"{label}　{a+b} 种，其中入组 {a} 种")
+diff --git a/scripts/verify-studio.mjs b/scripts/verify-studio.mjs
+index 7aaa49e..9545542 100644
+--- a/scripts/verify-studio.mjs
++++ b/scripts/verify-studio.mjs
+@@ -175,7 +175,7 @@ const shifts=[1,37,86,139].slice(0,passes)
+ assert(shifts.at(-1)*2<decks.length)
+ for(const [pass,offset] of shifts.entries())for(let i=0;i<decks.length;i++){
+   const roster=[decks[i],decks[(i+offset)%decks.length]]
+-  const schedule=scheduleLeague(roster,{seed:8192+4*(pass*decks.length+i),cycles:4,style:'均衡',trained:false,id:'check'+pass+'-'+i})
++  const schedule=scheduleLeague(roster,{seed:8192+4*(pass*decks.length+i),cycles:4,style:'均衡',trained:false,id:'fxcheck'+pass+'-'+i})
+   const samples=[]
+   for(const fixture of schedule.fixtures){
+     const pair=playFixture(fixture,[],()=>String(entries++))
+@@ -233,7 +233,7 @@ const data=units.finish()
+ assert.equal(traceCount,steps)
+ assert.equal(data.skipped,0)
+ assert.equal(data.decks.length,decks.length)
+-const sheet=[['构筑编号','作品','构筑','卡号','练习技能','投入','参赛次数','起手出现局数','上手局数','出场局数','持有未用局数','曾可打仍未用局数','未上手局数','上手总张数','打出总张数','结束时持有总张数']]
++const sheet=[['构筑编号','作品','构筑','卡号','练习技能','投入','参赛次数','起手出现局数','上手局数','出场局数','持有未用局数','曾可打仍未用局数','未上手局数','上手总张数','打出总张数','结束时持有总张数','手牌弃置','实战动作']]
+ for(const row of data.decks){
+   assert.equal(row.total.n,passes*16)
+   assert.equal(row.seeds.size,passes*8)
+@@ -243,13 +243,13 @@ for(const row of data.decks){
+     assert.equal(u.seen.n,u.played.n+u.held.n)
+     assert.equal(u.missed.n+u.seen.n,row.total.n)
+     assert(u.seen.n>=u.opening&&u.plays>=u.played.n&&u.affordableHeld<=u.held.n)
+-    sheet.push([id,row.series,row.name,u.key,u.skill,u.copies,row.total.n,u.opening,u.seen.n,u.played.n,u.held.n,u.affordableHeld,u.missed.n,u.plays+u.left,u.plays,u.left])
++    sheet.push([id,row.series,row.name,u.key,u.skill,u.copies,row.total.n,u.opening,u.seen.n,u.played.n,u.held.n,u.affordableHeld,u.missed.n,u.plays+u.left+u.discarded,u.plays,u.left,u.discarded,u.effectName])
+   }
+ }
+ const message=[
+   '组牌与对局整体验证',
+   '本地完整卡文版，按主卡号去重，排除 AP。所有数字都来自本次构建。',
+-  total+' 种主卡，'+sources.filter(c=>practiceSignal(c)).length+' 种使用正文动作选择练习技能，其余使用类型、参数、关键词或触发。每种只映射一个技能。',
++  total+' 种主卡，'+sources.filter(c=>practiceSignal(c)).length+' 种在基础档案中按正文动作分配练习技能。实战优先按已编译的卡效序列结算，详见卡效实测。',
+   '逐卡比对模型拆解与对局映射，并核对了所有入组卡的对局快照技能。',
+   db.works.length+' 部作品，'+opened+' 部有可用的 50 张方案。其余作品为 '+(blank.join('、')||'无')+'。',
+   plans+' 个自动方案均通过内置亚洲构筑校验，按主卡张数去重后为 '+decks.length+' 套。逐一检查了新旧快照还原。',
+@@ -262,7 +262,7 @@ const message=[
+   drills+' 局可作最后一步练习，共 '+answers+' 个合法选择，逐一按正式结算函数执行并对照比分和最优净分。相同局面可能重复。',
+   '概率采用不放回抽样，零费产能指消耗 1 AP、费用为零、有产能的非事件牌。只要 1 张时，首次未中再搁置重抽的命中概率等于一次看 14 张，已逐套复核。',
+   ...(writer?['额外生成 '+games/8+' 份可导入的 8 局记录，见交换先手比分表。单独的 20 局标准与深思体验样本未计入上述统计。']:[]),
+-  '表格可按本次导出的构筑编号关联。单卡对局样本按构筑与卡号记录。起手为练习的 5 张，与组牌精算的 7 张分开。双方的每次出场均各计一次。上手局数等于出场与持有未用局数之和。',
++  '表格可按本次导出的构筑编号关联。单卡对局样本按构筑与卡号记录。起手为练习的 5 张，与组牌精算的 7 张分开。双方的每次出场均各计一次。上手局数等于出场与持有未用局数之和，计入手牌弃置，不计牌库直接移出。',
+   '本报告检查程序一致性。练习为原创三路规则，对局结果无法预测实体赛事胜率。'
+ ].join('\n')
+ writeFileSync(join(dir,'单卡对局样本.csv'),'\ufeff'+sheet.map(row=>row.map(quote).join(',')).join('\r\n'))
+diff --git a/src/Arena.tsx b/src/Arena.tsx
+index 7556893..80a4ed3 100644
+--- a/src/Arena.tsx
++++ b/src/Arena.tsx
+@@ -25,11 +25,13 @@ import {PairReport} from './PairReport.tsx'
+ import {UnitReport} from './UnitReport.tsx'
+ import {ArenaReport} from './ArenaReport.tsx'
+ import {rememberForce} from './arenaReport.ts'
++import {effectName,effectText,executable} from './battleFx.ts'
++import {compiledCount,EffectCount,EffectSteps,EffectTargets,StepEffects} from './BattleEffects.tsx'
+ import './arena.css'
+ 
+ type Mode=Setup['mode']
+ type View='lobby'|'game'|'records'|'lessons'|'league'
+-type Config={thinking:boolean;styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side}
++type Config={thinking:boolean;styles:Pair<Style>;mode:Mode;count:number;trained:boolean;guide:boolean;first:Side;seed:string}
+ type Option={deck:Deck;source:string;key:string}
+ type Challenge={deck:Deck;opponent?:Deck}
+ type Pending={id:string;game:RecordGame;guide:boolean}
+@@ -44,6 +46,11 @@ const flip=<T,>(pair:Pair<T>):Pair<T>=>[pair[1],pair[0]]
+ function replace<T>(pair:Pair<T>,i:Side,v:T):Pair<T>{return i?[pair[0],v]:[v,pair[1]]}
+ const deckKey=(d:Deck)=>d.series+'|'+d.name+'|'+Object.keys(d.cards).sort().map(id=>id+'='+d.cards[id]).join(',')
+ const seedValue=()=>Math.floor(Math.random()*4294967296)
++function fixedSeed(input:string){
++  const text=input.trim()
++  if(!text)return undefined
++  return /^\d+$/.test(text)&&Number(text)<=0xffffffff?Number(text):null
++}
+ const pct=(n:number,total:number)=>total?(n*100/total).toFixed(1).replace(/\.0$/,'')+'%':'—'
+ const recent=<T extends {date:number}>(rows:T[])=>rows.sort((a,b)=>b.date-a.date)
+ const screenTop=()=>window.scrollTo({top:0,behavior:'instant'})
+@@ -117,7 +124,7 @@ function available(deck:Deck,item:Challenge|null,saved:Deck[],pools:string[]){
+ export function Arena(){
+   const {store,deck,page,modal,alert,arenaRequest,requestMatch}=useApp()
+   const [view,setView]=useState<View>('lobby')
+-  const [config,setConfig]=useState<Config>({thinking:false,mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false})
++  const [config,setConfig]=useState<Config>({thinking:false,mode:'play',count:1,styles:['均衡','均衡'],trained:true,first:0,guide:false,seed:''})
+   const [playingLeague,leagueRunning]=useState(false)
+   const [returnTo,rememberPage]=useState<'league'|'records'>('records')
+   const [poolIds,selectPools]=useState<string[]>([])
+@@ -252,8 +259,10 @@ export function Arena(){
+   }
+   function launch(){
+     if(!loaded||batch||!choices.every(Boolean))return
++    const seed=fixedSeed(config.seed)
++    if(seed===null){alert('固定种子应为 0 至 4294967295 的整数，留空可随机生成。');return}
+     if(choices.some(c=>validate(db,c.deck,true).length)){alert('卡池已变动，请重新选择有效卡组');return}
+-    const s:Setup={v:RULE,thinking:config.thinking,mode:config.mode,first:config.first,trained:config.trained,seed:seedValue(),styles:config.styles,
++    const s:Setup={v:RULE,thinking:config.thinking,mode:config.mode,first:config.first,trained:config.trained,seed:seed??seedValue(),styles:config.styles,
+       sides:[rememberForce(db,choices[0].deck),rememberForce(db,choices[1].deck)]}
+     if(config.mode==='auto'&&config.count>1)void runMany(s,config.count)
+     else protect(()=>start(s,config.guide))
+@@ -315,7 +324,9 @@ type LobbyProps={
+ }
+ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUnit,batch,stop,records,lessons,watch,onRecords,onLearn,loaded}:LobbyProps){
+   const {mode,styles,trained,first,guide}=config
++  const forces=useMemo(()=>choices.map(o=>o&&toForce(db,o.deck)),[choices[0]?.deck,choices[1]?.deck])
+   const auto=mode==='auto',many=auto&&config.count>1
++  const invalidSeed=fixedSeed(config.seed)===null
+   const summary=matchStats(records.filter(g=>g.setup.mode===mode))
+   const patch=(v:Partial<Config>)=>setConfig({...config,...v})
+   const heading=['我方','对手']
+@@ -334,7 +345,7 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
+             const work=db.titles.get(opt.deck.series)!
+             return <div key={i} className={'prism-side side'+i}>
+               <div className="prism-role"><span className="prism-avatar">{!auto&&!i?<UserRound/>:<Bot/>}</span><span>{role}<small>{work.name}</small></span>
+-                <button className="prism-text" onClick={()=>openUnit(toForce(db,opt.deck))}><Eye size={15}/>映射</button>
++                <button className="prism-text" onClick={()=>openUnit(forces[i])}><Eye size={15}/>映射</button>
+               </div>
+               <label className="prism-pick"><span>作品</span>
+                 <span><select aria-label={role+'作品'} value={work.id} onChange={e=>pickPool(i,e.target.value)}>
+@@ -349,6 +360,7 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
+               <div className="prism-pick"><span>{!auto&&!i?'建议风格':'AI 风格'}</span>
+                 <div className="prism-choices">{STYLES.map(v=><button key={v} aria-pressed={styles[i]===v} onClick={()=>patch({styles:replace(styles,i,v)})}>{v}</button>)}</div>
+               </div>
++              <EffectCount force={forces[i]}/>
+             </div>
+           })}
+           <div className="prism-vs"><b>VS</b><button className="icon" title="交换双方卡组和风格" aria-label="交换双方卡组和风格" onClick={swap}><ArrowRightLeft size={16}/></button></div>
+@@ -363,17 +375,25 @@ function Lobby({opts,pickPool,choices,config,setConfig,change,swap,launch,openUn
+           </div></div>:<p className="prism-pairnote"><ArrowRightLeft size={16}/>每两局使用相同起手，交换先手。停止时只保存完整的两局。</p>}
+           {!many&&<Switch value={guide} toggle={v=>patch({guide:v})} sub="在每次 AI 出牌前暂停，允许你纠正">指导 AI</Switch>}
+         </div>
++        <div className="prism-seed">
++          <label>固定种子<input type="text" inputMode="numeric" autoComplete="off" aria-label="固定种子"
++            value={config.seed} placeholder="留空随机" aria-invalid={invalidSeed} aria-describedby="prism-seed-note"
++            onInput={e=>patch({seed:e.currentTarget.value})}/></label>
++          {!!config.seed&&<button type="button" className="prism-text" aria-label="清空固定种子" onClick={()=>patch({seed:''})}>清空</button>}
++          <small id="prism-seed-note" role="status">{invalidSeed?'请输入 0 至 4294967295 的整数，或留空随机。':many?
++            '每两局共用一个种子，下一组加 1，超过上限从 0 开始。':'相同卡组、顺序和种子可复现起手。'}</small>
++        </div>
+         <Switch value={config.thinking} toggle={v=>patch({thinking:v})} sub={many?'双方按已公开出牌估算应对，批量运行会更慢':'从公开牌表和历轮出牌估算应对。人机建议和本局 AI 同时生效'}>深思模式</Switch>
+         <Switch value={trained} toggle={v=>patch({trained:v})} sub={lessons.length?'已有 '+lessons.length+' 条指导，会影响相似局面的选择':'纠正会保存在本机，供相似局面参考'}>应用指导记录</Switch>
+       </fieldset>
+       {batch?<div className="prism-progress" role="status"><span>正在对弈 {batch.done} / {batch.goal} 局</span><progress max={batch.goal} value={batch.done}/><button className="btn subtle" onClick={stop}><Square size={14}/>停止</button></div>:
+-        <button disabled={!loaded||!choices.every(Boolean)} className="btn primary prism-launch" onClick={launch}><Swords size={19}/>{loaded?actions:'正在读取本地存档'}</button>}
++        <button disabled={!loaded||!choices.every(Boolean)||invalidSeed} className="btn primary prism-launch" onClick={launch}><Swords size={19}/>{loaded?actions:'正在读取本地存档'}</button>}
+     </div>
+     <aside className="prism-aside">
+       <section className="prism-card prism-intro">
+         <div className="prism-kicker"><Orbit size={16}/> PRISM FRONT</div>
+         <h2>棱镜战线</h2><p>6 轮 · 3 条战线 · 每轮最多出 2 张</p>
+-        <small>原创练习规则。卡组费用、战力和关键词会映射成战术单位。复杂卡文不会逐条执行，战绩仅供模拟参考。</small>
++        <small>原创练习规则。点「映射」查看每张牌的结算方式和联动目标。实战逐步显示结果，战绩仅供本规则下的练习参考。</small>
+       </section>
+       <section className="prism-card prism-recent">
+         <div className="prism-section"><h3>{label(mode)}战绩</h3><button className="prism-text" disabled={!!batch} onClick={onRecords}>全部记录<ChevronRight size={15}/></button></div>
+@@ -425,6 +445,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+   const card=slot<0?null:tokens[side.hand[slot]]
+   const chosen=card&&card.cost<=side.energy
+   const suggested=best&&(hint||coach)?best:undefined
++  const suggestedToken=suggested&&s.sides[t].tokens[suggested.a.token]
+   const canPass=predictions.length===1
+   const armed=!!pick&&legal(s,b,pick)
+   const teaching=coach&&armed&&best&&!sameAction(pick!,best.a)
+@@ -517,6 +538,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+               <span className="prism-avatar">{s.mode==='play'&&!i?<UserRound/>:<Bot/>}</span>
+               <div className="prism-army"><b>{contest(s,i)} <small>{s.styles[i]}</small></b>
+                 <span title={s.sides[i].label}>{s.sides[i].label}</span>
++                <small>卡文动作 {compiledCount(s.sides[i])} 张</small>
+                 <small><Zap size={13}/>{p.energy}<Layers3 size={13}/>{p.hand.length}<i/>{end?'完赛':p.spent===2?'已结束':'余 '+(2-p.spent)+' 手'}</small>
+               </div>
+               <strong key={p.score}>{p.score}</strong>
+@@ -550,6 +572,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+           })}
+         </div>
+         <p key={pos} className="prism-last" aria-live="polite"><Activity size={15}/><span>{lastChange}{frame.result&&<strong> · 第 {frame.result.round} 轮 +{frame.result.award[0]} ∶ +{frame.result.award[1]}</strong>}</span></p>
++        <StepEffects show={prev&&(replay||s.mode==='auto'||prev.turn===0)?s.sides[prev.turn]:undefined} events={frame.effects} label={'第 '+pos+' 步结算'}/>
+       </div>
+       {end?<div className="prism-finish">
+         <Trophy size={34}/><h2>{scoreText} · {game.score.join(' ∶ ')}</h2>
+@@ -568,15 +591,16 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+           {side.hand.map((id,i)=>{
+             const v=tokens[id],affordable=v.cost<=side.energy
+             return <button key={i+'-'+id} disabled={!replay&&!auto&&!input} aria-pressed={slot===i} onClick={()=>pickCard(i)}
+-              style={unitHue(v)} title={v.name+' · '+instructions[v.skill]}
++              style={unitHue(v)} title={v.name+' · '+effectText(v)} data-fx={executable(v)}
+               className={(!affordable?'locked ':'')+(slot===i?'picked ':'')+(suggested?.a.token===id&&slot===-1?'best':'')}>
+               <span><strong><Zap size={13}/>{v.cost}</strong><b>{v.power}<ChevronsUp size={14}/></b></span>
+               <span className="prism-sigil"><UnitIcon v={v}/></span>
+-              <span className="prism-uname">{v.name}</span><small>{v.skill}</small>
++              <span className="prism-uname">{v.name}</span><small className={v.fx?.length?'fx-label':''}>{effectName(v)}</small>
+             </button>
+           })}
+         </div>
+-        {card&&<div className="prism-tip"><b>{card.name} · {card.skill}</b> {instructions[card.skill]} {!chosen&&<strong>能量不足</strong>} <small>{db.byId.has(card.key)?displayId(db.byId.get(card.key)!):card.key}</small></div>}
++        {card&&<div className="prism-tip"><b>{card.name} · {effectName(card)}</b> {effectText(card)} {!chosen&&<strong>能量不足</strong>} <small>{db.byId.has(card.key)?displayId(db.byId.get(card.key)!):card.key}</small></div>}
++        {card&&<EffectTargets key={card.key} unit={card} force={s.sides[party]} owner={side}/>}
+         {input&&<div className="prism-buttons">
+           <span>{armed&&pick?(pick.token<0?'结束本轮':describe(s,t,pick)):canPass?'能量不足，可结束本轮':chosen?'请选择上方战线':coach?'选其他手牌和战线即可纠正':'先选手牌，再选战线'}</span>
+           {me?<button className="prism-text" onClick={()=>prompt(!hint)} aria-expanded={hint}><Lightbulb size={16}/>{hint?'收起建议':'AI 建议'}</button>:null}
+@@ -589,6 +613,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+             <button onClick={()=>act(suggested.a,coach?'ai':'hint')} className="btn subtle"><Check size={14}/>{coach?'按 AI 计划执行':'采纳建议'}</button>
+           </div>
+           <p>{suggested.reason}</p>
++          {!!suggestedToken?.fx?.length&&<p className="fx-hint">{effectName(suggestedToken)}　{effectText(suggestedToken)}</p>}
+           {predictions.length>1&&!coach&&<details><summary>其他候选</summary>{predictions.slice(1,3).map((m,i)=><p key={i}><b>{describe(s,t,m.a)}</b> · {m.reason}</p>)}</details>}
+         </div>}
+         {replay&&nextIsAi&&<button className="prism-text prism-correct" onClick={()=>correct(s,steps.slice(0,pos))}><GraduationCap size={16}/>从这里开始指导 AI</button>}
+@@ -598,6 +623,7 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+     <aside className="prism-aside">
+       <div className="prism-card prism-transcript">
+         <div className="prism-section"><h3><ListChecks size={17}/>行动记录</h3><span>{pos} 步</span></div>
++        {replay&&<EffectSteps frames={frames} pos={pos} jump={jump}/>}
+         {prev&&decision.by==='ai'&&!end&&!replay&&!coach&&<button onClick={()=>correct(s,steps.slice(0,-1))} className="prism-text prism-correct"><GraduationCap size={16}/>回到上一步指导 AI</button>}
+         <Timeline {...{game,frames,pos,replay,jump}}/>
+         <div className="prism-section prism-logfooter">
+@@ -617,6 +643,8 @@ function Table({game,replay,at,running,autoplay,lessons,guide,changeGuide,progre
+ }
+ 
+ function UnitIcon({v}:{v:Token}){
++  if(executable(v))return <Sparkles strokeWidth={1.55}/>
++  if(v.fx?.length)return <Swords strokeWidth={1.55}/>
+   const Icon=({支援:Orbit,突进:ChevronsUp,压制:Target,驻留:Flag,补给:Layers3,侦察:Eye,守备:Shield,部署:Swords,连携:Sparkles,强化:Activity,充能:Zap})[v.skill]
+   return <Icon strokeWidth={1.55}/>
+ }
+@@ -637,6 +665,7 @@ function Timeline({game,frames,pos,replay,jump}:{game:RecordGame;frames:Frame[];
+           <b>{describe(game.setup,t,step)}</b>
+           {step.proposed&&<small>原计划 {describe(game.setup,t,step.proposed)}</small>}
+           {step.note&&<small>备注 · {step.note}</small>}
++          {frames[index+1].effects?.map((event,i)=><small key={i} className="fx-log" data-op={event.op}>{i+1}. {event.text}</small>)}
+           {result&&<em>本轮 +{result.award[0]} ∶ +{result.award[1]}　累计 {result.totals.join(' ∶ ')}</em>}
+         </span>
+       </button>
+@@ -727,6 +756,7 @@ function Lessons({lessons,removeAsk,practice}:{lessons:Lesson[];removeAsk:(ask:D
+ 
+ function Popup({pop,close,remove}:{pop:Pop;close:()=>void;remove:(ask:DeleteAsk)=>void}){
+   const root=useRef<HTMLDialogElement>(null)
++  const [onlyFx,showFx]=useState(false)
+   useEffect(()=>{
+     const dialog=root.current!
+     dialog.showModal()
+@@ -736,24 +766,31 @@ function Popup({pop,close,remove}:{pop:Pop;close:()=>void;remove:(ask:DeleteAsk)
+   return <dialog ref={root} className="prism-popup" aria-label={title} onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+     <div><div className="prism-section"><h3>{title}</h3><button className="icon" onClick={close} aria-label="关闭"><X size={20}/></button></div>
+       {pop.name==='guide'?<>
+-        <p>这是一套原创三路对战练习规则，使用 50 张主卡组的数值和主要关键词。行动点卡不参与战斗，战绩仅反映这套规则下的表现。</p>
++        <p>这是一套原创三路对战练习规则，使用 50 张主卡的参数和可识别的卡文片段。行动点卡不参与战斗，战绩仅反映这套规则下的表现。</p>
+         <h4>选一张牌，再选一条战线</h4>
+         <p>开局抽 5 张。每轮双方交替行动，每人最多出 2 张，也可以提前结束本轮。闪电代表消耗的能量，双箭头代表基础战力。战力会叠加在对应战线，部分技能还能影响其他战线。</p>
+         <h4>赢下战线，争夺轮换的 2 分路</h4>
+         <p>双方行动结束后，各路战力较高的一方得分。金色目标路值 2 分，其余各 1 分，战力相同无人得分。共 6 轮，总分高者获胜，同分为平局。</p>
+-        <p>每轮结束后清空战力和能量，保留手牌并补至 5 张，交换先手。每轮基础能量从 4 逐轮增加至 9。驻守和充能类技能按下表结算。</p>
++        <p>每轮结束后清空战力和能量，保留手牌并补至 5 张，交换先手。每轮基础能量从 4 逐轮增加至 9。</p>
++        <h4>卡文动作如何结算</h4>
++        <p>卡文动作只保留可识别的片段和映射说明列出的条件。超出范围的检索仅部署基础战力，其他未匹配单位使用基础技能。选中手牌看作用方式，出牌后看结算明细，回放时可用「上一处」和「下一处」定位。</p>
++        <p>卡文中每 500 BP 折算 1 点战力，增减战力的单项幅度最多 8 点，击破按单独门槛判定。己方激活 1 张 AP 折算 1 点能量。指定友方或敌方的效果作用于所选战线。低费衔接加成要求本轮或上一轮打出过匹配的底座。</p>
+         <h4>两种指导方式</h4>
+         <p>轮到你时点「AI 建议」，可以直接采纳。打开「指导 AI」，在 AI 行动前选择其他手牌或落点，点击「纠正并执行」。系统会记录你的选择。也可回放至某一步，再从该局面开始指导。</p>
+         <p>AI 会评估每个合法出牌方案，考虑得分、战力差、下轮收益和第二手选择。它看不到对方手牌和牌库次序。「抢攻」偏重目标路，「稳守」偏重驻守，「均衡」兼顾各路。</p>
+-        <h4>战术技能</h4>
++        <h4>基础技能</h4>
+         {Object.entries(instructions).map(([k,v])=><p key={k}><b>{k}</b>　{v}</p>)}
+       </>:pop.name==='units'?<>
+-        <p>{pop.force.series} · {pop.force.label} · 50 张</p>
+-        <p>费用与 AP 折算为 1 至 6 点能量，战力由 BP、费用和类型估算。每张牌仅映射一个练习技能，优先采用正文中归属明确的资源或压制动作。时点、代价和完整效果不在本练习中执行。</p>
+-        {pop.force.tokens.map(t=><div key={t.key} style={unitHue(t)} className="prism-unit">
++        <p>{pop.force.series} · {pop.force.label}</p>
++        <EffectCount force={pop.force}/>
++        <p>费用与 AP 折算为 1 至 6 点能量，基础战力由 BP、费用和类型估算。卡文动作来自可识别片段，仅按下列说明执行。超出范围的检索仅部署基础战力。</p>
++        {compiledCount(pop.force)>0&&<Switch value={onlyFx} toggle={showFx}>只看有卡文动作的单位</Switch>}
++        {pop.force.tokens.filter(t=>!onlyFx||executable(t)).map(t=><div key={t.key} style={unitHue(t)} className="prism-unit" data-fx={executable(t)}>
+           <div><b>{t.name} × {t.count}</b><span><Zap size={14}/>{t.cost} <ChevronsUp size={14}/>{t.power}</span></div>
+-          <small>{db.byId.has(t.key)?displayId(db.byId.get(t.key)!):t.key} · {t.skill} · {instructions[t.skill]}</small>
+-          <small>依据　{db.byId.has(t.key)&&practiceSignal(db.byId.get(t.key)!)?.reason||'类型、关键词、触发或基础参数'}</small>
++          <small>{db.byId.has(t.key)?displayId(db.byId.get(t.key)!):t.key} · {effectName(t)}</small>
++          <small className={t.fx?.length?'fx-detail':''}>{effectText(t)}</small>
++          <EffectTargets unit={t} force={pop.force}/>
++          {!t.fx?.length&&<small>基础技能依据　{db.byId.has(t.key)&&practiceSignal(db.byId.get(t.key)!)?.reason||'类型、关键词、触发或基础参数'}</small>}
+         </div>)}
+       </>:<>
+         <p>{pop.name==='remove'?pop.item.text+' 删除后无法恢复。':'开始后，当前未完成的练习会被新局替换。已经保存的战绩和指导记录不会改变。'}</p>
+diff --git a/src/ArenaReport.tsx b/src/ArenaReport.tsx
+index 988f68d..574537d 100644
+--- a/src/ArenaReport.tsx
++++ b/src/ArenaReport.tsx
+@@ -4,6 +4,7 @@ import {db,useApp} from './state.tsx'
+ import {SITES,type RecordGame} from './battle.ts'
+ import {download} from './io.ts'
+ import {analyzeGames,byUsage,caveat,fmtRate,mean,recoverDeck,serializable,suggestions,type SnapshotStats} from './arenaReport.ts'
++import {effectName} from './battleFx.ts'
+ import './arenaReport.css'
+ 
+ type Props={items:RecordGame[];watch:(game:RecordGame,pos?:number)=>void}
+@@ -100,6 +101,29 @@ function OneReport({r,watch}:{r:SnapshotStats;watch:Props['watch']}){
+         <p>按单位所带技能计数，条件技能可能没有发动。</p>
+       </div>
+     </div>
++    {!!r.effects.size&&<section className="pa-effects">
++      <h4>卡效实测</h4>
++      <p>按结算步骤计数。检索看实际入手，衔接看是否获得加成，削弱看实际扣除。点次数可回放一例。</p>
++      <div><b>动作</b><b>判定</b><b>生效</b><b>落空</b><b>生效率</b></div>
++      {[...r.effects].map(([name,x])=><div key={name}>
++        <strong>{name}</strong><span>{x.resolved}</span>
++        {([x.hit,x.miss] as const).map((example,i)=>example?
++          <button key={i} className="prism-text" aria-label={'回看'+name+(i?'落空':'生效')} onClick={()=>watch(example.game,example.pos)}><Play size={12}/>{i?x.resolved-x.changed:x.changed}</button>:<span key={i}>0</span>)}
++        <span>{fmtRate(x.changed,x.resolved)}</span>
++      </div>)}
++      {!!r.targets.size&&<details className="pa-targets">
++        <summary>逐卡检查检索和衔接 · {r.targets.size} 项</summary>
++        <p>目标数按原配扣除当前发动卡。实际可用数量还会随抽牌、出牌和弃牌改变。</p>
++        {[...r.targets].sort(([,a],[,b])=>a.copies-b.copies||b.attempts-a.attempts).map(([id,t])=>
++          <article key={id}>
++            <div><strong>{t.id} · {t.action}</strong>
++              <small>{!t.copies?(t.action==='检索'?'没有匹配目标':'没有匹配底座'):
++                (t.action==='检索'?'匹配目标 ':'匹配底座 ')+t.copies+' 张'}　生效 {t.hits} / {t.attempts} 次</small>
++            </div>
++            {t.sample&&<button className="prism-text" onClick={()=>watch(t.sample!.game,t.sample!.pos)}><Play size={13}/>回看落空</button>}
++          </article>)}
++      </details>}
++    </section>}
+     <div className="pa-observation">
+       <div className="prism-section"><h4><Lightbulb size={17}/>复盘建议</h4>
+         {sample&&<button className="prism-text" onClick={()=>watch(sample.game,sample.position)}><Play size={13}/>看失分示例 · {sample.side?'B':'A'} 方第 {sample.round} 轮</button>}
+@@ -112,7 +136,7 @@ function OneReport({r,watch}:{r:SnapshotStats;watch:Props['watch']}){
+       <div>
+         <span>战术单位</span><span>投入</span><span>起手张数</span><span>出牌次数</span>
+         {[...r.unitUses.values()].sort((a,b)=>b.plays-a.plays).map(({token:v,openings,plays})=>
+-          <div key={v.key}><b>{v.name} <small>{v.skill}</small></b><span>{v.count}</span><span>{openings}</span><span>{plays}</span></div>)}
++          <div key={v.key}><b>{v.name} <small>{effectName(v)}</small></b><span>{v.count}</span><span>{openings}</span><span>{plays}</span></div>)}
+       </div>
+     </details>
+   </div>
+diff --git a/src/BattleEffects.tsx b/src/BattleEffects.tsx
+new file mode 100644
+index 0000000..7c776e3
+--- /dev/null
++++ b/src/BattleEffects.tsx
+@@ -0,0 +1,68 @@
++import type {Field,Force,Frame,Token} from './battle.ts'
++import {executable,linkedFx} from './battleFx.ts'
++import './battleEffects.css'
++
++export function compiledCount(f:Force){
++  return f.tokens.reduce((n,t)=>n+(executable(t)?t.count:0),0)
++}
++
++export function EffectCount({force}:{force:Force}){
++  const copies=compiledCount(force),types=force.tokens.filter(executable).length
++  const ordinary=force.tokens.reduce((n,t)=>n+(t.fx?.[0]?.op==='defer'?t.count:0),0)
++  const total=force.tokens.reduce((n,t)=>n+t.count,0)
++  return <div className="fx-count">
++    <span>卡文动作 <b>{copies} / {total} 张</b> · {types} 种</span>
++    <small>基础技能 {total-copies-ordinary} 张{ordinary>0&&' · 仅部署 '+ordinary+' 张'}</small>
++  </div>
++}
++
++// References are indices into the original force, not cards in the hand or
++// remaining pile. Keep the roster separate from dynamic link eligibility.
++export function EffectTargets({unit,force,owner}:{unit:Token;force:Force;owner?:Field}){
++  const tokens=force.tokens
++  return <>{unit.fx?.map((x,index)=>{
++    if(x.op!=='link'&&x.op!=='search')return null
++    const groups=x.op==='search'&&x.groups||[x.ids]
++    const copies=x.ids.reduce((n,i)=>n+tokens[i].count,0)
++    const title=x.op==='link'?'衔接底座':'检索目标'
++    return <div key={index} className="fx-targets">
++      {x.op==='link'&&owner&&<small>{linkedFx(x,owner)?'衔接已满足，本路 +'+x.n:'衔接未满足，本路没有额外加成'}</small>}
++      {copies?<details>
++        <summary>{title} · 原组 {x.ids.length} 种 / {copies} 张</summary>
++        {groups.map((group,g)=><div key={g}>
++          {groups.length>1&&<b>第 {g+1} 组</b>}
++          {group.length?group.map(id=><small key={id}>{tokens[id].name}　{tokens[id].key} × {tokens[id].count}</small>):<small>该组无目标</small>}
++        </div>)}
++        <small>按原始投入展示。同一卡号可能属于多组，合计只数一次。</small>
++      </details>:<small>组内没有匹配的{title}。</small>}
++    </div>
++  })}</>
++}
++
++// Only pass a force to expose identities for one's own hand or a review.
++// Unlike the transcript, this view can show all physical slots in order.
++export function StepEffects({events,label,show}:{events:Frame['effects'];label:string;show?:Force}){
++  if(!events?.length)return null
++  return <div className="fx-events">
++    <b>{label}</b>
++    <ol>{events.map((event,i)=><li key={i} data-op={event.op}>{event.text}
++      {show&&!!event.cards?.length&&<details className="fx-slots">
++        <summary>{event.op==='search'?'查看匹配和去向':'查看卡号'}</summary>
++        {event.cards.map(({id,result},slot)=><div key={slot}>
++          <span>{slot+1}. {show.tokens[id].name} · {show.tokens[id].key}</span><strong>{result}</strong>
++        </div>)}
++      </details>}
++    </li>)}</ol>
++  </div>
++}
++
++export function EffectSteps({frames,pos,jump}:{frames:Frame[];pos:number;jump:(n:number)=>void}){
++  const steps=frames.flatMap((f,i)=>f.effects?.length?[i]:[])
++  if(!steps.length)return null
++  const prev=steps.filter(n=>n<pos).at(-1),next=steps.find(n=>n>pos)
++  return <div className="fx-seek">
++    <span>卡效结算 · {steps.length} 步</span>
++    <button type="button" aria-label="上一次卡效结算" disabled={prev===undefined} onClick={()=>prev!==undefined&&jump(prev)}>上一处</button>
++    <button type="button" aria-label="下一次卡效结算" disabled={next===undefined} onClick={()=>next!==undefined&&jump(next)}>下一处</button>
++  </div>
++}
+diff --git a/src/ClosingDrill.tsx b/src/ClosingDrill.tsx
+index 28fa866..a5af6c4 100644
+--- a/src/ClosingDrill.tsx
++++ b/src/ClosingDrill.tsx
+@@ -1,7 +1,8 @@
+ import {useMemo,useRef,useState} from 'react'
+ import {ChevronDown,ChevronRight,Target} from 'lucide-react'
+ import {closingSet,drillStats,drillStep,freshDrill,type Drill,type DrillEvent,type Question} from './closingDrill.ts'
+-import {actionKey,awardAt,describe,instructions,lanes,linked,other,PASS,sameAction,SITES,type Action,type RecordGame} from './battle.ts'
++import {actionKey,awardAt,describe,lanes,linked,other,PASS,sameAction,SITES,type Action,type RecordGame} from './battle.ts'
++import {effectName,effectText} from './battleFx.ts'
+ import './closingDrill.css'
+ import './drillReview.css'
+ 
+@@ -65,7 +66,7 @@ function Session({tasks,watch,batch}:{tasks:Question[];watch:Props['watch'];batc
+     {[...new Set(p.hand)].map(id=>{
+       const u=policy.sides[t].tokens[id]
+       return u.cost<=p.energy&&<div className="cd-unit" key={id}>
+-        <div><strong>{u.name} · 战力 {u.power}</strong><small>{u.skill}　{u.skill==='连携'?(linked(policy,p,t,u)?'已满足条件，额外增加 3 点。':'当前没有共同特征，不加战力。'):instructions[u.skill]}</small></div>
++        <div><strong>{u.name} · 战力 {u.power}</strong><small>{effectName(u)}　{!u.fx?.length&&u.skill==='连携'?(linked(policy,p,t,u)?'已满足条件，额外增加 3 点。':'当前没有共同特征，不加战力。'):effectText(u)}</small></div>
+         <div>{lanes.map(i=>button({token:id,lane:i},SITES[i]))}</div>
+       </div>
+     })}
+diff --git a/src/DecisionLab.tsx b/src/DecisionLab.tsx
+index be57219..d585766 100644
+--- a/src/DecisionLab.tsx
++++ b/src/DecisionLab.tsx
+@@ -1,10 +1,12 @@
+ import {useMemo,useState} from 'react'
+ import {ArrowRight,ChevronDown,GitFork,MapPin,Undo2} from 'lucide-react'
+ import {
+-  SITES,actionKey,describe,instructions,reconstruct,resultOf,scores,
++  SITES,actionKey,apply,describe,reconstruct,resultOf,scores,
+   type Action,type Pair,type RecordGame,type Side,type Step,
+ } from './battle.ts'
+ import type {Lesson} from './coach.ts'
++import {effectName,effectText} from './battleFx.ts'
++import {EffectTargets,StepEffects} from './BattleEffects.tsx'
+ import {alternatives,compareDecision} from './decisionLab.ts'
+ import {PlayReview,TeachReview} from './PlayReview.tsx'
+ import {LessonReview} from './LessonReview.tsx'
+@@ -66,6 +68,9 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
+   const data=useMemo(()=>variant?compareDecision(game,index,variant,lessons):null,
+     [game,index,choice,lessons])
+   const unit=variant&&variant.token>=0?setup.sides[actor].tokens[variant.token]:null
++  // A completed replay can resolve a proposed move on the original piles,
++  // just as the existing two-branch simulation does. Never feed this to AI.
++  const variantEffects=unit?.fx?.length?apply(setup,board,variant).effects:undefined
+   const action=(seat:Side,a:Action)=>a.token===-1?'停手 · 结束本轮':describe(setup,seat,a)
+   const chooseStep=(step:number)=>setPin({index:step})
+   const firstChange=steps.findIndex((a,i)=>alternatives(setup,frames[i].board,a).length>0)
+@@ -79,7 +84,7 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
+       <p>从这一步起，双方均由标准 AI 续走。两条分支从同一局面出发，沿用原始牌序，抽牌可能随行动改变。</p>
+       <small>比分顺序　{names[0]}（{setup.styles[0]}）∶ {names[1]}（{setup.styles[1]}）</small>
+     </div>
+-    <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index}
++    <PlayReview key={index} setup={setup} board={board} step={original} variant={variant} index={index} events={frames[index+1].effects}
+       choose={a=>setPin({index,choice:actionKey(a)})}/>
+     <LessonReview {...{setup,frames,steps,index,lessons}} pin={(index,a)=>setPin({index,choice:a&&actionKey(a)})}/>
+     <div className="dl-grid">
+@@ -111,7 +116,9 @@ export function DecisionLab({game,pos,lessons,onFork,learn}:Props){
+           </select>
+           <ChevronDown size={16}/>
+         </label>
+-        {unit?<p className="dl-unit"><b>{unit.skill} · {unit.power} 战力</b>{instructions[unit.skill]}</p>
++        {unit?<><p className="dl-unit"><b>{effectName(unit)} · {unit.power} 战力</b>{effectText(unit)}</p>
++          <EffectTargets key={index+'-'+unit.key} unit={unit} force={setup.sides[actor]} owner={board.state[actor]}/>
++          <StepEffects show={setup.sides[actor]} events={variantEffects} label="改走这一步的结算"/></>
+           :<p className="dl-unit">保留手牌，放弃本轮剩余行动。</p>}
+         <small className="dl-notice">{data.lessonCount?'仅参考开局前已有的 '+data.lessonCount+' 条指导。':'两条分支均使用基础策略。'}本次推演不写入指导记录，也不改动原局。</small>
+         </>:<div className="dl-idle">
+diff --git a/src/Effects.tsx b/src/Effects.tsx
+index a23fa99..f177884 100644
+--- a/src/Effects.tsx
++++ b/src/Effects.tsx
+@@ -1,3 +1,5 @@
++import {compileFx} from './compileFx.ts'
++import {effectName,effectText} from './battleFx.ts'
+ import {qualifies} from './constraints.ts'
+ import {useMemo,useState} from 'react'
+ import {ArrowRight,BookOpen,ChevronRight,ChartNoAxesCombined,ScanSearch,Download,FileJson,Workflow,TriangleAlert,BookMarked,GitBranch,ExternalLink} from 'lucide-react'
+@@ -18,6 +20,8 @@ export function EffectPanel({card:c}:{card:Card}){
+   const {detail,deck,stats,goModels}=useApp()
+   if(c.kind==='AP')return null
+   const m=cardModel(c)
++  const actions=compileFx(c,w.cards.filter(x=>x.kind!=='AP'&&deck.cards[x.id]>0))
++  const profile={skill:m.practice.skill,fx:actions.length?actions:undefined}
+   const {median,bpDifference,count}=compareCard(w,c)
+   const links=relations(w,c).slice(0,4)
+   const n=deck.cards[c.id]||0
+@@ -65,7 +69,7 @@ export function EffectPanel({card:c}:{card:Card}){
+     {!!links.length&&<><div className="eff-head"><h4>搭配候选</h4><span>按文本与特征推断</span></div>
+       <div className="eff-links">{links.map(({target:t,reason})=><button key={t.id} onClick={()=>detail(t)}><Picture c={t} small/><span><b>{t.name} · {t.cost} 费</b><small>{reason}</small></span><ChevronRight size={14}/></button>)}</div>
+     </>}
+-    <p className="eff-mapping"><b>练习场映射 · {m.practice.skill}</b> {m.practice.rule}</p>
++    <p className="eff-mapping"><b>三路练习 · {actions.length?'':'基础技能 · '}{effectName(profile)}</b> {effectText(profile)}{actions.some(x=>x.op==='link'||x.op==='search')&&' 目标按当前牌组统计。'}</p>
+     <button className="link" onClick={()=>goModels(w)}><ChartNoAxesCombined size={16}/>查看{w.name}的模型拆解 <ArrowRight size={15}/></button>
+   </section>
+ }
+@@ -82,8 +86,8 @@ function csvCell(v:unknown){
+ function writeModels(w:Work,items:Card[],json:boolean){
+   const rows=items.map(c=>snapshot(w,c))
+   if(json){download(w.name+'-卡效模型.json',JSON.stringify({version:1,series:w.name,cards:rows},null,2),'application/json');return}
+-  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','产能依据','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','练习技能','练习效果'],
+-    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.supply?.note,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule])]
++  const matrix=[['作品','卡号','卡名','类型','颜色','费用','消耗AP','BP','产能','产能依据','特征','效果','触发','触发说明','持有数量','同号上限','关键词','体系','来源','官网检索线索','功能','时机','条件线索','资源变化','对象','数值要求','时限','点名','特征要求','比较组种数','同档BP中位数','同档BP差值','候选配合','待复核','基础技能','基础练习效果','卡效实战片段（全作品）'],
++    ...rows.map(x=>[w.name,x.id,x.name,x.type,x.color,x.energy,x.ap,x.bp,x.output,x.supply?.note,x.attributes,x.text,x.trigger.type,x.trigger.description,x.stock,x.maxCopies,x.keywords,x.group,x.source,x.cues,x.roles,x.when,x.conditions,x.costs,x.targets,x.rules.map(t=>t.show),x.limits,x.names,x.traits,x.comparison.count,x.comparison.median||'',x.comparison.bpDifference,x.related.map(r=>r.id+' '+r.reason),x.cautions,x.practice.skill,x.practice.rule,x.battle])]
+   download(w.name+'-卡效模型.csv','\ufeff'+matrix.map(row=>row.map(v=>csvCell(Array.isArray(v)?v.join(' / '):v)).join(',')).join('\r\n'),'text/csv;charset=utf-8')
+ }
+ export function Models(){
+diff --git a/src/PlayReview.tsx b/src/PlayReview.tsx
+index 1ecea89..41b2eef 100644
+--- a/src/PlayReview.tsx
++++ b/src/PlayReview.tsx
+@@ -3,30 +3,33 @@ import {ArrowRight,BookOpenCheck,Check,GraduationCap} from 'lucide-react'
+ import {db} from './state.tsx'
+ import {displayId} from './cards.ts'
+ import {evidenceFor,rawText} from './evidence.ts'
+-import {actionKey,describe,instructions,practiceSignal,sameAction,type Board,type Action,type Step,type Setup,type Token} from './battle.ts'
++import {actionKey,describe,practiceSignal,sameAction,type Board,type Action,type Step,type Setup,type Token,type Frame} from './battle.ts'
++import {effectName,effectText} from './battleFx.ts'
++import {EffectTargets,StepEffects} from './BattleEffects.tsx'
+ import {lesson,stateKey,type Lesson} from './policy.ts'
+ import {reviewStep} from './decisionReview.ts'
+ import './playReview.css'
+ 
+ const signed=(n:number)=>n>0?'+'+n:String(n)
+ const playedBy={human:'自主出牌',coach:'玩家纠正',hint:'采纳建议',ai:'AI 决定'}
+-function Source({token}:{token:Token}){
++function Source({token,setup,board}:{token:Token;setup:Setup;board:Board}){
+   const c=db.byId.get(token.key)
+   const src=c&&evidenceFor(c),signal=c&&practiceSignal(c)
+   const code=c?displayId(c):token.key
+   const raw=rawText(src?.detail.effect||c?.effect||'')
+   return <details className="dr-source">
+-    <summary><BookOpenCheck size={15}/>{code} · {token.skill}的映射依据</summary>
+-    <p>当局练习技能　{instructions[token.skill]}</p>
+-    {c?<><p>当前卡库　{signal?(signal.skill===token.skill?signal.reason:'当前映射为'+signal.skill+'，历史战绩保留原技能'):'依据类型、关键词、触发或基础参数'}</p>
++    <summary><BookOpenCheck size={15}/>{code} · {effectName(token)}的映射依据</summary>
++    <p>当局结算说明　{effectText(token)}</p>
++    <EffectTargets unit={token} force={setup.sides[board.turn]} owner={board.state[board.turn]}/>
++    {c?<>{!token.fx?.length&&<p>基础技能参考　{signal?.skill===token.skill?signal.reason:'类型、关键词、触发或基础参数'}</p>}
+       {src?.body&&<p>时机　{src.body.timings.join('、')||'未标明'}　条件　{src.body.conditions.join('、')||'未提取'}　代价　{src.body.costs.join('、')||'未提取'}</p>}
+-      <p>正文　{raw||(src||c.reviewed?'无':'暂无原文')}</p>
+-      <small>每张牌只执行一个练习技能。正文、条件和代价供核对，触发栏单独处理。</small>
++      <p>当前卡库正文　{raw||(src||c.reviewed?'无':'暂无原文')}</p>
++      <small>核对时以当局快照为准。卡文动作只采用可识别片段，原文的其他条件和代价供查阅。</small>
+     </>:<p>原卡池已移除，保留对局时的技能快照。</p>}
+   </details>
+ }
+-type Props={setup:Setup;board:Board;step:Step;variant?:Action;choose:(a:Action)=>void;index:number}
+-export function PlayReview({setup,board,step,variant,choose,index}:Props){
++type Props={setup:Setup;board:Board;step:Step;variant?:Action;choose:(a:Action)=>void;index:number;events?:Frame['effects']}
++export function PlayReview({setup,board,step,variant,choose,index,events}:Props){
+   const {log,saved,candidates,actual}=reviewStep(setup,board,step)
+   const t=board.turn
+   const view=(a:Action)=>describe(setup,t,a)
+@@ -44,7 +47,8 @@ export function PlayReview({setup,board,step,variant,choose,index}:Props){
+         <p>{log.reason}</p>
+         <div className="dr-fact"><b>{playedBy[step.by]}</b> {match?'与推荐一致':view(step)}　能量 {board.state[t].energy} → {actual.energy}　即时净分 {signed(actual.diff)}</div>
+         {step.note&&<p>当时的指导　{step.note}</p>}
+-        {unit&&<Source token={unit}/>}
++        <StepEffects show={setup.sides[t]} events={events} label="原局这一步的结算"/>
++        {unit&&<Source token={unit} setup={setup} board={board}/>}
+       </div>
+       <div>
+         <div className="dr-line dr-label"><span>候选 · 可点选改走</span><span>策略分</span><span>即时净分</span></div>
+diff --git a/src/UnitReport.tsx b/src/UnitReport.tsx
+index a269c33..793a051 100644
+--- a/src/UnitReport.tsx
++++ b/src/UnitReport.tsx
+@@ -85,7 +85,7 @@ function Results({decks,skipped,watch}:Report&Pick<Props,'watch'>){
+         <div className="ur-sub">
+           <b>{row.name}</b> · {row.series} · {row.games} 局{row.mirrors?'（其中 '+row.mirrors+' 局镜像对战）':''} · {row.total.n} 次参赛 · {summary(row.total)}
+         </div>
+-        <p>上手率和出场率均按本构筑的参赛次数计算。每次至少拿到或打出 1 张即计入对应项。持有未用指拿到但整局未打出该卡。展开单卡可看回放。</p>
++        <p>上手率和出场率均按本构筑的参赛次数计算。上手包括刚拿到就弃置的牌，直接从牌库移出的牌不计。持有未用指上手后整局未打出该卡。展开单卡可看回放。</p>
+         <p className="ur-note">{row.seeds.size} 个不同种子 · 同种子和镜像样本可能相关。对手、操作与局势都会影响战绩，不能据此判断单卡强弱。</p>
+         <div className="ur-row ur-labels">
+           <span>战术单位 · 投入</span><span>上手率</span><span>出场率</span><span>持有未用</span><span>出场胜 / 平 / 负</span>
+@@ -105,7 +105,7 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
+   const playedLane=best?SITES[best.game.steps[best.at].lane]:null
+   return <details className="ur-unit" style={{'--ur-tone':HUES[u.color]} as CSSProperties}>
+     <summary className="ur-row">
+-      <span className="ur-name"><b>{u.name} × {u.copies}</b><small>{code(u.key)} · {u.skill}</small></span>
++      <span className="ur-name"><b>{u.name} × {u.copies}</b><small>{code(u.key)} · {u.effectName}</small></span>
+       <span>{fmtRate(seen.n,total)}<small>{ratio(seen.n,total)}</small></span>
+       <span>{fmtRate(played.n,total)}<small>{ratio(played.n,total)}</small></span>
+       <span>{held.n} 次<small>{u.affordableHeld} 次可打</small></span>
+@@ -114,7 +114,8 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
+       <ChevronDown size={15}/>
+     </summary>
+     <div className="ur-info">
+-      <p>投入 {u.copies} 张，消耗 {u.cost} 能量。起手拿到 {u.opening} 次（{fmtRate(u.opening,total)}）。累计上手 {u.plays+u.left} 张，打出 {u.plays} 张，结束时仍在手中 {u.left} 张。</p>
++      <p><b>{u.effectName}</b>　{u.effectText}</p>
++      <p>投入 {u.copies} 张，消耗 {u.cost} 能量。起手拿到 {u.opening} 次（{fmtRate(u.opening,total)}）。累计上手 {u.plays+u.left+u.discarded} 张，打出 {u.plays} 张，手牌弃置 {u.discarded} 张，结束时仍在手中 {u.left} 张。</p>
+       <div className="ur-outcomes">
+         {split.map(([name,s])=><div key={name}><b>{name} · {s.n} 次</b>
+           <small>{s.n?summary(s):'暂无记录'}</small>
+@@ -128,8 +129,8 @@ function Unit({u,total,seeds,watch}:{u:UnitResult;total:number;seeds:number;watc
+         </span>
+       </button>}
+       {unused&&<button className="ur-link" onClick={()=>watch(unused.game,unused.at)}>
+-        <Play size={14}/><span>{unused.affordable?'可打未用':'没有可打机会'} · {sideLabel(unused.side)}第 {unused.round} 轮
+-          <small>{unused.affordable?'回看最近一局中最后一次能量足够的选择。':'查看持牌时的能量和行动机会。'}</small>
++        <Play size={14}/><span>{unused.affordable?'可打未用':unused.discarded?'上手后弃置':'没有可打机会'} · {sideLabel(unused.side)}第 {unused.round} 轮
++          <small>{unused.affordable?'回看最近一局中最后一次能量足够的选择。':unused.discarded?'此局未获得可打机会，跳到从手牌弃置的那一步。':'查看持牌时的能量和行动机会。'}</small>
+         </span>
+       </button>}
+     </div>
+diff --git a/src/arenaReport.css b/src/arenaReport.css
+index e0199d0..71bb37f 100644
+--- a/src/arenaReport.css
++++ b/src/arenaReport.css
+@@ -77,3 +77,12 @@
+   .pa-observation .prism-section{flex-wrap:wrap;gap:4px}
+   .pa-units>div{font-size:11px}
+ }
++.pa-effects{margin-top:14px;border:1px solid #3c3849;border-radius:12px;padding:14px;background:#191922}
++.pa-effects p{font-size:12px;color:#bcb8cc;line-height:1.55}
++.pa-effects>div{display:grid;grid-template-columns:1fr 1fr 1.25fr 1.25fr 1.25fr;align-items:center;text-align:center;font-size:13px;min-height:34px;border-top:1px solid #34303f;font-variant-numeric:tabular-nums}
++.pa-effects .prism-text{justify-self:center;gap:3px;padding:6px 0;font-size:13px}
++.pa-skills>div{grid-template-columns:minmax(68px,1fr) 1fr 60px 54px;overflow-wrap:anywhere}
++.pa-targets{margin-top:10px;font-size:13px}
++.pa-targets summary{color:#9bdfd3;cursor:pointer;padding:8px 0}
++.pa-targets article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:8px 0;border-top:1px solid #34303f}
++.pa-targets small{display:block;color:#b7b4c6;line-height:1.7;font-size:12px}
+diff --git a/src/arenaReport.ts b/src/arenaReport.ts
+index 27502be..8d2e86d 100644
+--- a/src/arenaReport.ts
++++ b/src/arenaReport.ts
+@@ -1,5 +1,6 @@
+-import {other,lanes,seats,reconstruct,ROUNDS,RULE,toForce,type Decision,type Force,type RecordGame,type Side,type Skill} from './battle.ts'
++import {other,lanes,seats,reconstruct,ROUNDS,RULE,toForce,type Decision,type Force,type RecordGame,type Side} from './battle.ts'
+ import {validate,type Catalog,type Deck} from './cards.ts'
++import {effectName,fxKey,validFx,labels,targetCopies} from './battleFx.ts'
+ 
+ // New snapshots retain the construction format and selected printings too.
+ // Earlier records still carry their full card counts and simulated units.
+@@ -8,9 +9,8 @@ export function rememberForce(db:Catalog,deck:Deck):DeckSnapshot{
+   return {...toForce(db,deck),original:{format:deck.format,art:{...deck.art}}}
+ }
+ 
+-// Use the entire normalized composition for grouping, not just the display
+-// name, a short digest, the saved-deck ID, the order of its cards, or its art.
+-// Canonical trait membership preserves equivalent local tag renumberings.
++// A force stores targets by token index. Compare those targets by card key
++// across deck order changes. Name groups and traits also have local IDs.
+ function signature(f:Force){
+   const quantities=Object.keys(f.recipe).sort().map(key=>[key,f.recipe[key]])
+   const tokens=f.tokens.slice().sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0)
+@@ -19,9 +19,21 @@ function signature(f:Force){
+     if(!membership.has(i))membership.set(i,[])
+     membership.get(i)!.push(t.key)
+   }
+-  return JSON.stringify([f.origin,quantities,tokens.map(t=>[t.key,t.count,t.color,t.cost,t.power,t.skill]),
++  return JSON.stringify([f.origin,quantities,tokens.map(t=>[t.key,t.count,t.color,t.cost,t.power,t.skill,fxKey(t,f.tokens)]),
+     Array.from(membership.values(),names=>JSON.stringify(names)).sort()])
+ }
++// Whole-side migrations only. A mixed snapshot cannot fall back to an
++// earlier mapping by removing effect data from a subset of the units.
++export function snapshotVersion(db:Catalog,d:Deck,f:Force,fingerprint=signature){
++  const current=toForce(db,d)
++  const actual=fingerprint(f)
++  if(actual===fingerprint(current))return 'current'
++  if(f.tokens.some(t=>t.fx!==undefined))return null
++  const previous={...current,tokens:current.tokens.map(({fx,...token})=>token)}
++  if(actual===fingerprint(previous))return 'previous'
++  if(actual===fingerprint(toForce(db,d,true)))return 'legacy'
++  return null
++}
+ export function recoverDeck(db:Catalog,f:DeckSnapshot):{deck:Deck|null;status:string}{
+   if(!db.titles.has(f.origin))return {deck:null,status:'缺少「'+f.series+'」卡池。请先重新导入原全卡表，再载入构筑。'}
+   const missing=Object.keys(f.recipe).filter(id=>!db.byId.has(id))
+@@ -30,10 +42,11 @@ export function recoverDeck(db:Catalog,f:DeckSnapshot):{deck:Deck|null;status:st
+   const d:Deck={series:f.origin,name:f.label,cards:{...f.recipe},format:f.original?.format??'asia',art:{...f.original?.art}}
+   const problems=validate(db,d,true)
+   if(problems.length)return {deck:null,status:'构筑校验未通过。'+problems[0]+(f.original?'':'。旧记录按亚洲限卡规则核对。')}
+-  if(signature(f)!==signature(toForce(db,d))){
+-    if(signature(f)===signature(toForce(db,d,true)))return {deck:d,status:'已按历史快照还原数量。新对局会使用当前卡文的技能映射，原回放保留旧规则。'}
+-    return {deck:null,status:'当前卡池与战斗快照中的单位映射不同。请检查是否导入了原版卡表。'}
+-  }
++  if(f.tokens.some(t=>t.fx!==undefined&&!validFx(t.fx,f.tokens.length)))
++    return {deck:null,status:'快照中的卡效或目标编号无效，无法还原。'}
++  const version=snapshotVersion(db,d,f)
++  if(!version)return {deck:null,status:'当前卡池与战斗快照中的技能或卡效不同。请检查是否导入了原版卡表。'}
++  if(version!=='current')return {deck:d,status:'已按历史快照还原数量。新对局采用当前卡效，原回放保留旧规则。'}
+   return {deck:d,status:f.original?'沿用最近一次出场的卡组名、卡牌版本和构筑规则。':'早期记录按卡号与数量还原，使用亚洲限卡规则和默认版本。'}
+ }
+ const tally=()=>({n:0,wins:0,draws:0,scored:0,against:0})
+@@ -51,7 +64,9 @@ function empty(f:DeckSnapshot){
+     overall:tally(),leading:tally(),following:tally(),bonus:tally(),mirrors:0,
+     rounds:Array.from({length:ROUNDS},tally),lanes:lanes.map(()=>({...tally(),targets:0})),
+     basedOn:{human:0,hint:0,ai:0,coach:0} as Record<Decision,number>,passed:0,stalled:0,early:0,played:0,
+-    applied:0,spent:0,human:0,skills:new Map<Skill,number>(),
++    applied:0,spent:0,human:0,skills:new Map<string,number>(),
++    targets:new Map<string,{id:string;action:string;copies:number;attempts:number;hits:number;sample?:{game:RecordGame;pos:number}}>(),
++    effects:new Map<string,{resolved:number;changed:number;amount:number;hit?:{game:RecordGame;pos:number};miss?:{game:RecordGame;pos:number}}>(),
+     unitUses:new Map(f.tokens.map(v=>[v.key,{token:v,plays:0,openings:0}])),
+     sample:null as null|{game:RecordGame;position:number;round:number;delta:number;side:Side},
+   }
+@@ -106,7 +121,26 @@ export function analyzeGames(games:RecordGame[]){
+         d.played++
+         d.spent+=t.cost
+         d.unitUses.get(t.key)!.plays++
+-        d.skills.set(t.skill,(d.skills.get(t.skill)??0)+1)
++        const name=effectName(t)
++        d.skills.set(name,(d.skills.get(name)??0)+1)
++        for(const event of frames[k+1].effects??[]){
++          if(event.op==='defer')continue
++          const key=labels[event.op]
++          if(event.op==='search'||event.op==='link'){
++            const index=t.key+'|'+event.op
++            if(!d.targets.has(index))d.targets.set(index,{id:t.key,action:key,copies:targetCopies(t,tokens,event.op)!,attempts:0,hits:0})
++            const info=d.targets.get(index)!
++            info.attempts++
++            if(event.amount)info.hits++
++            else info.sample??={game,pos:k+1}
++          }
++          if(!d.effects.has(key))d.effects.set(key,{resolved:0,changed:0,amount:0})
++          const rate=d.effects.get(key)!
++          rate.resolved++
++          rate.amount+=event.amount
++          if(event.amount){rate.changed++;rate.hit??={game,pos:k+1}}
++          else rate.miss??={game,pos:k+1}
++        }
+         d.lanes[m.lane].targets++
+       }
+       const result=frames[k+1].result
+@@ -138,6 +172,11 @@ export const byUsage=(r:SnapshotStats)=>[...r.skills].sort((a,b)=>b[1]-a[1])
+ export function suggestions(r:SnapshotStats){
+   const {leading:x,following:y,overall:t,bonus,rounds,early}=r
+   const insights:string[]=[]
++  const stranded=[...r.targets.values()].filter(t=>!t.copies)
++  if(stranded.length){
++    const t=stranded.sort((a,b)=>b.attempts-a.attempts)[0]
++    insights.push(t.id+' 的'+t.action+'尝试了 '+t.attempts+' 次，扣除发动卡后组内没有对应'+(t.action==='检索'?'目标。可在组牌页查看检索补强。':'低费底座。可在组牌页检查底座替换。'))
++  }
+   if(!x.n||!y.n)insights.push('只测到了'+(x.n?'先手':'后手')+'。用相同对手和卡组再跑成对测试，观察换边后的表现。')
+   else if(Math.min(x.n,y.n)>=5&&Math.abs(x.wins/x.n-y.wins/y.n)>=.2){
+     const lead=x.wins/x.n>y.wins/y.n
+@@ -167,6 +206,8 @@ export function serializable(r:SnapshotStats){
+     opponents:r.opponents.size,styles:[...r.styles],seedCount:r.seeds.size,mirrors:r.mirrors,playerAppearances:r.human,
+     total:r.overall,first:r.leading,second:r.following,focus:r.bonus,rounds:r.rounds,lanes:r.lanes,
+     actionSource:r.basedOn,played:r.played,passed:r.passed,unaffordable:r.stalled,earlyUnaffordable:r.early,
+-    energySpent:r.spent,followedLesson:r.applied,skillCount:Object.fromEntries(r.skills),units:[...r.unitUses.values()],
++    energySpent:r.spent,followedLesson:r.applied,skillCount:Object.fromEntries(r.skills),
++    targets:[...r.targets.values()].map(({sample,...data})=>data),
++    effects:Object.fromEntries([...r.effects].map(([key,{resolved,changed,amount}])=>[key,{resolved,changed,amount}])),units:[...r.unitUses.values()],
+     observations:suggestions(r),uncertainty:caveat(r)}
+ }
+diff --git a/src/backup.ts b/src/backup.ts
+index 2ffe873..7492529 100644
+--- a/src/backup.ts
++++ b/src/backup.ts
+@@ -1,9 +1,11 @@
+-import {COLORS,KINDS,TRIGGERS,EDITION,initialDeck,limitOf,type Catalog,type Deck,type SavedDeck} from './cards.ts'
++import {COLORS,KINDS,TRIGGERS,EDITION,MAIN,initialDeck,limitOf,type Catalog,type Deck,type SavedDeck} from './cards.ts'
+ import {install,poolId} from './pools.ts'
+ import {editRows,listRows,userPools,type PoolRow} from './vault.ts'
+ import {readDeck,title} from './io.ts'
+-import {RULE,ROUNDS,STYLES,ROLES,begin,apply,legal,scores,toForce,sameAction,type Force,type RecordGame} from './battle.ts'
++import {RULE,ROUNDS,STYLES,ROLES,begin,apply,legal,scores,sameAction,type Force,type RecordGame} from './battle.ts'
+ import {verifyTrace} from './decisionReview.ts'
++import {validFx} from './battleFx.ts'
++import {snapshotVersion} from './arenaReport.ts'
+ import type {Lesson} from './coach.ts'
+ 
+ type WorkspaceData={
+@@ -103,6 +105,12 @@ function validateWorkspace(db:Catalog,s:WorkspaceData){
+   requireValid(s.favorites.every(key=>db.byId.has(key)),'收藏中存在未收录的卡牌')
+   unique(s.favorites)
+ }
++// JSON member order can change when a backup passes through another tool.
++// Array order (tokens, instructions, targets) remains significant for replay.
++function tokenTable(side:Force){
++  return JSON.stringify(side.tokens.map(t=>[t.key,t.name,t.count,t.cost,t.power,t.color,t.skill,t.tags,
++    t.fx?.map(effect=>Object.entries(effect).sort(([a],[b])=>a<b?-1:a>b?1:0))]))
++}
+ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
+   keys(f,'label series tokens custom origin recipe original')
+   requireValid(isText(f.origin,22,1)&&isText(f.label,160,1)&&isText(f.series,160,1)&&bool(f.custom)&&object(f.recipe)&&list(f.tokens,50,1),'对局卡组格式不正确')
+@@ -120,7 +128,8 @@ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
+   let n=0
+   const main:Record<string,number>={}
+   for(const t of f.tokens){
+-    keys(t,'name cost power skill color tags count key')
++    keys(t,'name cost power skill color tags count key fx')
++    requireValid(t.fx===undefined||validFx(t.fx,f.tokens.length),'对局卡效或目标编号不正确')
+     requireValid(isText(t.name,160,1)&&isText(t.key,48,1)&&number(t.power,11,2)&&number(t.cost,6,1)&&number(t.count,50,1))
+     requireValid([...COLORS,'全'].includes(t.color)&&isText(t.skill,8,1)&&Object.hasOwn(ROLES,t.skill)&&list(t.tags,40)&&t.tags.every(k=>number(k,2000)),'对局技能或标签不正确')
+     const c=db.byId.get(t.key)
+@@ -140,7 +149,8 @@ function checkForce(db:Catalog,f:Force&{original?:Pick<Deck,'art'|'format'>}){
+   requireValid(ap<=3,'行动点卡超出限制')
+   if(work){
+     const d:Deck={series:f.origin,name:f.label,format:f.original?.format??'basic',cards:main,art:{}}
+-    requireValid(same(toForce(db,d).tokens,f.tokens)||same(toForce(db,d,true).tokens,f.tokens),'对局快照与卡牌数据不一致')
++    // Replays bind their actions to the exact token table, including its order.
++    requireValid(snapshotVersion(db,d,f,tokenTable),'对局快照与卡牌数据不一致')
+   }
+ }
+ function checkGame(db:Catalog,g:RecordGame,over:boolean){
+@@ -175,10 +185,14 @@ function checkLesson(db:Catalog,v:Lesson){
+   const origin=p[0] as string
+   requireValid(db.titles.has(origin)||workToken(origin),'指导作品不存在')
+   requireValid(number(v.round,ROUNDS,1)&&v.round===p[1]&&number(p[2],2)&&number(p[3],1)&&number(p[4],2)&&v.second===!!p[3]&&v.defending===(p[4]===2),'指导轮次或行动顺序不正确')
+-  requireValid(number(v.energy,15)&&v.energy===p[5]&&number(p[6],15)&&number(p[7],24)&&number(p[8],24)&&number(p[13],2)&&number(p[14],2),'指导分数或资源超出范围')
+-  for(const row of p.slice(9,13))requireValid(Array.isArray(row)&&row.length===3&&row.every(n=>number(n,60)),'指导战力超出范围')
+-  for(const hand of p.slice(15)){
+-    requireValid(Array.isArray(hand)&&hand.length<=5&&hand.every(k=>typeof k==='string'&&(db.titles.has(origin)?db.byId.get(k)?.series===origin:detachedCard(k,origin))),'指导手牌缺少对应的卡号')
++  // Each action may resolve eight independent +8 instructions. The opponent
++  // can already have taken both actions while the trainee still has one.
++  const energyCap=(spent:number)=>3+ROUNDS+2+8*8*spent
++  requireValid(number(v.energy,energyCap(p[3] as number))&&v.energy===p[5]&&number(p[6],energyCap(p[4] as number))&&number(p[7],24)&&number(p[8],24)&&number(p[13],2)&&number(p[14],2),'指导分数或资源超出范围')
++  for(const row of p.slice(9,13))requireValid(Array.isArray(row)&&row.length===3&&row.every(n=>number(n,160)),'指导战力超出范围')
++  // Drawing extra cards can leave more than the opening five in hand.
++  for(const [i,hand] of p.slice(15).entries()){
++    requireValid(Array.isArray(hand)&&hand.length<=(i===0?MAIN:2)&&hand.every(k=>typeof k==='string'&&(db.titles.has(origin)?db.byId.get(k)?.series===origin:detachedCard(k,origin))),'指导手牌缺少对应的卡号')
+   }
+   for(const a of [v.before,v.after]){
+     keys(a,'id lane skill focus cost deficit price gain')
+@@ -210,6 +224,12 @@ export function readBackup(source:string,db:Catalog):Archive{
+     requireValid(total<=60000,'自定义卡牌总数超过 60,000')
+   }
+   validateWorkspace(base,file.workspace)
++  // A standalone replay can omit its original user pool. If the receiving
++  // device still has it, recompile the side against that known pool as well.
++  for(const work of db.works)if(work.custom&&!base.titles.has(work.id)){
++    base.titles.set(work.id,work)
++    for(const card of [...work.cards,...work.apCards])base.byId.set(card.id,card)
++  }
+   for(const g of file.matches)checkGame(base,g,true)
+   for(const s of file.scratch){
+     keys(s,'id game guide')
+diff --git a/src/battle.ts b/src/battle.ts
+index 30e1f0d..c8d9e80 100644
+--- a/src/battle.ts
++++ b/src/battle.ts
+@@ -1,5 +1,7 @@
+ // 棱镜战线 is a standalone deck-profile experiment. The three relays, round
+ // economy and abilities below are original. No external card assets or rules.
++import {compileFx} from './compileFx.ts'
++import {runFx,type BattleFx,type BattleEvent} from './battleFx.ts'
+ import {shuffle} from './analysis.ts'
+ import {evidenceFor} from './evidence.ts'
+ import {tally,validate,clean,type Card,type Deck,type Catalog} from './cards.ts'
+@@ -31,10 +33,10 @@ export const ROLES:Record<Skill,string>={
+   '突进':'先锋','压制':'制动器','守备':'壁垒','补给':'运输机','侦察':'探针','充能':'电池',
+   '支援':'中继站','连携':'调谐器','强化':'增幅器','驻留':'信标','部署':'哨兵',
+ }
+-export type Token={name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
++export type Token={fx?:BattleFx[];name:string;cost:number;power:number;skill:Skill;color:Card['color'];tags:number[];count:number;key:string}
+ export type Force={label:string;series:string;tokens:Token[];custom:boolean;origin:string;recipe:Record<string,number>}
+ export type Setup={v:1;sides:Pair<Force>;styles:Pair<Style>;seed:number;first:Side;mode:'auto'|'play';trained:boolean;batch?:string;thinking?:boolean}
+-export type Field={priorPlays?:number[];hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
++export type Field={discard?:number[];out?:number[];publicSize?:number;priorPlays?:number[];hand:number[];deck:number[];energy:number;spent:number;score:number;power:Triple;carry:Triple;battery:number;recent:number[];played:number[]}
+ export type Board={round:number;turn:Side;focus:Lane;state:Pair<Field>;over:boolean}
+ export type Action={token:number;lane:number}
+ // Snapshot only the public recommendation, with rounded policy scores.
+@@ -43,7 +45,7 @@ export type TraceRow=[token:number,lane:number,score:number,bias:number,net:numb
+ export type MoveTrace={v:1;strategy:'standard'|'deep';count:number;top:TraceRow[];reason:string}
+ export type Step=Action&{by:Decision;trace?:MoveTrace;proposed?:Action;note?:string;trained?:boolean}
+ export type Result={round:number;focus:Lane;power:Pair<Triple>;award:Pair<number>;totals:Pair<number>}
+-export type Frame={board:Board;result?:Result}
++export type Frame={board:Board;result?:Result;effects?:BattleEvent[]}
+ export type RecordGame={id:string;date:number;setup:Setup;steps:Step[];score:Pair<number>;title?:string}
+ export const PASS:Action={token:-1,lane:-1}
+ export const other=(s:Side):Side=>s===0?1:0
+@@ -102,7 +104,9 @@ export function toForce(db:Catalog,deck:Deck,legacy=false):Force{
+   if(validate(db,deck,true).length)throw Error('请使用已通过构筑检查的 50 张牌组')
+   const tags=new Map<string,number>()
+   const work=db.titles.get(deck.series)!
+-  const tokens=tally(db,deck).entries.filter(e=>e.card.kind!=='AP').map(({card,qty},i):Token=>{
++  const selected=tally(db,deck).entries.filter(e=>e.card.kind!=='AP')
++  const roster=selected.map(e=>e.card)
++  const tokens=selected.map(({card,qty},i):Token=>{
+     const previous=legacy&&!card.sourceId?evidenceFor(card)?.index:undefined
+     const c=previous?{...card,gen:previous.gen,traits:previous.traits??card.traits}:card
+     const skill=mappedSkill(c)
+@@ -114,7 +118,8 @@ export function toForce(db:Catalog,deck:Deck,legacy=false):Force{
+       if(!tags.has(t))tags.set(t,tags.size)
+       return tags.get(t)!
+     })
+-    return {name,cost,power,skill,color:c.color,tags:keys,count:qty,key:c.id}
++    const fx=legacy?[]:compileFx(card,roster)
++    return {name,cost,power,skill,color:c.color,tags:keys,count:qty,key:c.id,...(fx.length?{fx}:{})}
+   })
+   return {tokens,label:deck.name,series:work.name,origin:deck.series,custom:!!work.custom,recipe:{...deck.cards}}
+ }
+@@ -156,7 +161,7 @@ export function linked(setup:Setup,p:Field,t:Side,card:Token){
+ }
+ // The same deterministic transfer function is used by the game, move
+ // explanation, replay and AI. With draw=false a search never reads a hidden draw.
+-export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolean):Pair<Field>{
++export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolean,events?:BattleEvent[]):Pair<Field>{
+   if(a.token===-1)return [{...p,spent:2},q]
+   const {token,lane}=a
+   const c=setup.sides[side].tokens[token]
+@@ -165,7 +170,8 @@ export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolea
+   const next:Field={...p,hand,spent:p.spent+1,energy:p.energy-c.cost,played:[...p.played,token],power:[...p.power]}
+   let opponent=q
+   let base=c.power
+-  switch(c.skill){
++  if(c.fx)opponent=runFx(setup.sides[side].tokens,c.fx,p,next,q,lane,draw,events)
++  else switch(c.skill){
+     case '突进':if(q.power[lane]>0)base+=2;break
+     case '压制':
+       opponent={...q,power:[...q.power]}
+@@ -190,21 +196,24 @@ export function place(setup:Setup,side:Side,p:Field,q:Field,a:Action,draw:boolea
+     case '连携':if(linked(setup,p,side,c))base+=3;break
+     case '强化':if(p.power[lane]>0)base+=2;break
+   }
++  if(draw)next.publicSize=next.hand.length
+   next.power[lane]+=base
+   return [next,opponent]
+ }
+ function refill(p:Field,round:number):Field{
+   const n=Math.min(p.deck.length,Math.max(0,5-p.hand.length))
+-  return {...p,hand:p.hand.concat(p.deck.slice(0,n)),deck:p.deck.slice(n),energy:3+round+p.battery,spent:0,
++  return {...p,publicSize:p.hand.length+n,hand:p.hand.concat(p.deck.slice(0,n)),deck:p.deck.slice(n),energy:3+round+p.battery,spent:0,
+     power:p.carry,carry:[0,0,0],battery:0,priorPlays:[...(p.priorPlays??[]),...p.recent],recent:p.played,played:[]}
+ }
+ export function apply(setup:Setup,board:Board,action:Action):Frame{
+   if(!legal(setup,board,action))throw Error('当前无法执行这一步')
+   const t=board.turn,u=other(t)
+-  const [p,q]=place(setup,t,board.state[t],board.state[u],action,true)
++  const events:BattleEvent[]=[]
++  const [p,q]=place(setup,t,board.state[t],board.state[u],action,true,events)
++  const detail=events.length?{effects:events}:{}
+   const state:Pair<Field>=t===0?[p,q]:[q,p]
+   if(p.spent<2||q.spent<2){
+-    return {board:{...board,state,turn:q.spent<2?u:t}}
++    return {...detail,board:{...board,state,turn:q.spent<2?u:t}}
+   }
+   const {round,focus}=board
+   const [left,right]=state
+@@ -212,9 +221,9 @@ export function apply(setup:Setup,board:Board,action:Action):Frame{
+   const totals:Pair<number>=[left.score+award[0],right.score+award[1]]
+   const result:Result={round,focus,power:[left.power,right.power],award,totals}
+   state[0]={...left,score:totals[0]};state[1]={...right,score:totals[1]}
+-  if(round===ROUNDS)return {board:{...board,state,over:true},result}
++  if(round===ROUNDS)return {...detail,board:{...board,state,over:true},result}
+   state[0]=refill(state[0],round+1);state[1]=refill(state[1],round+1)
+-  return {board:{round:round+1,turn:round%2?other(setup.first):setup.first,focus:focusAt(setup.seed,round+1),over:false,state},result}
++  return {...detail,board:{round:round+1,turn:round%2?other(setup.first):setup.first,focus:focusAt(setup.seed,round+1),over:false,state},result}
+ }
+ export function reconstruct(setup:Setup,steps:Step[]){
+   const frames:Frame[]=[{board:begin(setup)}]
+diff --git a/src/battleEffects.css b/src/battleEffects.css
+new file mode 100644
+index 0000000..a8ceced
+--- /dev/null
++++ b/src/battleEffects.css
+@@ -0,0 +1,40 @@
++.fx-count,.fx-seek{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:12px}
++.fx-count{grid-column:1/-1;border-top:1px solid #ffffff1a;padding-top:9px;justify-content:space-between}
++.fx-count b{color:var(--side,#8ee5dd)}
++.fx-count small{color:#b4bbd2}
++.fx-events{background:#10282d;color:#d6ebe9;padding:9px 12px;border-radius:8px;margin:9px 0;line-height:1.55;font-size:13px;overflow-wrap:anywhere}
++.fx-events b,.fx-seek span{color:#8de6da;font-size:12px}
++.fx-events ol{margin:3px 0 0;list-style:decimal;padding-left:1.45em}
++.fx-events li::marker{color:#8de6da}
++.prism-board>.fx-events{margin:0;border-radius:0;padding:8px 16px;display:flex;align-items:baseline;gap:10px}
++.prism-board>.fx-events b{flex:none}
++.prism-board>.fx-events ol{margin:0}
++.prism-timeline .fx-log{display:block;color:#91d9d2;line-height:1.55;text-align:left}
++.prism-hand .fx-label{font-size:11px;line-height:1.35;letter-spacing:normal;overflow-wrap:anywhere}
++.fx-seek{margin-top:10px;padding-top:9px;border-top:1px solid var(--pr-line)}
++.fx-seek span{margin-right:auto}
++.fx-seek button{border:1px solid #40535e;border-radius:7px;padding:6px 8px;min-height:34px;color:#c9f5ed;background:#21343d}
++.fx-seek button:enabled:hover{background:#32505c}
++.fx-seek button:disabled{opacity:.42}
++.prism .fx-detail,.prism .fx-hint{color:#91d9d2}
++.prism-unit .fx-detail{white-space:normal;overflow:visible}
++.prism-unit[data-fx=true]{background:#15262c}
++@media(max-width:560px){
++  .prism-board>.fx-events{font-size:12px;padding:7px 9px;gap:5px}
++  .prism-hand .fx-label{font-size:10px;letter-spacing:normal}
++  .fx-count{padding-top:6px}
++}
++.fx-targets{font-size:12px;margin:6px 0;overflow-wrap:anywhere}
++.fx-targets summary{cursor:pointer;color:#91d9d2;padding:6px 0}
++.fx-targets small{display:block;color:#c6d1dd;white-space:normal}
++.fx-targets details>div{padding:7px 10px;background:#0e161d;border-radius:7px;margin-bottom:5px}
++.fx-targets details>div>b{color:#a8d7dc}
++.prism-seed,.prism-seed label{display:flex;align-items:center;gap:8px 12px}
++.prism-seed{flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--pr-line);font-size:13px}
++.prism-seed input{width:138px;min-width:0;padding:8px 10px;background:#161722;border:1px solid #434457;border-radius:8px;font-size:16px;color:var(--pr-ink);font-variant-numeric:tabular-nums}
++.prism-seed input[aria-invalid=true]{border-color:#ff8f9e}
++.prism-seed:has([aria-invalid=true]) small{color:#ffabb2}
++.fx-slots{margin:3px 0 6px;font-size:12px;overflow-wrap:anywhere}
++.fx-slots summary{cursor:pointer;color:#87dfd4;padding:4px 0}
++.fx-slots>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 9px;color:#becbda;padding:4px 2px;border-top:1px solid #34434f}
++.fx-slots>div>strong{color:#b6ebdf;font-weight:500}
+diff --git a/src/battleFx.ts b/src/battleFx.ts
+new file mode 100644
+index 0000000..f6131cf
+--- /dev/null
++++ b/src/battleFx.ts
+@@ -0,0 +1,274 @@
++// Battle snapshots contain a bounded list of data instructions. They never
++// include card text, functions or URLs. All targets are local unit indices.
++import {instructions,type Token,type Field} from './battle.ts'
++
++type Simple={op:'draw'|'discard'|'boost'|'assist'|'reduce'|'charge'|'clear';n:number}
++export type SearchFx={
++  op:'search';n:number;take:number;ids:number[]
++  groups?:number[][];unique?:number[];rest:'bottom'|'keep'|'discard'
++  onHit?:number;minHit?:number;onMiss?:number;perHit?:true;optionalDeploy?:true
++}
++export type BattleFx=Simple|SearchFx|{op:'link';n:number;ids:number[]}|{op:'defer'}
++// Kept in the reconstructed frame only. The public text and saved AI
++// recommendation must never contain these private card identities.
++export type BattleEvent={op:BattleFx['op'];text:string;amount:number;looked?:number;cards?:{id:number;result:string}[]}
++
++export function validFx(value:unknown,tokenCount:number):value is BattleFx[]{
++  const int=(n:unknown,min:number,max:number)=>typeof n==='number'&&Number.isInteger(n)&&n>=min&&n<=max
++  const list=(a:unknown):a is number[]=>Array.isArray(a)&&a.length<=tokenCount&&a.every(i=>int(i,0,tokenCount-1))
++  const ids=(a:unknown):a is number[]=>list(a)&&new Set(a).size===a.length
++  if(!int(tokenCount,1,50)||!Array.isArray(value)||!value.length||value.length>8)return false
++  return value.every((x:BattleFx)=>{
++    if(!x||typeof x!=='object'||Array.isArray(x))return false
++    const keys=(s:string)=>Object.keys(x).every(k=>s.split(' ').includes(k))
++    if(x.op==='defer')return keys('op')&&value.length===1
++    if(x.op==='link')return keys('op n ids')&&ids(x.ids)&&int(x.n,1,8)
++    if(x.op!=='search')return keys('op n')&&['draw','discard','boost','assist','reduce','charge','clear'].includes(x.op)&&int(x.n,1,x.op==='clear'?20:8)
++    if(!keys('op n ids take groups unique rest onHit minHit onMiss perHit optionalDeploy')||!int(x.n,1,25)||!int(x.take,1,x.n)||!ids(x.ids)||
++        !['bottom','discard','keep'].includes(x.rest))return false
++    if('perHit' in x&&(x.perHit!==true||x.onHit!==1||x.minHit)||'optionalDeploy' in x&&x.optionalDeploy!==true)return false
++    if('minHit' in x&&(!x.onHit||!int(x.minHit,1,x.take))||'onHit' in x&&!int(x.onHit,1,8)||'onMiss' in x&&!int(x.onMiss,1,8))return false
++    if('unique' in x&&(!list(x.unique)||x.unique.length!==tokenCount))return false
++    if('groups' in x){
++      if('unique' in x||!Array.isArray(x.groups)||x.groups.length!==x.take||!int(x.take,2,3)||!x.groups.every(ids))return false
++      const all=new Set(x.groups.flat())
++      return all.size===x.ids.length&&x.ids.every(i=>all.has(i))
++    }
++    return true
++  })
++}
++
++// Names and trait/group ordinals depend on deck order. Compare the actual
++// equivalence classes, including distinct-print-name search limits.
++export function fxKey(t:Token,tokens:Token[]){
++  const map=(a:number[])=>a.map(i=>tokens[i].key).sort()
++  return t.fx?.map(x=>{
++    if(x.op==='link')return [x.op,x.n,map(x.ids)]
++    if(x.op!=='search')return [x.op,'n'in x?x.n:null]
++    const classes=new Map<number,number[]>()
++    x.unique?.forEach((group,i)=>{
++      if(!classes.has(group))classes.set(group,[])
++      classes.get(group)!.push(i)
++    })
++    return [x.op,x.n,x.take,map(x.ids),x.rest,x.onHit,x.minHit,x.onMiss,x.perHit,x.optionalDeploy,
++      x.groups?.map(map).map(a=>JSON.stringify(a)).sort(),[...classes.values()].map(map).map(a=>JSON.stringify(a)).sort()]
++  })
++}
++
++export const labels={search:'检索',link:'衔接',draw:'抽牌',discard:'弃牌',boost:'增援',reduce:'削弱',
++  charge:'回能',assist:'协同',clear:'击破',defer:'普通部署'}
++export const executable=(t:Token)=>!!t.fx?.some(x=>x.op!=='defer')
++export function effectName(t:Pick<Token,'fx'|'skill'>){
++  return t.fx?.map(x=>labels[x.op]).join('·')??t.skill
++}
++export function effectText(t:Pick<Token,'fx'|'skill'>){
++  if(!t.fx)return instructions[t.skill]
++  return t.fx.map(x=>{
++    switch(x.op){
++      case 'defer':return '检索条件或时点超出练习范围，仅部署基础战力'
++      case 'search':return '看顶 '+x.n+' 张，'+(x.groups?'各组至多取 1 张':(x.unique?'不同名':'匹配')+'至多取 '+x.take+' 张')+
++        '（本组 '+x.ids.length+' 种目标），余牌'+({keep:'留顶',bottom:'沉底',discard:'移出'})[x.rest]+
++        (x.perHit?'，每取 1 张弃 1 张':x.onHit?'，取到'+(x.minHit?'至少 '+x.minHit+' 张':'牌')+'后弃 '+x.onHit+' 张':'')+(x.onMiss?'，落空抽 '+x.onMiss+' 张':'')+(x.optionalDeploy?'，跳过可选追加部署':'')
++      case 'link':return '本轮或上轮已打出匹配的低费底座（组内 '+x.ids.length+' 种），本路 +'+x.n
++      case 'draw':return '抽 '+x.n+' 张'
++      case 'discard':return '弃 '+x.n+' 张手牌'
++      case 'boost':return '本路己方 +'+x.n
++      case 'assist':return '本路已有己方战力时 +'+x.n
++      case 'reduce':return '本路敌方 −'+x.n+'，最低为 0'
++      case 'clear':return '本路敌方战力不超过 '+x.n+' 时清零'
++      case 'charge':return '本轮恢复 '+x.n+' 点能量'
++    }
++  }).join('，随后')+'。'
++}
++export function drawDepth(t:Token){
++  if(!t.fx)return t.skill==='侦察'?3:t.skill==='补给'?1:0
++  return t.fx.reduce((n,x)=>n+(x.op==='search'?x.n+(x.onMiss??0):x.op==='draw'?x.n:0),0)
++}
++export function linkedFx(x:Extract<BattleFx,{op:'link'}>,p:Field){
++  return p.played.some(i=>x.ids.includes(i))||p.recent.some(i=>x.ids.includes(i))
++}
++export function tacticalValue(t:Token){
++  return t.fx?.reduce((v,x)=>{
++    switch(x.op){
++      case 'boost':return v+x.n
++      case 'assist':case 'link':return v+x.n*.35
++      case 'clear':case 'reduce':return v+Math.min(3,x.n*.6)
++      case 'draw':return v+x.n*.6
++      case 'discard':return v-x.n*.32
++      case 'charge':return v+x.n*.5
++      case 'search':return v+(x.ids.length?x.take*.7:0)
++      default:return v
++    }
++  },0)??0
++}
++function priority(c:Token,p:Field){
++  const playable=p.spent<2&&p.energy>=c.cost
++  return c.power+tacticalValue(c)-.72*c.cost+(playable?8:0)
++}
++// Process physical slots in descending utility. For separate quotas an
++// augmenting path moves a dual target to its other group if necessary.
++export function pickSearch(fx:SearchFx,top:number[],tokens:Token[],p:Field){
++  const order=top.map((id,i)=>({i,id})).filter(v=>fx.ids.includes(v.id))
++    .sort((a,b)=>priority(tokens[b.id],p)-priority(tokens[a.id],p)||a.i-b.i)
++  const chosen:number[]=[]
++  const groups=fx.groups
++  if(groups){
++    const match=(slot:number,seen:Set<number>):boolean=>{
++      for(let g=0;g<groups.length;g++){
++        if(seen.has(g)||!groups[g].includes(top[slot]))continue
++        seen.add(g)
++        if(chosen[g]===undefined||match(chosen[g],seen)){
++          chosen[g]=slot
++          return true
++        }
++      }
++      return false
++    }
++    for(const {i} of order)match(i,new Set())
++    return chosen.filter(i=>i!==undefined)
++  }
++  const names=new Set<number>()
++  for(const {i,id} of order){
++    if(fx.unique){
++      if(names.has(fx.unique[id]))continue
++      names.add(fx.unique[id])
++    }
++    chosen.push(i)
++    if(chosen.length===fx.take)break
++  }
++  return chosen
++}
++
++// next.hand and next.power are fresh copies owned by place(). The no-draw
++// path never inspects a deck or uses an unrevealed draw to change lane power.
++export function runFx(tokens:Token[],program:BattleFx[],p:Field,next:Field,q:Field,lane:number,draw:boolean,events?:BattleEvent[]){
++  let rival=q
++  function drawCards(n:number){
++    const cards=next.deck.slice(0,n)
++    next.deck=next.deck.slice(cards.length)
++    next.hand.push(...cards)
++    events?.push({op:'draw',text:'抽到 '+cards.length+' 张'+(cards.length<n?'（牌库不足）':''),amount:cards.length,cards:cards.map(id=>({id,result:'抽入手牌'}))})
++  }
++  function discard(n:number){
++    const removed:number[]=[]
++    for(let i=0;i<n&&next.hand.length;i++){
++      let worst=0
++      for(let j=1;j<next.hand.length;j++){
++        if(priority(tokens[next.hand[j]],next)<priority(tokens[next.hand[worst]],next))worst=j
++      }
++      removed.push(next.hand.splice(worst,1)[0])
++    }
++    next.discard=[...(next.discard??[]),...removed]
++    events?.push({op:'discard',text:'从手牌弃置 '+removed.length+' 张',amount:removed.length,cards:removed.map(id=>({id,result:'从手牌弃置'}))})
++  }
++  for(const fx of program){
++    const op=fx.op
++    if(op==='defer'){
++      events?.push({op,text:'检索未启用，仅结算基础战力',amount:0})
++    }else if(op==='search'){
++      if(!draw)continue
++      const top=next.deck.slice(0,fx.n)
++      const selected=pickSearch(fx,top,tokens,next)
++      const rest=top.filter((_,j)=>!selected.includes(j))
++      next.hand.push(...selected.map(j=>top[j]))
++      next.deck=next.deck.slice(top.length)
++      if(fx.rest==='keep')next.deck.unshift(...rest)
++      if(fx.rest==='bottom')next.deck.push(...rest)
++      if(fx.rest==='discard')next.out=[...(next.out??[]),...rest]
++      const n=selected.length
++      events?.push({op,amount:n,looked:top.length,cards:top.map((id,j)=>{
++        const result=selected.includes(j)?'取入手牌':
++          (fx.ids.includes(id)?'匹配未选':'不匹配')+' · '+({keep:'留顶',bottom:'沉底',discard:'移出'})[fx.rest]
++        return {id,result}
++      }),text:'查看 '+top.length+' 张，'+(n?'取入 '+n+' 张':'未命中')+
++        (rest.length?'，'+rest.length+' 张'+({keep:'留顶',bottom:'沉底',discard:'移出'})[fx.rest]:'')})
++      if(fx.onHit&&n>=(fx.minHit??1))discard(fx.perHit?n:fx.onHit)
++      if(fx.onMiss&&!n)drawCards(fx.onMiss)
++    }else if(op==='draw'){
++      if(draw)drawCards(fx.n)
++    }else if(op==='discard'){
++      if(draw)discard(fx.n)
++    }else if(op==='charge'){
++      next.energy+=fx.n
++      events?.push({op,amount:fx.n,text:'本轮能量 +'+fx.n+'，余 '+next.energy})
++    }else if(op==='reduce'||op==='clear'){
++      const power=rival.power[lane]
++      const n=op==='clear'?(power<=fx.n?power:0):Math.min(power,fx.n)
++      if(n){
++        rival={...rival,power:[...rival.power]}
++        rival.power[lane]-=n
++      }
++      events?.push({op,amount:n,text:n?'敌方战力 −'+n+'，余 '+(power-n):power?'超过击破上限':'此路没有敌方战力'})
++    }else{
++      const n=op==='link'&&!linkedFx(fx,p)||op==='assist'&&!p.power[lane]?0:fx.n
++      next.power[lane]+=n
++      events?.push({op,amount:n,text:n?labels[op]+'使本路 +'+n:op==='link'?'未打出匹配底座':'此路原无己方战力'})
++    }
++  }
++  return rival
++}
++
++// Construct a belief from the recipe and known zones only. Discarded or
++// removed cards of the opposing player may contain private draw information.
++export function visibleField(p:Field,own:boolean):Field{
++  return {
++    power:p.power,carry:p.carry,score:p.score,battery:p.battery,energy:p.energy,
++    priorPlays:p.priorPlays,played:p.played,recent:p.recent,spent:p.spent,hand:own?p.hand:[],deck:[],
++    publicSize:p.publicSize,discard:own?p.discard:undefined,out:own?p.out:undefined
++  }
++}
++export function remaining(tokens:Token[],p:Field){
++  const left=tokens.map(t=>t.count)
++  for(const zone of [p.hand,p.priorPlays,p.recent,p.played,p.discard,p.out]){
++    if(zone)for(const i of zone)left[i]--
++  }
++  return left.map(n=>Math.max(0,n))
++}
++
++export function handEstimate(tokens:Token[],p:Field,t:Token){
++  if(!t.fx)return 0
++  let score=0
++  for(const x of t.fx){
++    if(x.op==='charge'&&!p.spent)score+=.14*x.n
++    if(x.op==='draw')score+=.46*x.n
++    if(x.op==='discard')score-=.24*x.n
++    if(x.op!=='search')continue
++    const counts=remaining(tokens,p)
++    const size=counts.reduce((n,c)=>n+c,0)
++    const hit=(ids:number[])=>{
++      const hits=ids.reduce((n,i)=>n+counts[i],0)
++      let miss=1
++      for(let i=0;i<Math.min(x.n,size);i++)miss*=Math.max(0,size-hits-i)/(size-i)
++      return 1-miss
++    }
++    const one=hit(x.ids)
++    // Only the single-hit term is exact under random order. Estimate the
++    // marginal value of more cards conservatively when quotas can overlap.
++    const copies=x.ids.reduce((sum,i)=>sum+counts[i],0)
++    let cap=x.take
++    if(x.unique)cap=Math.min(cap,new Set(x.ids.filter(i=>counts[i]).map(i=>x.unique![i])).size)
++    if(x.groups)cap=Math.min(cap,x.groups.reduce((sum,ids)=>sum+hit(ids),0))
++    const extra=Math.max(0,Math.min(cap,x.n*copies/Math.max(1,size))-one)
++    score+=.68*one+.38*extra-.23*(x.onHit??0)*(x.perHit?one+extra:x.minHit?extra:one)+.46*(x.onMiss??0)*(1-one)
++  }
++  return score
++}
++
++export function effectReason(t:Token,p:Field,q:Field,lane:number){
++  if(!t.fx)return ''
++  return t.fx.map(x=>{
++    if(x.op==='link')return linkedFx(x,p)?'底座已打出，衔接 +'+x.n+'。':'本轮和上轮没有匹配底座，衔接不加战力。'
++    if(x.op==='assist'&&!p.power[lane])return '本路没有既有战力，协同不加成。'
++    if(x.op==='clear'&&q.power[lane]>x.n)return '敌方超过击破上限。'
++    if(x.op==='reduce')return '实际削去 '+Math.min(q.power[lane],x.n)+' 点敌方战力。'
++    return effectText({...t,fx:[x]})
++  }).join('')
++}
++
++// One copy is the acting unit. The printed target count is not a statement
++// about the current order, the current hand, or how many are still in play.
++export function targetCopies(t:Token,tokens:Token[],op:'search'|'link'){
++  const fx=t.fx?.find(x=>x.op===op)
++  if(!fx||!(fx.op==='search'||fx.op==='link'))return
++  return fx.ids.reduce((n,id)=>n+tokens[id].count-Number(tokens[id].key===t.key),0)
++}
+diff --git a/src/compileFx.ts b/src/compileFx.ts
+new file mode 100644
+index 0000000..5b8218e
+--- /dev/null
++++ b/src/compileFx.ts
+@@ -0,0 +1,76 @@
++import type {Card} from './cards.ts'
++import {evidenceFor} from './evidence.ts'
++import {parseLookup,type Lookup} from './lookup.ts'
++import {plainEffects} from './plainFx.ts'
++import type {BattleFx,SearchFx} from './battleFx.ts'
++
++const idsFor=(cards:Card[],test:(c:Card)=>boolean)=>cards.flatMap((c,i)=>test(c)?[i]:[])
++const entry=/^(?:【登[場场][時时]】|\[登场时\]|登场时)[，、,:：]?$/
++function search(rule:Lookup,cards:Card[],text:string):BattleFx[]{
++  const {source,clause,draw:n,take,quota}=rule
++  const at=text.indexOf(clause)
++  const prefix=text.slice(0,at).split(/\s+\/\s+/).at(-1)!.trim()
++  if(at<0||(!entry.test(prefix)&&(prefix||at!==0||source.kind!=='事件'&&evidenceFor(source))))return []
++  const tail=text.slice(at+clause.length).split(/\s+\/\s+/)[0].replace(/[\s。，、,.]/g,'')
++  const fx:SearchFx={op:'search',n,take,ids:idsFor(cards,rule.matches),rest:'bottom'}
++  const bottom=/^(?:残りを望む順で(?:自分の)?山札の下に置く|(?:其餘|將剩餘)卡片(?:依|以|依照)(?:任意|期望)順序放置在(?:自己)?卡組下面|(?:将)?(?:其余|剩余)(?:的)?(?:卡片|牌)?(?:按任意顺序)?(?:放置在|置于|放回|放到|放在|置入|置|放)(?:自己)?(?:牌库|卡组)底(?:部)?|手札に加えない場合そのカードを自分の山札の上か下に置く)/
++  const keep=/^(?:残りを望む順で自分の山札の上に置く|其余(?:卡片|牌)?(?:放回|置于)牌库顶)/
++  const remove=/^(?:其餘(?:卡片)?放置在(?:場外|移除區)|残りを場外に置く|其余(?:卡片|牌)?(?:放入|置于)场外)/
++  if(keep.test(tail))fx.rest='keep'
++  if(remove.test(tail))fx.rest='discard'
++  const extra=tail.replace(bottom,'').replace(keep,'').replace(remove,'')
++  const follow:BattleFx[]=[]
++  if(extra){
++    if(/^(?:手札に加えた場合自分の手札を1枚場外に置く|若有加入手牌時?將1張自己的手牌放置在(?:場外|移除區)|(?:若|如果)(?:有)?(?:加入手牌|拿到牌|命中)(?:时|后)?(?:则)?弃(?:置)?1张(?:手)?牌)$/.test(extra))fx.onHit=1
++    else if(extra==='若有加入手牌時將與加入手牌張數相同數量的自己的手牌放置在場外'){
++      fx.perHit=true;fx.onHit=1
++    }else if(/^自分の手札から〈[^〉]+〉と〈[^〉]+〉をそれぞれ1枚まで自分の場にレストで登場させる$/.test(extra)){
++      fx.optionalDeploy=true
++    }else if(extra==='この効果によってカードを2枚手札に加えた場合自分の手札を1枚場外に置く'&&take>=2){
++      fx.minHit=2;fx.onHit=1
++    }else if(/^(?:若沒有加入手牌時抽1張卡片|手札に加えなかった場合カードを1枚引く|若未命中抽1张牌)$/.test(extra))fx.onMiss=1
++    else if(/^(?:抽1張卡片|カードを1枚引く|抽1张牌)$/.test(extra))follow.push({op:'draw',n:1})
++    else if(extra==='自分のAPカードを1枚まで選びアクティブにする')follow.push({op:'charge',n:1})
++    else return []
++  }
++  if(quota?.kind==='each')fx.groups=quota.groups.map(g=>idsFor(cards,g.matches))
++  if(quota?.kind==='distinct'){
++    const labels=new Map<string,number>()
++    fx.unique=cards.map(c=>{
++      const key=c.sourceId?c.name:c.original||c.name
++      if(!labels.has(key))labels.set(key,labels.size)
++      return labels.get(key)!
++    })
++  }
++  return [fx,...follow]
++}
++function clearThreshold(c:Card,text:string):BattleFx[]{
++  const body=text.trim().replace(/。$/,'')
++  if(c.kind!=='事件'&&!/^【登[场場][时時]】/.test(body))return []
++  const rest=body.replace(/^【登[场場][时時]】/,'')
++  const m=rest.match(/^BP(\d+)以下の相手のフロントLのキャラを1枚(?:まで)?選び、退場させる$/)||
++    rest.match(/^選擇(?:最多)?1張對手前線BP(\d+)以下的角色卡，使其退場$/)||
++    rest.match(/^选择(?:最多)?1张对手前线BP(\d+)以下的角色卡，使其退场$/)
++  const n=m?Number(m[1])/500:0
++  return n>0&&n<=20&&Number.isInteger(n)?[{op:'clear',n}]:[]
++}
++export function compileFx(c:Card,cards:Card[]):BattleFx[]{
++  if(c.kind==='AP')return []
++  const e=evidenceFor(c),text=e?.detail.effect??c.effect??''
++  const fx:BattleFx[]=[]
++  // The profile bonus is an original rule. Only lower-cost, unambiguous
++  // references are eligible. A matching unit in hand is never sufficient.
++  if(e?.raid?.status==='exact'&&!e.raid.nameResolution){
++    const keys=new Set(e.raid.lowerTargets)
++    fx.push({op:'link',n:3,ids:idsFor(cards,target=>keys.has(target.official||target.id))})
++  }
++  const parsed=parseLookup(c)
++  if(parsed?.rule)fx.push(...search(parsed.rule,cards,text))
++  else if(!parsed){
++    fx.push(...plainEffects(c),...clearThreshold(c,text))
++  }
++  // A failed or conditional lookup must not turn into an unrestricted draw.
++  if(!fx.length&&(parsed||e?.body?.actions.includes('查看牌库顶')||
++    /查看(?:自己|己方|自己的)?(?:牌库|卡组)(?:顶|顶部|上方)/.test(text)))fx.push({op:'defer'})
++  return fx
++}
+diff --git a/src/decisionLab.ts b/src/decisionLab.ts
+index dceae18..955c520 100644
+--- a/src/decisionLab.ts
++++ b/src/decisionLab.ts
+@@ -3,6 +3,7 @@ import {
+   type Action, type Board, type Field, type Force, type Pair, type RecordGame,
+   type Result, type Setup, type Side, type Step,
+ } from './battle.ts'
++import {visibleField} from './battleFx.ts'
+ import {rank,type Lesson} from './coach.ts'
+ 
+ // Records are stamped at completion. Only IDs made by makeID give us a
+@@ -23,18 +24,13 @@ function priorLessons(game:RecordGame,lessons:Lesson[]):Lesson[]{
+ // Build a new view each turn, even when the same side can act twice in a row.
+ export function simulationView(setup:Setup,b:Board){
+   const {round,turn,focus,over}=b
+-  function visibleField(i:Side):Field{
+-    const {energy,spent,score,power,carry,battery,recent,played}=b.state[i]
+-    return {energy,spent,score,power,carry,battery,recent,played,
+-      deck:[],hand:i===turn?b.state[i].hand:[]}
+-  }
+   function visibleForce(i:Side):Force{
+     const own=i===turn?setup.sides[i]:null
+     return {label:'',series:'',custom:false,recipe:{},tokens:own?.tokens??[],origin:own?.origin??''}
+   }
+   const policy:Setup={v:setup.v,first:setup.first,styles:setup.styles,trained:setup.trained,
+     mode:'auto',seed:0,sides:[visibleForce(0),visibleForce(1)]}
+-  const board:Board={round,turn,focus,over,state:[visibleField(0),visibleField(1)]}
++  const board:Board={round,turn,focus,over,state:[visibleField(b.state[0],turn===0),visibleField(b.state[1],turn===1)]}
+   return {policy,board}
+ }
+ 
+diff --git a/src/model.ts b/src/model.ts
+index cef4247..63d3600 100644
+--- a/src/model.ts
++++ b/src/model.ts
+@@ -1,3 +1,5 @@
++import {compileFx} from './compileFx.ts'
++import {effectText} from './battleFx.ts'
+ import {collectLinks,type LinkGroup} from './synergy.ts'
+ import {targetKey,allTargetRules} from './constraints.ts'
+ import {displayId,type Card,type Work} from './cards.ts'
+@@ -176,6 +178,8 @@ export function compareCard(w:Work,c:Card){
+   return {count:n,median,bpDifference:n&&c.bp?c.bp-median:null}
+ }
+ export function snapshot(w:Work,c:Card){
++  const fx=compileFx(c,w.cards.filter(x=>x.kind!=='AP'))
++  const battle=fx.length?effectText({skill:mappedSkill(c),fx}):'使用基础技能'
+   return {id:displayId(c),name:c.name,type:c.kind,color:c.color,energy:c.cost,ap:c.ap,bp:c.bp,output:c.gen,attributes:c.traits,stock:c.stock,maxCopies:c.maxCopies,group:c.group,
+-    ...cardModel(c),officialText:evidenceFor(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
++    ...cardModel(c),battle,officialText:evidenceFor(c),comparison:compareCard(w,c),related:relations(w,c).map(r=>({id:displayId(r.target),name:r.target.name,reason:r.reason}))}
+ }
+diff --git a/src/paired.ts b/src/paired.ts
+index 6af9bed..449c1a2 100644
+--- a/src/paired.ts
++++ b/src/paired.ts
+@@ -39,7 +39,7 @@ export async function pairedMatches(input:Setup,count:number,lessons:Lesson[],ho
+ }
+ const gap=(g:RecordGame)=>g.score[0]-g.score[1]
+ const snapshot=(s:Setup)=>JSON.stringify([s.v,s.styles,!!s.thinking,s.trained,
+-  s.sides.map(f=>[f.origin,f.tokens.map(t=>[t.key,t.count,t.cost,t.power,t.skill,t.tags])])])
++  s.sides.map(f=>[f.origin,f.tokens.map(t=>[t.key,t.count,t.cost,t.power,t.skill,t.tags,t.fx])])])
+ export function pairSummary(games:RecordGame[]){
+   if(!games.length||!games[0].setup.batch||games[0].setup.batch.startsWith('league-'))return null
+   const example=games[0].setup,base=snapshot(example),seeds=new Map<number,RecordGame[]>()
+diff --git a/src/plainFx.ts b/src/plainFx.ts
+new file mode 100644
+index 0000000..9c25e1c
+--- /dev/null
++++ b/src/plainFx.ts
+@@ -0,0 +1,84 @@
++import type {Card} from './cards.ts'
++import type {BattleFx} from './battleFx.ts'
++import {evidenceFor} from './evidence.ts'
++
++// This grammar describes only a whole immediate action in the training game.
++// It never scans past a cost or drops an unknown suffix to obtain a match.
++const entry=/^(?:【登[场場][時时]】|\[登[场場][时時]\]|登[场場][时時])[:,、]?/
++const later=/^【(?:退[場场][時时]|攻[撃擊击][時时]|アタック時|ブロック時|防[御禦][時时]|起動メイン|[啟启][動动]主要)】/
++const allColors='このカードの色と必要エナジーは、全ての色として扱う。'
++function immediate(c:Card){
++  if(c.kind==='AP')return ''
++  const text=evidenceFor(c)?.detail.effect??c.effect??''
++  const parts=text.normalize('NFKC').replace(/\s+/g,'').replace(/[−﹣]/g,'-').split('/')
++  if(parts.some(s=>!s))return ''
++  if(c.kind==='事件'){
++    if(parts[0]===allColors)parts.shift()
++    return parts.length===1?parts[0].replace(entry,''):''
++  }
++  const main=parts.filter(s=>entry.test(s))
++  // Ignore clearly separate, later abilities. Extra entry abilities, modal
++  // branches, passives and restrictions make the whole interpretation unsafe.
++  if(main.length!==1||parts.some(s=>s!==main[0]&&!later.test(s)))return ''
++  return main[0].replace(entry,'')
++}
++
++type Op='draw'|'discard'|'boost'|'assist'|'reduce'|'charge'
++type Rule={op:Op;prefix:RegExp;self?:boolean}
++const rules:Rule[]=[
++  {op:'draw',prefix:/^カードを(\d+)枚引(?:く|き(?=、))/},
++  {op:'draw',prefix:/^(?:自己|我方|己方)?抽(?:取)?(\d+|[一二两兩三四五六七八])[张張](?:卡片|卡牌|牌|卡)?/},
++  {op:'discard',prefix:/^自分の手札を(\d+)枚場外に置く/},
++  {op:'discard',prefix:/^將(\d+)張自己的手牌放置在場外/},
++  {op:'discard',prefix:/^將自己的(\d+)張手牌置於場外/},
++  {op:'discard',prefix:/^将(\d+)张(?:自己|己方|我方)的?手牌(?:放置在|置于|放入)场外/},
++  {op:'discard',prefix:/^(?:自己|我方|己方)?[弃棄](?:掉|置)?(\d+|[一二两兩三四五六七八])[张張](?:手牌|卡片|卡牌|牌|卡)?/},
++  // The training action resolves the printed "up to" AP refresh at its cap.
++  {op:'charge',prefix:/^自分のAPカードを(\d+)枚(?:まで)?選び、アクティブにする/},
++  {op:'charge',prefix:/^選擇最多(\d+)張自己的AP卡,(?:置為活動|將其轉為活動狀態)/},
++  {op:'charge',prefix:/^將(\d+)張自己的AP卡置為活動/},
++  {op:'charge',prefix:/^将(\d+)张自己的AP卡置为活动/},
++  {op:'charge',prefix:/^选择最多(\d+)张自己的AP卡,(?:置为活动|将其转为活动状态)/},
++  {op:'charge',prefix:/^(?:自己|我方|己方)?(?:恢复|回復|回复|获得|獲得)(\d+|[一二两兩三四五六七八])[点點]?(?:能量|能源)/},
++  {op:'assist',prefix:/^自分の場の他のキャラを1枚(?:まで)?選び、このターン中、BP\+(\d+)/},
++  {op:'boost',prefix:/^自分の場のキャラを1枚(?:まで)?選び、このターン中、BP\+(\d+)/},
++  {op:'boost',prefix:/^このキャラはこのターン中、BP\+(\d+)/,self:true},
++  {op:'reduce',prefix:/^相手の(?:フロントL|場)のキャラを1枚(?:まで)?選び、このターン中、BP-(\d+)/},
++  {op:'assist',prefix:/^選擇最多1張(?:自己|我方)場上(?:其他的|的其他)角色卡?,(?:在這個回合中|此回合中),BP\+(\d+)/},
++  {op:'boost',prefix:/^選擇最多1張(?:自己|我方)場上的角色卡?,(?:在這個回合中|此回合中),BP\+(\d+)/},
++  {op:'boost',prefix:/^這張角色卡在這個回合中,BP\+(\d+)/,self:true},
++  {op:'reduce',prefix:/^選擇最多1張對手(?:前線|場上)的角色卡?,(?:在這個回合中|此回合中),BP-(\d+)/},
++  {op:'assist',prefix:/^选择(?:最多)?[一1][张名个](?:自己|我方|己方)场上(?:其他的|的其他)角色卡?,(?:在这个回合中|本回合中?|此回合中),?BP\+(\d+)/},
++  {op:'boost',prefix:/^选择(?:最多)?[一1][张名个](?:自己|我方|己方)场上的?角色卡?,(?:在这个回合中|本回合中?|此回合中),?BP\+(\d+)/},
++  {op:'reduce',prefix:/^选择(?:最多)?[一1][张名个](?:对手|对方|敌方)(?:前线|场上)的?角色卡?,(?:在这个回合中|本回合中?|此回合中),?BP-(\d+)/},
++  {op:'boost',prefix:/^(?:(?:此|该|本|这张)角色(?:卡)?|自身)?(?:(?:在)?本回合(?:中)?,?)?BP\+(\d+)/,self:true},
++  {op:'boost',prefix:/^(?:本回合,?)?(?:使|令)?(?:目标战线|本战线|该战线)?(?:自己|我方|己方)(?:场上|前线)?(?:的?(?:1|一)[名张个]角色卡?)?(?:本回合)?BP\+(\d+)/},
++  {op:'assist',prefix:/^(?:本回合,?)?(?:使|令)?(?:自己|我方|己方)(?:场上)?(?:的)?(?:另[一1][名张个]|其他)角色卡?(?:本回合)?BP\+(\d+)/},
++  {op:'reduce',prefix:/^(?:本回合,?)?(?:使|令)?(?:目标战线|本战线|该战线)?(?:对手|对方|敌方)(?:场上|前线)?(?:的?(?:1|一)[名张个]角色卡?)?(?:本回合)?BP-(\d+)/}
++]
++
++export function plainEffects(c:Card):BattleFx[]{
++  let rest=immediate(c)
++  const result:BattleFx[]=[]
++  while(rest){
++    if(result.length>=6)return []
++    const rule=rules.find(r=>(!r.self||c.kind==='角色')&&r.prefix.test(rest))
++    if(!rule)return []
++    const {op,prefix}=rule,m=rest.match(prefix)!
++    const raw=/^[两兩]$/.test(m[1])?2:Number(m[1])||'零一二三四五六七八'.indexOf(m[1])
++    if(!Number.isSafeInteger(raw)||raw<1)return []
++    const bp=op==='boost'||op==='assist'||op==='reduce'
++    if(bp&&raw%500)return []
++    const n=bp?Math.min(8,raw/500):raw
++    // Leading discards are potential costs. Supporting them without checking
++    // payment availability would let a player draw for free.
++    if(n>8||(op==='discard'&&result.at(-1)?.op!=='draw'))return []
++    result.push({op,n})
++    rest=rest.slice(m[0].length)
++    if(!rest||/^[。.]$/.test(rest))break
++    const bridge=rest.match(/^(?:[,。、;.](?:然后|接着|再|并|並)?|然后|接着|再|并|並)/)
++    if(!bridge||bridge[0].length===rest.length)return []
++    rest=rest.slice(bridge[0].length)
++  }
++  return result
++}
+diff --git a/src/policy.ts b/src/policy.ts
+index 7477a00..f509f06 100644
+--- a/src/policy.ts
++++ b/src/policy.ts
+@@ -1,5 +1,7 @@
+ import {awardAt,choices,describe,earned,other,place,ROUNDS,SITES,lanes,type Setup,type Board,type Field,type Side,type Style,type Action,type Skill} from './battle.ts'
+ 
++import {effectReason,handEstimate,visibleField} from './battleFx.ts'
++
+ type MoveProfile={id:string;lane:number;skill:Skill|'停手';focus:boolean;cost:number;deficit:number;price:number;gain:number}
+ export type Lesson={
+   id:string;date:number;position:string;round:number;second:boolean;energy:number;defending:boolean
+@@ -105,10 +107,11 @@ function reasonFor(s:Setup,b:Board,a:Action,p:Field,q:Field,bias:number,next?:Ac
+   const lead=delta===0?'追平敌方':delta>0?'领先 '+delta+' 点战力':'还差 '+(-delta)+' 点追平'
+   const swing=prev<=0&&delta>0?'可拿下':prev<0&&delta===0?'能阻止对手独得':prev>0?'可巩固':'可争夺'
+   const parts=[k.cost+' 点能量投入'+SITES[i as 0|1|2]+'，'+lead+'，'+swing+awardAt(b,i)+' 分。']
+-  if(k.skill==='压制'&&enemy.power[i]>0)parts.push('同时削去 '+(enemy.power[i]-q.power[i])+' 点敌方战力。')
+-  if(k.skill==='支援')parts.push('其余两路各获得 1 点战力。')
+-  if((k.skill==='驻留'||k.skill==='守备')&&b.round<ROUNDS)parts.push('下轮仍有 '+p.carry[i]+' 点驻守战力。')
+-  if(next&&p.spent<2)parts.push('若局势不变，下一手可打「'+describe(s,side,next)+'」。')
++  if(k.fx)parts.push(effectReason(k,own,enemy,i))
++  if(!k.fx&&k.skill==='压制'&&enemy.power[i]>0)parts.push('同时削去 '+(enemy.power[i]-q.power[i])+' 点敌方战力。')
++  if(!k.fx&&k.skill==='支援')parts.push('其余两路各获得 1 点战力。')
++  if(!k.fx&&(k.skill==='驻留'||k.skill==='守备')&&b.round<ROUNDS)parts.push('下轮仍有 '+p.carry[i]+' 点驻守战力。')
++  if(next&&p.spent<2&&!k.fx?.some(x=>x.op==='discard'||x.op==='search'&&x.onHit))parts.push('若局势不变，下一手可打「'+describe(s,side,next)+'」。')
+   if(bias>100)parts.unshift('采用你对相同局面的纠正。')
+   else if(bias>.05)parts.push('参考了你在相似局面的偏好。')
+   return parts.join('')
+@@ -117,7 +120,8 @@ type Score={a:Action;score:number;bias:number;exact:boolean;change:number;next?:
+ export function rank(s:Setup,b:Board,examples:Lesson[]=[],explain=true):Advice[]{
+   const moves=choices(s,b)
+   if(!moves.length)return []
+-  const t=b.turn,p=b.state[t],q=b.state[other(t)],style=s.styles[t]
++  const t=b.turn,p=visibleField(b.state[t],true),q=visibleField(b.state[other(t)],false),style=s.styles[t]
++  const estimates=new Map<number,number>()
+   const adjust=preferences(s,b,examples),start=inc(p,q,b.focus)
+   const all:Score[]=[]
+   for(const a of moves){
+@@ -131,8 +135,13 @@ export function rank(s:Setup,b:Board,examples:Lesson[]=[],explain=true):Advice[]
+     if(a.token>=0){
+       const c=s.sides[t].tokens[a.token]
+       if(b.round<ROUNDS){
+-        score+=(c.skill==='补给'||c.skill==='侦察')?.46:0
+-        if(c.skill==='充能'&&x.spent<2)score+=.28
++        if(c.fx){
++          if(!estimates.has(a.token))estimates.set(a.token,handEstimate(s.sides[t].tokens,p,c))
++          score+=estimates.get(a.token)!
++        }else{
++          score+=(c.skill==='补给'||c.skill==='侦察')?.46:0
++          if(c.skill==='充能'&&x.spent<2)score+=.28
++        }
+         score-=.026*c.power
+       }
+       if(style==='抢攻'&&a.lane===b.focus&&q.spent<2)score+=.81
+diff --git a/src/tactical.ts b/src/tactical.ts
+index c779618..5d52333 100644
+--- a/src/tactical.ts
++++ b/src/tactical.ts
+@@ -4,21 +4,11 @@ import {
+ } from './battle.ts'
+ import {rank,type Advice,type Lesson} from './policy.ts'
+ 
+-// Deliberately whitelist the public fields. Never recover the shuffle from the
+-// match seed, copy a real deck, or read even the opposing hand's array length.
+-function visible(p:Field,own:boolean):Field{
+-  return {
+-    power:p.power,carry:p.carry,score:p.score,battery:p.battery,energy:p.energy,
+-    priorPlays:p.priorPlays,played:p.played,recent:p.recent,spent:p.spent,hand:own?p.hand:[],deck:[],
+-  }
+-}
++import {visibleField as visible,remaining,tacticalValue,drawDepth,effectReason} from './battleFx.ts'
+ 
+-const draws=(token:Token)=>token.skill==='补给'||token.skill==='侦察'
++const draws=(token:Token)=>drawDepth(token)>0
+ function pool(tokens:Token[],p:Field){
+-  const left=tokens.map(t=>t.count)
+-  // All plays are public. The two most recent rounds still have a separate
+-  // meaning for the link ability. Unknown cards aren't read from real piles.
+-  for(const i of [...p.hand,...(p.priorPlays??[]),...p.recent,...p.played])left[i]--
++  const left=remaining(tokens,p)
+   const cards:number[]=[]
+   for(let i=0;i<left.length;i++)for(let n=0;n<left[i];n++)cards.push(i)
+   return cards
+@@ -41,7 +31,7 @@ function asTurn(b:Board,t:Side,p:Field,q:Field):Board{
+ // carries a small opportunity cost while a fresh hand is still coming.
+ function reserve(tokens:Token[],round:number){
+   const values=tokens.map(c=>{
+-    const extra=c.skill==='支援'?4:c.skill==='守备'||c.skill==='驻留'?2:
++    const extra=c.fx?tacticalValue(c):c.skill==='支援'?4:c.skill==='守备'||c.skill==='驻留'?2:
+       c.skill==='突进'||c.skill==='压制'||c.skill==='连携'?1.7:
+       c.skill==='强化'||c.skill==='充能'?1:0
+     return c.power+extra-c.cost*(round<4 ? .72 : .44)
+@@ -141,16 +131,18 @@ export function tacticalRank(s:Setup,b:Board,lessons:Lesson[]=[],explain=true):A
+   if(base.length<=1)return base
+   const own=s.sides[t].tokens,rival=s.sides[u].tokens
+   const myPool=pool(own,p),theirPool=pool(rival,q)
+-  const handSize=5-q.played.filter(i=>!draws(rival[i])).length
++  const handSize=q.publicSize??(5-q.played.filter(i=>!draws(rival[i])).length)
+   const mayDraw=p.spent===0&&p.hand.some(i=>draws(own[i])&&own[i].cost<=p.energy)
++  const myDepth=mayDraw?Math.max(3,...p.hand.map(i=>drawDepth(own[i]))):0
++  const rivalDepth=Math.max(3,...rival.map(drawDepth))
+   const unknown=q.spent<2||mayDraw
+   // Three potential decisions follow a round opener, only one after
+   // the penultimate move. Allocate more samples as the search narrows.
+   const n=!unknown?1:p.spent===1?28:q.spent===0?(base.length>10?6:8):16
+   const random=seeded(0x5a287e19+b.round*1763+b.focus*521+t*29+p.spent*31+q.spent*11)
+   const scenarios=Array.from({length:n},()=>{
+-    const mine=mayDraw?{...p,deck:sample(myPool,3,random)}:p
+-    const cards=q.spent===2?[]:sample(theirPool,handSize+3,random)
++    const mine=mayDraw?{...p,deck:sample(myPool,myDepth,random)}:p
++    const cards=q.spent===2?[]:sample(theirPool,handSize+rivalDepth,random)
+     const theirs={...q,hand:cards.slice(0,handSize),deck:cards.slice(handSize)}
+     return {mine,theirs}
+   })
+@@ -175,9 +167,9 @@ export function tacticalRank(s:Setup,b:Board,lessons:Lesson[]=[],explain=true):A
+     const next=votes.find(v=>v.n>n/2)?.a
+     const score=value/n+r.bias+(r.score-r.bias)*(q.spent===2 ? .001 : .04)
+     const card=own[r.a.token]
+-    const carry=b.round<ROUNDS&&(card?.skill==='守备'||card?.skill==='驻留')
++    const carry=!card?.fx&&b.round<ROUNDS&&(card?.skill==='守备'||card?.skill==='驻留')
+     const uncertain=q.spent<2||Boolean(card&&mayDraw&&draws(card))
+-    return {...r,score,next,reason:explain?describe(r,n,net,replies,uncertain,carry):''}
++    return {...r,score,next,reason:explain?describe(r,n,net,replies,uncertain,carry)+(card?effectReason(card,p,q,r.a.lane):''):''}
+   })
+   all.sort((x,y)=>Number(y.exact)-Number(x.exact)||y.score-x.score||x.a.token-y.a.token||x.a.lane-y.a.lane)
+   for(let i=5;i<all.length;i++)all[i].reason=''
+diff --git a/src/unitReport.ts b/src/unitReport.ts
+index 3dfaeaf..6dc5aac 100644
+--- a/src/unitReport.ts
++++ b/src/unitReport.ts
+@@ -2,6 +2,7 @@ import {
+   earned,other,reconstruct,ROLES,ROUNDS,RULE,seats,
+   type Force,type Frame,type RecordGame,type Side,type Token,type Triple,type Lane,
+ } from './battle.ts'
++import {effectName,effectText,fxKey} from './battleFx.ts'
+ 
+ // Each outcome counts one seat, even when both players brought this list.
+ function outcomes(){return {n:0,wins:0,draws:0,losses:0}}
+@@ -15,7 +16,7 @@ function count(t:Outcomes,margin:number){
+ 
+ type Sample={game:RecordGame;at:number;round:number;side:Side}
+ type Played=Sample&{swing:number}
+-type Held=Sample&{affordable:boolean}
++type Held=Sample&{affordable:boolean;discarded:boolean}
+ export function tacticalName(t:Token,index:number){
+   return (t.color==='全'?'星':t.color)+'·'+ROLES[t.skill]+' '+String(index+1).padStart(2,'0')
+ }
+@@ -23,7 +24,8 @@ function unit(t:Token,index:number){
+   return {
+     key:t.key,name:tacticalName(t,index),color:t.color,cost:t.cost,skill:t.skill,copies:t.count,
+     opening:0,seen:outcomes(),played:outcomes(),held:outcomes(),missed:outcomes(),affordableHeld:0,
+-    plays:0,left:0,best:null as Played|null,unused:null as Held|null,
++    effectName:effectName(t),effectText:effectText(t),
++    plays:0,left:0,discarded:0,best:null as Played|null,unused:null as Held|null,
+   }
+ }
+ export type UnitResult=ReturnType<typeof unit>
+@@ -40,7 +42,7 @@ function snapshot(f:Force){
+       if(!tags.has(tag))tags.set(tag,[])
+       tags.get(tag)!.push(t.key)
+     }
+-    return [t.key,t.count,t.cost,t.power,t.color,t.skill]
++    return [t.key,t.count,t.cost,t.power,t.color,t.skill,fxKey(t,f.tokens)]
+   })
+   if(size!==50)throw Error('主卡数量异常')
+   const counts=Object.keys(f.recipe).sort().map(k=>[k,f.recipe[k]])
+@@ -71,11 +73,19 @@ function addSeat(row:UnitDeck,game:RecordGame,frames:Frame[],side:Side){
+   count(row.total,diff)
+   row.seeds.add(game.setup.seed)
+   const tokens=game.setup.sides[side].tokens
+-  const uses=tokens.map(t=>({r:row.units.get(t.key)!,plays:0,remaining:0,last:-1,opportunity:-1}))
++  const uses=tokens.map(t=>({r:row.units.get(t.key)!,plays:0,remaining:0,discarded:0,discardAt:-1,last:-1,opportunity:-1}))
+   const opening=frames[0].board.state[side].hand
+   for(const token of new Set(opening))uses[token].r.opening++
++  let discards=0
+   for(let at=0;at<frames.length;at++){
+     const b=frames[at].board,p=b.state[side]
++    // A search or draw can immediately discard its prize. There may be no
++    // frame in which that card is still visible or can legally be played.
++    while(p.discard&&discards<p.discard.length){
++      const use=uses[p.discard[discards++]]
++      use.discarded++
++      use.discardAt=at
++    }
+     const deciding=!b.over&&b.turn===side
+     if(!deciding&&!b.over)continue
+     for(const id of p.hand){
+@@ -94,20 +104,22 @@ function addSeat(row:UnitDeck,game:RecordGame,frames:Frame[],side:Side){
+       r.best={game,side,at,round:b.round,swing:change}
+     }
+   }
+-  // A card can only leave the hand by being played. Plays plus final hand
+-  // therefore counts every drawn copy, including a last-action supply draw.
+-  for(const {r,plays,remaining,last,opportunity} of uses){
+-    if(!plays&&!remaining){count(r.missed,diff);continue}
++  // Physical copies entering hand end in one of three disjoint places.
++  // Cards moved directly from deck to "out" have never entered the hand.
++  for(const {r,plays,remaining,discarded,discardAt,last,opportunity} of uses){
++    if(!plays&&!remaining&&!discarded){count(r.missed,diff);continue}
+     count(r.seen,diff)
+     r.plays+=plays
+     r.left+=remaining
++    r.discarded+=discarded
+     if(plays){count(r.played,diff);continue}
+     count(r.held,diff)
+     const affordable=opportunity>=0
+     if(affordable)r.affordableHeld++
+-    const at=affordable?opportunity:last
++    const showDiscard=!affordable&&!remaining&&discardAt>0
++    const at=affordable?opportunity:showDiscard?discardAt:last
+     if(!r.unused||(affordable&&!r.unused.affordable)||(r.unused.affordable===affordable&&game.date>r.unused.game.date)){
+-      r.unused={game,side,at,round:frames[at].board.round,affordable}
++      r.unused={game,side,at,round:frames[showDiscard?at-1:at].board.round,affordable,discarded:showDiscard}
+     }
+   }
+ }
+@@ -157,7 +169,7 @@ export function findUnits(d:UnitDeck,query:string,order:UnitOrder,display:(key:s
+   const rows=Array.from(d.units.values()).filter(u=>{
+     if(!terms.length)return true
+     if(byName)return clean(u.name)===whole
+-    const text=clean([u.name,u.key,display(u.key),u.skill].join('/'))
++    const text=clean([u.name,u.key,display(u.key),u.effectName,u.effectText].join('/'))
+     return terms.every(t=>text.includes(t))
+   })
+   const value=(u:UnitResult)=>order==='出场最多'?u.played.n:order==='持有未用最多'?u.held.n:order==='上手最多'?u.seen.n:0
+diff --git a/tests/battleFx.test.ts b/tests/battleFx.test.ts
+new file mode 100644
+index 0000000..870fbe1
+--- /dev/null
++++ b/tests/battleFx.test.ts
+@@ -0,0 +1,159 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import {apply,begin,place,reconstruct,scores,type Setup,type Force,type Token} from '../src/battle.ts'
++import {handEstimate,pickSearch,validFx,type SearchFx,type BattleFx} from '../src/battleFx.ts'
++import {compileFx} from '../src/compileFx.ts'
++import {decide,simulate,autoDecision} from '../src/coach.ts'
++import {compilePool,install} from '../src/pools.ts'
++import {makeCatalog} from '../src/cards.ts'
++import {verifyTrace} from '../src/decisionReview.ts'
++import {analyzeGames,serializable} from '../src/arenaReport.ts'
++
++function scenario(fx:BattleFx[]){
++  const tokens:Token[]=Array.from({length:13},(_,i)=>({
++    name:'信号'+i,key:'Z'+i,cost:1,power:3,tags:[],count:i===12?2:4,color:'蓝',skill:'部署',
++  }))
++  Object.assign(tokens[0],{skill:'充能',fx})
++  const f:Force={label:'演练',series:'1',origin:'1',tokens,recipe:{},custom:true}
++  const s:Setup={sides:[f,structuredClone(f)],v:1,styles:['均衡','均衡'],first:0,mode:'play',seed:7,trained:false}
++  const b=begin(s)
++  const [p,q]=b.state
++  p.hand=[0,1,2,3,4]
++  p.deck=[8,9,10,11,12]
++  return {s,b,p,q,tokens}
++}
++const action={token:0,lane:1}
++const scan:SearchFx={op:'search',ids:[9,10],n:3,take:1,rest:'bottom',onHit:1}
++test('matching is per physical slot with group re-assignment and original-name quotas',()=>{
++  const {tokens,p}=scenario([scan])
++  const groups:SearchFx={...scan,take:2,groups:[[9,10],[9]]}
++  assert.deepEqual(pickSearch(groups,[9,10,8],tokens,p),[1,0])
++  assert.deepEqual(pickSearch(groups,[9,8,8],tokens,p),[0])
++  assert.deepEqual(pickSearch(groups,[9,9,8],tokens,p),[1,0])
++  const distinct={...scan,take:2,unique:tokens.map((_,i)=>i===10?9:i)}
++  assert.deepEqual(pickSearch(distinct,[9,10,9],tokens,p),[0])
++  assert.deepEqual(pickSearch({...scan,take:2},[9,9,10],tokens,p),[0,1])
++  assert(validFx([groups],13))
++  for(const x of [{...groups,ids:[9]},{...groups,groups:[[9],[13]]},{...groups,unique:[]},{...scan,n:0},
++    {...scan,rest:'hand'},{...scan,ids:[9,9]},{...scan,ids:[0.3]},{...scan,perHit:2},{op:'boost',n:1,code:''}]){
++    assert(!validFx([x],13))
++  }
++})
++test('filter before choosing, put leftovers on the bottom, discard only after a hit',()=>{
++  const {s,b,p,tokens}=scenario([scan])
++  tokens[8].power=11
++  tokens[9].power=7
++  const original=structuredClone(b)
++  const hit=apply(s,b,action)
++  const after=hit.board.state[0]
++  assert.deepEqual(b,original)
++  assert.deepEqual(after.deck,[11,12,8,10])
++  assert.deepEqual(after.hand,[2,3,4,9])
++  assert.deepEqual(after.discard,[1])
++  assert.equal(after.energy,3,'program must replace the legacy charge')
++  assert.deepEqual(hit.effects?.map(x=>[x.op,x.amount]),[['search',1],['discard',1]])
++  assert(!JSON.stringify(hit.effects).includes('信号'))
++  p.deck=[8,11,12,10,9]
++  const miss=apply(s,b,action)
++  assert.deepEqual(miss.board.state[0].deck,[10,9,8,11,12])
++  assert.equal(miss.board.state[0].discard,undefined)
++  assert.equal(miss.effects?.length,1)
++  assert.equal(miss.effects?.[0].amount,0)
++})
++test('short and empty decks, conditional draw, removed cards and multiple discards conserve copies',()=>{
++  const {s,p,q}=scenario([{...scan,rest:'discard',onMiss:1}])
++  for(const pile of [[8,11,12,7],[11],[]]){
++    p.deck=pile
++    const [x]=place(s,0,p,q,action,true)
++    assert.deepEqual(x.out,pile.slice(0,3))
++    assert.deepEqual(x.hand,[1,2,3,4,...pile.slice(3)])
++    assert.equal(x.deck.length,0)
++  }
++  const other=scenario([{...scan,take:2,perHit:true}])
++  const x=apply(other.s,other.b,action).board.state[0]
++  assert.equal(x.discard?.length,2)
++  assert.equal(x.hand.length,4)
++})
++test('combo checks actual plays across the last two rounds, assist needs prior lane power, weaken clamps',()=>{
++  const {s,b,p,q}=scenario([{op:'link',ids:[2],n:3},{op:'assist',n:2},{op:'reduce',n:5}])
++  p.priorPlays=[2];q.power[1]=3
++  const first=apply(s,b,action)
++  assert.equal(first.board.state[0].power[1],3)
++  assert.equal(first.board.state[1].power[1],0)
++  assert.deepEqual(first.effects?.map(x=>x.amount),[0,0,3])
++  p.recent=[2];p.power[1]=1
++  assert.equal(apply(s,b,action).board.state[0].power[1],9)
++  p.played=[2];p.recent=[]
++  assert.equal(apply(s,b,action).board.state[0].power[1],9)
++  s.sides[0].tokens[0].fx=[{op:'clear',n:2}]
++  assert.equal(apply(s,b,action).board.state[1].power[1],3)
++  q.power[1]=2
++  assert.equal(apply(s,b,action).board.state[1].power[1],0)
++})
++test('Chinese table compiles ordered draw-discard and lookup, rejecting special timing or payment',()=>{
++  const db=makeCatalog([],[])
++  const rows=[['卡号','卡名','类型','颜色','费用','特征','效果'],...[
++    '【登场时】抽2张牌，然后弃1张手牌。',
++    '查看自己牌库顶3张牌，选择其中最多1张【特征：导航】加入手牌。其余放回牌库底。若命中，弃1张手牌。',
++    '【退场时】查看自己牌库顶3张牌，选择其中最多1张【特征：导航】加入手牌。',
++    '若弃1张手牌，查看自己牌库顶3张牌，选择其中最多1张【特征：导航】加入手牌。'
++  ].map((effect,i)=>['LAB-'+i,'测试'+i,'角色','蓝','1',i?'船':'导航',effect])]
++  const bundle=compilePool(db,[{name:'航海',rows}]).groups[0]
++  const cards=install(db,bundle).cards
++  assert.deepEqual(compileFx(cards[0],cards),[{op:'draw',n:2},{op:'discard',n:1}])
++  assert.deepEqual(compileFx(cards[1],cards),[{...scan,ids:[0]}])
++  for(const i of [2,3])assert.deepEqual(compileFx(cards[i],cards),[{op:'defer'}])
++})
++test('human mode and self-play share lane calculations, and both policies change the winning move',()=>{
++  for(const thinking of [false,true]){
++    const {s,b,p,q,tokens}=scenario([{op:'reduce',n:6}])
++    Object.assign(b,{focus:1,round:6});p.spent=1;q.spent=2
++    p.hand=[1,0];q.power=[0,7,0];tokens[1].power=6
++    s.thinking=thinking
++    const old=structuredClone(s)
++    delete old.sides[0].tokens[0].fx
++    assert.notDeepEqual(decide(old,b)[0].a,action)
++    assert.deepEqual(decide(s,b)[0].a,action)
++    const step=autoDecision(s,b,[])
++    assert(verifyTrace(s,b,step))
++    assert.match(step.trace!.reason,/削去 6/)
++    const real=apply(s,b,action)
++    assert.deepEqual(real,apply({...s,mode:'auto'},b,step))
++    assert.deepEqual(scores(real.board),[2,0])
++  }
++})
++test('both AIs ignore the shuffle, hidden zones and rival discard identities, even on complex searches',()=>{
++  const {s,b,tokens,p}=scenario([{...scan,n:7},{op:'draw',n:2},{op:'discard',n:1}])
++  const base=handEstimate(tokens,p,tokens[0])
++  assert(base>handEstimate(tokens,{...p,out:[9,9,9,9,10,10,10,10]},tokens[0]))
++  const expected=[false,true].map(thinking=>decide({...s,thinking},b))
++  const deny={get:()=>{throw Error('hidden zone accessed')}}
++  Object.defineProperty(s,'seed',deny)
++  for(const key of ['hand','discard','out'])Object.defineProperty(b.state[1],key,deny)
++  for(const player of b.state)Object.defineProperty(player,'deck',deny)
++  for(const i of [0,1]){
++    s.thinking=!!i
++    assert.deepEqual(decide(s,b),expected[i])
++  }
++})
++test('all zones conserve copies on every frame, totals and public effect tallies regenerate from backup',()=>{
++  const {s}=scenario([scan,{op:'draw',n:2},{op:'discard',n:1}])
++  for(const side of s.sides)side.tokens.forEach((t,i)=>{if(i)t.fx=[{op:'search',ids:[3,5,9],n:5,take:2,rest:'discard'}]})
++  const game=simulate({...s,mode:'auto'},'test')
++  const frames=reconstruct(game.setup,game.steps)
++  assert.deepEqual(frames,reconstruct(JSON.parse(JSON.stringify(s)),game.steps))
++  for(const f of frames)for(const p of f.board.state){
++    const all=[p.hand,p.deck,p.discard,p.out,p.priorPlays,p.recent,p.played].flatMap(a=>a??[])
++    for(const [i,c] of s.sides[0].tokens.entries())assert.equal(all.filter(j=>j===i).length,c.count)
++  }
++  const stats=serializable(analyzeGames([game]).rows[0]).effects
++  const searches=frames.flatMap(f=>f.effects??[]).filter(e=>e.op==='search')
++  assert(searches.length)
++  const group=analyzeGames([game]).rows[0]
++  const targets=serializable(group).targets
++  assert.equal(targets.reduce((n,t)=>n+t.attempts,0),searches.length)
++  assert.equal(targets.reduce((n,t)=>n+t.hits,0),searches.filter(e=>e.amount).length)
++  assert(targets.every(t=>t.copies<=12&&!('sample' in t)))
++  assert.equal(stats['检索'].resolved,searches.length)
++  assert.equal(stats['检索'].changed,searches.filter(e=>e.amount>0).length)
++})
+diff --git a/tests/fxArchive.test.ts b/tests/fxArchive.test.ts
+new file mode 100644
+index 0000000..da0a67e
+--- /dev/null
++++ b/tests/fxArchive.test.ts
+@@ -0,0 +1,186 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import {EDITION,emptyDeck,makeCatalog,type Work} from '../src/cards.ts'
++import {installEvidence,type Evidence} from '../src/evidence.ts'
++import {compilePool,install} from '../src/pools.ts'
++import {begin,apply,choices,toForce,type Setup,type Force} from '../src/battle.ts'
++import type {BattleFx} from '../src/battleFx.ts'
++import {lesson,simulate} from '../src/coach.ts'
++import {readBackup,planMerge,type Archive} from '../src/backup.ts'
++import {analyzeGames,recoverDeck,rememberForce,snapshotVersion} from '../src/arenaReport.ts'
++
++const clock=1700000000000
++const numbers=Array.from({length:13},(_,i)=>i)
++const catalogue=()=>makeCatalog(numbers.map(i=>{
++  const id='LAB-1-'+String(i+1).padStart(3,'0')
++  return [id,'灯塔'+i,'灯塔'+i,'角色','蓝',1,1,1500,1,'',[],[],[['A/'+id,'U',0]],'']
++}),[['LAB','灯塔','Lights','']])
++const base=catalogue()
++const deckFor=(w:Work)=>({...emptyDeck(w,'试航'),cards:Object.fromEntries(w.cards.map((c,i)=>[c.id,i===12?2:4]))})
++const setup=(a:Force,b:Force=a):Setup=>({
++  sides:[a,b],first:0,mode:'auto',styles:['均衡','稳守'],seed:311,trained:false,v:1,
++})
++function archive():Archive{
++  return {format:'ua-deck-studio',version:1,created:clock,edition:EDITION,
++    workspace:{active:'LAB',drafts:{LAB:emptyDeck(base.titles.get('LAB')!)},saved:[],favorites:[],layout:'grid'},
++    pools:[],matches:[],lessons:[],scratch:[]}
++}
++function fixture(){
++  const db=catalogue()
++  const rows=[['卡号','卡名','类型','颜色','费用','特征','效果'],...numbers.map(i=>[
++    'WAY-'+i,'班次'+i,i===0?'事件':'角色','蓝','1',i%2?'航线':'港口',
++    i===0?'查看自己牌库顶3张牌，选择其中最多1张【特征：航线】加入手牌。':'【登场时】抽2张牌。'
++  ])]
++  const imported=compilePool(db,[{name:'航运',rows}])
++  assert.deepEqual(imported.problems,[])
++  const bundle=imported.groups[0]
++  const deck=deckFor(install(db,bundle))
++  const force=rememberForce(db,deck)
++  const file=archive()
++  file.pools.push({id:bundle.token,date:clock,bundle})
++  file.scratch.push({id:'arena',guide:false,game:{id:'unfinished',date:clock,
++    setup:setup(force,structuredClone(force)),steps:[],score:[0,0]}})
++  return {db,file,deck,force}
++}
++
++test('自建卡表的检索和抽牌随存档迁移，预览不改接收方卡池，完整战绩可复现和去重',()=>{
++  const {db,file,deck,force}=fixture()
++  assert.equal(force.tokens[0].fx?.[0].op,'search')
++  assert.deepEqual(force.tokens[1].fx,[{op:'draw',n:2}])
++  file.matches.push(simulate(setup(force),'completed',[],clock))
++  const data=JSON.stringify(file)
++  const restored=readBackup(data,base)
++  assert.deepEqual(restored,JSON.parse(data))
++  assert.equal(planMerge(restored,restored).extra,0)
++  assert.equal(base.titles.has(force.origin),false)
++  assert.deepEqual(recoverDeck(db,restored.matches[0].setup.sides[0]).deck,deck)
++  restored.pools=[]
++  assert.equal(readBackup(JSON.stringify(restored),base).matches.length,1)
++  assert.equal(readBackup(JSON.stringify(restored),db).matches.length,1)
++})
++
++test('有效指令也必须与卡池整队重编译一致，删掉备份内卡表不能绕过本机同版卡池',()=>{
++  for(const edit of [
++    (f:Force)=>{delete f.tokens[1].fx},
++    (f:Force)=>{f.tokens[1].fx=[{op:'draw',n:1}]},
++    (f:Force)=>{const x=f.tokens[0].fx![0];assert.equal(x.op,'search');if(x.op==='search')x.ids=[0]},
++  ]){
++    const {db,file,force}=fixture()
++    edit(force)
++    assert.equal(recoverDeck(db,force).deck,null)
++    assert.throws(()=>readBackup(JSON.stringify(file),base),/快照/)
++    file.pools=[]
++    assert.throws(()=>readBackup(JSON.stringify(file),db),/快照/)
++  }
++})
++
++test('已删除原卡表的独立回放仍在执行前拒绝越界下标、无效分组及额外字段',()=>{
++  const {file,force}=fixture()
++  file.pools=[]
++  const search={op:'search',n:3,take:2,rest:'bottom',ids:[1,2]}
++  for(const fx of [null,[],[{...search,ids:[force.tokens.length]}],[{...search,groups:[[1],[1]]}],
++    [{...search,unique:[1,2]}],[{op:'draw',n:2,extra:'x'}],[{op:'draw',n:9}],Array(9).fill({op:'draw',n:1})]){
++    Object.assign(force.tokens[0],{fx})
++    assert.throws(()=>readBackup(JSON.stringify(file),base),/卡效/)
++  }
++})
++
++test('两代旧战绩在当前卡池中按原规则重放，载入构筑才使用新效果',()=>{
++  const db=catalogue()
++  const entries:Evidence[]=db.all.map(c=>{
++    const printing=c.prints[0].code
++    return {id:c.id,work:c.series,name:c.name,type:c.kind,language:'jp',status:'effect_only',
++      index:{cost:c.cost,ap:c.ap,bp:c.bp,gen:c.gen,color:c.color,triggerType:c.trigger},
++      detail:{printing,id:c.id,generatedEnergy:'【青】',attribute:'-',effect:'【登場時】カードを2枚引く。',trigger:'-',
++        url:'https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no='+printing},
++      body:{timings:[],actions:['抽牌'],costs:[],conditions:[],zones:[],limitations:[],keywords:[],review:false,
++        evidence:[{field:'actions',label:'抽牌',owner:'己方',start:5,end:13}]},
++      life:null,review:[],conflicts:[],raid:null}
++  })
++  installEvidence(db,entries)
++  const deck=deckFor(db.titles.get('LAB')!)
++  const current=toForce(db,deck),previous=structuredClone(current),legacy=toForce(db,deck,true)
++  for(const t of previous.tokens)delete t.fx
++  assert.equal(snapshotVersion(db,deck,current),'current')
++  assert.equal(snapshotVersion(db,deck,previous),'previous')
++  assert.equal(snapshotVersion(db,deck,legacy),'legacy')
++  const file=archive()
++  file.matches=[simulate(setup(current,previous),'new',[],clock),simulate(setup(legacy),'old',[],clock)]
++  const loaded=readBackup(JSON.stringify(file),db)
++  for(const side of loaded.matches.flatMap(g=>g.setup.sides)){
++    const restored=recoverDeck(db,side)
++    assert.deepEqual(restored.deck,deck)
++    assert.deepEqual(toForce(db,restored.deck!),current)
++  }
++  assert.deepEqual(loaded.matches,file.matches)
++  const report=analyzeGames(loaded.matches)
++  assert.equal(report.skipped,0)
++  assert.equal(report.rows.length,3)
++  assert.equal(report.rows.reduce((n,r)=>n+r.mirrors,0),1)
++})
++
++test('按卡号归一化检索目标，换顺序的同一构筑合并统计，保留效果差异',()=>{
++  const {db,deck,force}=fixture()
++  const reversed=toForce(db,{...deck,cards:Object.fromEntries(Object.entries(deck.cards).reverse())})
++  const games=[simulate(setup(force,reversed),'reordered',[],clock)]
++  const report=analyzeGames(games)
++  assert.equal(report.skipped,0)
++  assert.equal(report.rows.length,1)
++  assert.equal(report.rows[0].mirrors,1)
++  const wrong=structuredClone(reversed)
++  const x=wrong.tokens.at(-1)!.fx![0]
++  assert.equal(x.op,'search')
++  if(x.op==='search')x.ids=[0]
++  assert.equal(analyzeGames([simulate(setup(force,wrong),'altered',[],clock)]).rows.length,2)
++})
++
++test('抽牌后超过五张手牌的真实指导可迁移，超过整副主卡数量仍拒绝',()=>{
++  const {file,force}=fixture()
++  const s=setup(force)
++  const first=begin(s)
++  const draw=choices(s,first).find(a=>a.token>0)!
++  const reply=apply(s,first,draw).board
++  const next=apply(s,reply,choices(s,reply).find(a=>a.token>0)!).board
++  assert.equal(next.state[next.turn].hand.length,6)
++  const [before,after]=choices(s,next)
++  const mark=lesson(s,next,before,after,'保留后续选择',clock)
++  file.lessons.push(mark)
++  assert.deepEqual(readBackup(JSON.stringify(file),base).lessons,[mark])
++  const p=JSON.parse(mark.position)
++  p[15]=Array(51).fill(p[15][0])
++  mark.position=JSON.stringify(p)
++  assert.throws(()=>readBackup(JSON.stringify(file),base),/指导手牌/)
++})
++
++test('重新排列 JSON 对象字段保留检索效果，变更指令内容无法冒充同一套牌',()=>{
++  const {file,force}=fixture()
++  const first=force.tokens[0]
++  first.fx![0]=Object.fromEntries(Object.entries(first.fx![0]).reverse()) as BattleFx
++  force.tokens[0]=Object.fromEntries(Object.entries(first).reverse()) as typeof first
++  assert.equal(readBackup(JSON.stringify(file),base).scratch.length,1)
++  const fx=first.fx![0]
++  if(fx.op==='search')fx.rest='keep'
++  assert.throws(()=>readBackup(JSON.stringify(file),base),/快照/)
++})
++
++test('多次回能与增援产生的真实局面可保存指导，异常资源数仍拒绝',()=>{
++  const {file,force}=fixture()
++  file.pools=[]
++  const enemy=structuredClone(force)
++  for(const t of force.tokens)t.fx=Array.from({length:8},()=>({op:'charge',n:8}))
++  for(const t of enemy.tokens)t.fx=Array.from({length:8},()=>({op:'boost',n:8}))
++  const s=setup(force,enemy)
++  const start=begin(s)
++  const next=apply(s,start,choices(s,start).find(a=>a.token>=0)!).board
++  const second=apply(s,next,choices(s,next).find(a=>a.token>=0)!).board
++  assert.ok(second.state[0].energy>15)
++  assert.ok(Math.max(...second.state[1].power)>60)
++  const [before,after]=choices(s,second)
++  const mark=lesson(s,second,before,after,'高资源局面',clock)
++  file.lessons=[mark]
++  assert.deepEqual(readBackup(JSON.stringify(file),base).lessons,[mark])
++  const p=JSON.parse(mark.position)
++  p[5]=mark.energy=76
++  mark.position=JSON.stringify(p)
++  assert.throws(()=>readBackup(JSON.stringify(file),base),/资源/)
++})
+diff --git a/tests/plainFx.test.ts b/tests/plainFx.test.ts
+new file mode 100644
+index 0000000..f992ddd
+--- /dev/null
++++ b/tests/plainFx.test.ts
+@@ -0,0 +1,67 @@
++import {test} from 'node:test'
++import assert from 'node:assert/strict'
++import {makeCatalog,type Card} from '../src/cards.ts'
++import {installEvidence,type Evidence} from '../src/evidence.ts'
++import {plainEffects} from '../src/plainFx.ts'
++
++function base(){
++  return makeCatalog([['LAB-1','试验','試験','角色','红',1,1,2000,1,'',[],[],[['P/LAB-1','U',0]],'']],
++    [['LAB','测试','Lab','']])
++}
++const sample=base().all[0]
++const fx=(effect:string,kind:Card['kind']='角色')=>plainEffects({...sample,kind,effect})
++const draw={op:'draw',n:1},discard={op:'discard',n:1},boost={op:'boost',n:2}
++
++test('明确登场或事件才执行，从左到右抽牌、强制弃牌、回能',()=>{
++  assert.deepEqual(fx('【登場時】カードを1枚引き、自分の手札を1枚場外に置く。'),[draw,discard])
++  assert.deepEqual(fx('【登場時】抽1張卡片，並將1張自己的手牌放置在場外。'),[draw,discard])
++  assert.deepEqual(fx('登场时：抽两张牌，然后弃置 1 张手牌。恢复 ２ 点能量。'),[{op:'draw',n:2},discard,{op:'charge',n:2}])
++  assert.deepEqual(fx('カードを1枚引き、自分の手札を1枚場外に置く。自分のAPカードを1枚まで選び、アクティブにする。','事件'),[draw,discard,{op:'charge',n:1}])
++  assert.deepEqual(fx('選擇最多2張自己的AP卡，置為活動。','事件'),[{op:'charge',n:2}])
++  assert.deepEqual(fx('抽 1 张。','事件'),[draw])
++  assert.deepEqual(fx('抽 1 张。'),[])
++  assert.deepEqual(fx('登场时抽 1 张。','AP'),[])
++})
++
++test('战力增减按每 500 一点换算，其他己方角色需要该路已有战力',()=>{
++  assert.deepEqual(fx('登场时，选择1名我方场上的角色，本回合BP+1000。'),[boost])
++  assert.deepEqual(fx('【登場時】自分の場の他のキャラを1枚まで選び、このターン中、BP+1000。'),[{op:'assist',n:2}])
++  assert.deepEqual(fx('【登場時】選擇最多1張我方場上的其他角色，此回合中，BP+500。'),[{op:'assist',n:1}])
++  assert.deepEqual(fx('【登场时】目标战线敌方BP－1500。自身BP＋1000。'),[{op:'reduce',n:3},boost])
++  assert.deepEqual(fx('【登場時】選擇最多1張對手前線的角色卡，在這個回合中，BP-5000。'),[{op:'reduce',n:8}])
++  for(const s of ['敌方BP+1000','己方BP-500','BP+750','本回合全部角色BP+500','选择1名敌方前线BP1500以上的角色，本回合BP-1000'])assert.deepEqual(fx('登场时，'+s),[])
++})
++
++test('不跳过支付、时点、触发、条件、分支或不支持的后缀，也不把检索当抽卡',()=>{
++  for(const s of [
++    '攻击时抽1张','登场时，对方抽1张。','对手登场时抽1张牌。','【登場時】相手はカードを1枚引く。',
++    '登场时若场上有两张角色抽2张。','【登場時】【若在能源線時】抽1張卡片。','登场时，支付 1AP。抽 1 张。',
++    '登场时弃置一张手牌，再抽2张。','登场时，抽2张。可以弃一张手牌。','登场时，抽1张，并将一张牌放回牌库顶。',
++    '登场时，抽1张，若满足条件则抽2张。','登场时，抽1张。 / 登场时再抽2张。','登场时，抽1张。 / 支付 1 AP。',
++    '【登場時】カードを1枚引き、自分の手札を1枚裏向きでこのキャラの下に置く。','【登場時】查看3張自己卡組上面的卡片，將其中1張加入手牌。'
++  ])assert.deepEqual(fx(s),[],s)
++  assert.deepEqual(plainEffects({...sample,effect:'',extraTrigger:'抽1张'}),[])
++  assert.deepEqual(fx('【登場時】抽1張卡片。 / 【退場時】抽2張卡片。'),[draw])
++})
++
++test('整数和指令数都有限制，拒绝截断',()=>{
++  for(const n of ['一二','9','99','0','0.5','-1','X'])assert.deepEqual(fx('登场时抽'+n+'张。'),[])
++  assert.deepEqual(fx('登场时'+'抽1张。'.repeat(6)),Array(6).fill(draw))
++  assert.deepEqual(fx('登场时'+'抽1张。'.repeat(7)),[])
++})
++
++test('内置印刷正文优先于简析，不从触发栏取即时动作',()=>{
++  const db=base(),c=db.all[0],printing=c.prints[0].code
++  c.reviewed=true
++  c.effect='登场时抽1张。'
++  const fact={timings:[],actions:['抽牌'],costs:[],conditions:[],zones:[],limitations:[],keywords:[],
++    review:false,evidence:[{field:'actions' as const,label:'抽牌',start:0,end:1}]}
++  const row:Evidence={
++    id:c.id,name:c.name,work:c.series,type:c.kind,language:'jp',status:'both',
++    index:{...c,triggerType:''},raid:null,conflicts:[],life:fact,body:fact,review:[],
++    detail:{id:c.id,printing,generatedEnergy:'【赤】',attribute:'-',effect:'【登場時】カードを2枚引く。',trigger:'カードを3枚引く。',
++      url:'https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no='+printing}
++  }
++  installEvidence(db,[row],true)
++  assert.deepEqual(plainEffects(c),[{op:'draw',n:2}])
++})
+diff --git a/tests/unitReport.test.ts b/tests/unitReport.test.ts
+index 557c384..285cf6a 100644
+--- a/tests/unitReport.test.ts
++++ b/tests/unitReport.test.ts
+@@ -175,3 +175,43 @@ test('长记录逐批累加与单次统计一致，分母包含未上手和镜
+     assert.ok(u.affordableHeld<=u.held.n)
+   }
+ })
++
++test('检索后立即弃置算上手并定位到结算步骤，从牌库直接移出的余牌不算上手',()=>{
++  const s=fixture(force('X',Array(50).fill(1)))
++  const {tokens}=s.sides[0]
++  const {hand,deck}=begin(s).state[0]
++  const source=hand[0],target=deck[0]
++  tokens[target].cost=6
++  tokens[source].fx=[{op:'search',n:3,take:1,rest:'discard',onHit:1,ids:[target]}]
++  const g=game(s,b=>!b.turn&&b.round===1&&!b.state[0].spent?{token:source,lane:0}:PASS)
++  const frames=reconstruct(s,g.steps)
++  assert.deepEqual(frames.at(-1)!.board.state[0].discard,[target])
++  assert.deepEqual(frames.at(-1)!.board.state[0].out,deck.slice(1,3))
++  const report=analyzeUnits([g]).decks[0]
++  const unit=(i:number)=>report.units.get(tokens[i].key)!
++  const held=unit(target)
++  assert.equal(held.seen.n,1)
++  assert.equal(held.held.n,1)
++  assert.equal(held.discarded,1)
++  assert.equal(held.left,0)
++  assert.equal(held.affordableHeld,0)
++  assert.equal(held.unused?.at,1)
++  assert.equal(held.unused?.discarded,true)
++  assert.equal(frames[held.unused!.at].effects?.at(-1)?.op,'discard')
++  for(const i of deck.slice(1,3))assert.equal(unit(i).missed.n,1)
++  assert.equal(findUnits(report,'检索','卡号')[0].key,tokens[source].key)
++  assert.equal([...report.units.values()].reduce((n,u)=>n+u.plays+u.left+u.discarded,0),7)
++})
++
++test('构筑签名保留效果目标，按卡号归一化排序且与旧基础技能快照分开',()=>{
++  const a=force('X',[12,18,20])
++  a.tokens[0].fx=[{op:'link',n:3,ids:[2]}]
++  const b=structuredClone(a)
++  b.tokens.reverse()
++  b.tokens[2].fx=[{op:'link',n:3,ids:[0]}]
++  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,1)
++  b.tokens[2].fx=[{op:'link',n:3,ids:[1]}]
++  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,2)
++  delete b.tokens[2].fx
++  assert.equal(analyzeUnits([game(fixture(a,b))]).decks.length,2)
++})

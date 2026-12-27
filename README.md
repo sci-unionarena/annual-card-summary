@@ -1,4 +1,9 @@
-# 携战之境 · 组牌工坊
+# 携战之境组牌工坊与棱镜战线
+
+**[交接与复现](HANDOFF.md)** · [离线对战版](outputs/ua-battle/UA-Studio.zip) · [完整交付包](outputs/ua-battle/UA-Handoff.zip) · [卡效实测](outputs/ua-battle/卡效实测.txt) · [文件校验](ARTIFACTS.sha256)
+
+项目位于独立的 `ua-deck-studio` 分支。下载离线版并解压，打开 `UA-Studio.html` 即可对局。源码检出后可以直接打开 `dist/arena.html` 或 `dist/lab.html`。完整卡文构建输入位于 `outputs/ua-battle/final-data/UA-card-text/`。旧版交付按原目录保存。
+
 
 本地运行的中文卡组研究工具。桌面和手机共用同一版界面。核心功能不需要 OpenAI 账号、API 密钥或数据库服务器。仓库中没有自动部署配置。
 

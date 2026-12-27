@@ -1,0 +1,2933 @@
+{
+  "alternate_filters": [
+    {
+      "id": "AND-1-046",
+      "first": "UA25BT/AND-1-046",
+      "other": "UAPR/AND-1-046",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3,
+            9
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "AND-1-046",
+      "first": "UA25BT/AND-1-046",
+      "other": "UAPR/AND-1-046_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3,
+            9
+          ],
+          [
+            0,
+            9
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "AOT-1-092",
+      "first": "UA23BT/AOT-1-092",
+      "other": "UAPR/AOT-1-092",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "AOT-1-092",
+      "first": "UA23BT/AOT-1-092",
+      "other": "UAPR/AOT-1-092_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {
+        "attribute": [
+          "104期兵／リヴァイ班／巨人継承者",
+          "105期兵／リヴァイ班／巨人継承者"
+        ]
+      }
+    },
+    {
+      "id": "BCV-1-056",
+      "first": "UA20BT/BCV-1-056",
+      "other": "UAPR/BCV-1-056",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "BLC-4-027",
+      "first": "EX15BT/BLC-4-027",
+      "other": "UAPR/BLC-4-027",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          []
+        ],
+        "trigger": [
+          [
+            2
+          ],
+          []
+        ]
+      },
+      "details": {
+        "trigger": [
+          "【ドロー】カードを1枚引く。",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "BLC-4-027",
+      "first": "EX15BT/BLC-4-027",
+      "other": "UAPR/BLC-4-027_p1",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          []
+        ],
+        "trigger": [
+          [
+            2
+          ],
+          []
+        ]
+      },
+      "details": {
+        "trigger": [
+          "【ドロー】カードを1枚引く。",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "BLC-4-035",
+      "first": "EX15BT/BLC-4-035",
+      "other": "UAPR/BLC-4-035",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "BLK-1-056",
+      "first": "UA12BT/BLK-1-056",
+      "other": "UA12ST/BLK-1-056",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "BLK-1-079",
+      "first": "UA12BT/BLK-1-079",
+      "other": "UA12BT/BLK-1-079_p1",
+      "filters": {
+        "keywords": [
+          [],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "CGH-1-077",
+      "first": "UA01BT/CGH-1-077",
+      "other": "UAPR/CGH-1-077",
+      "filters": {
+        "keywords": [
+          [
+            1,
+            3
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "details": {
+        "effect": [
+          "自分の場外にある［特徴：ピザ］の枚数により、このキャラは以下の効果を全て得る。 / ・2枚以上：このキャラはアクティブで場に登場させる。 / ・4枚以上：【インパクト（1）】 / ・6枚以上：【自分のターン中】このキャラはBP+1000と【2回アタック】（このキャラがこのターン初めてアタックした時、アクティブにする）",
+          "自分の場外にある［特徴：ピザ］の枚数により、このキャラは以下の効果を全て得る。・2枚以上：このキャラはアクティブで場に登場させる。・4枚以上：【インパクト（1）】・6枚以上：【自分のターン中】このキャラはBP+1000と【2回アタック】（このキャラがこのターン初めてアタックした時、アクティブにする）"
+        ]
+      }
+    },
+    {
+      "id": "DGM-1-009",
+      "first": "UA58BT/DGM-1-009",
+      "other": "UAPR/DGM-1-009",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚まで選び、相手の山札の下に置く。山札の下に置いた場合、相手はカードを1枚まで引く。",
+          "【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚選び、相手の山札の下に置いてもよい。そうした場合、相手はカードを1枚引いてもよい。"
+        ]
+      }
+    },
+    {
+      "id": "DGM-1-009",
+      "first": "UA58BT/DGM-1-009",
+      "other": "UAPR/DGM-1-009_p1",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚まで選び、相手の山札の下に置く。山札の下に置いた場合、相手はカードを1枚まで引く。",
+          "【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚選び、相手の山札の下に置いてもよい。そうした場合、相手はカードを1枚引いてもよい。"
+        ]
+      }
+    },
+    {
+      "id": "EVA-1-016",
+      "first": "UA44BT/EVA-1-016",
+      "other": "UAPR/EVA-1-016",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "GIM-1-023",
+      "first": "UA27BT/GIM-1-023",
+      "other": "UA27BT/GIM-1-023_p1",
+      "filters": {
+        "gen": [
+          [
+            2
+          ],
+          [
+            1
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "HTR-1-026",
+      "first": "UA03BT/HTR-1-026",
+      "other": "UAPR/HTR-1-026",
+      "filters": {
+        "type": [
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {
+        "category": [
+          "フィールド",
+          "キャラクター"
+        ],
+        "effect": [
+          "※このカードはデッキに3枚までしか入れられない。 / 自分の手札の上限は15枚になる。 / 【登場時】カードを1枚引く。",
+          "※このカードはデッキに3枚までしか入れられない。自分の手札の上限は15枚になる。【登場時】カードを1枚引く。"
+        ]
+      }
+    },
+    {
+      "id": "HTR-2-024",
+      "first": "EX01BT/HTR-2-024",
+      "other": "UAPR/HTR-2-024",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "HTR-2-024",
+      "first": "EX01BT/HTR-2-024",
+      "other": "UAPR/HTR-2-024_p1",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IMC-1-094",
+      "first": "UA55BT/IMC-1-094",
+      "other": "UAPR/IMC-1-094",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IMC-1-094",
+      "first": "UA55BT/IMC-1-094",
+      "other": "UAPR/IMC-1-094_p1",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IMC-1-102",
+      "first": "UA55ST/IMC-1-102",
+      "other": "UAPR/IMC-1-102",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IMC-1-102",
+      "first": "UA55ST/IMC-1-102",
+      "other": "UAPR/IMC-1-102_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IYS-1-006",
+      "first": "UA50BT/IYS-1-006",
+      "other": "UAPR/IYS-1-006",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IYS-1-046",
+      "first": "UA50BT/IYS-1-046",
+      "other": "UAPR/IYS-1-046",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            1,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "IYS-1-046",
+      "first": "UA50BT/IYS-1-046",
+      "other": "UAPR/IYS-1-046_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            1,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "JJK-1-053",
+      "first": "UA02BT/JJK-1-053",
+      "other": "UAPR/JJK-1-053",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "自分の山札が15枚以下の場合、このキャラは【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。 / 【登場時】自分の場外にあるカードを7枚リムーブエリアに置いてもよい。そうした場合、カードを3枚引く。",
+          "自分の山札が15枚以下の場合、このキャラは【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。【登場時】自分の場外にあるカードを7枚リムーブエリアに置いてもよい。そうした場合、カードを3枚引く。"
+        ]
+      }
+    },
+    {
+      "id": "KGD-1-093",
+      "first": "UA48BT/KGD-1-093",
+      "other": "UAPR/KGD-1-093",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KGD-1-093",
+      "first": "UA48BT/KGD-1-093",
+      "other": "UAPR/KGD-1-093_p1",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KGR-1-060",
+      "first": "UA46BT/KGR-1-060",
+      "other": "UAPR/KGR-1-060",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KGR-1-060",
+      "first": "UA46BT/KGR-1-060",
+      "other": "UAPR/KGR-1-060_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            1
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KJ8-1-055",
+      "first": "UA28BT/KJ8-1-055",
+      "other": "UAPR/KJ8-1-055",
+      "filters": {
+        "keywords": [
+          [
+            11
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KJ8-1-055",
+      "first": "UA28BT/KJ8-1-055",
+      "other": "UAPR/KJ8-1-055_p1",
+      "filters": {
+        "keywords": [
+          [
+            11
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KJN-1-047",
+      "first": "UA52BT/KJN-1-047",
+      "other": "UAPR/KJN-1-047",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KJN-1-056",
+      "first": "UA52BT/KJN-1-056",
+      "other": "UAPR/KJN-1-056",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KJN-1-056",
+      "first": "UA52BT/KJN-1-056",
+      "other": "UAPR/KJN-1-056_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KMR-1-021",
+      "first": "UA29BT/KMR-1-021",
+      "other": "UAPR/KMR-1-021",
+      "filters": {
+        "keywords": [
+          [
+            11
+          ],
+          []
+        ]
+      },
+      "details": {
+        "attribute": [
+          "飛電インテリジェンス",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "KMR-1-021",
+      "first": "UA29BT/KMR-1-021",
+      "other": "UAPR/KMR-1-021_p1",
+      "filters": {
+        "keywords": [
+          [
+            11
+          ],
+          []
+        ]
+      },
+      "details": {
+        "attribute": [
+          "飛電インテリジェンス",
+          "-"
+        ]
+      }
+    },
+    {
+      "id": "KMR-1-022",
+      "first": "UA29BT/KMR-1-022",
+      "other": "UAPR/KMR-1-022",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            9
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KMR-2-012",
+      "first": "EX12BT/KMR-2-012",
+      "other": "UAPR/KMR-2-012",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "KMR-2-012",
+      "first": "EX12BT/KMR-2-012",
+      "other": "UAPR/KMR-2-012_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MCR-2-036",
+      "first": "EX14BT/MCR-2-036",
+      "other": "UAPR/MCR-2-036",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MCR-2-036",
+      "first": "EX14BT/MCR-2-036",
+      "other": "UAPR/MCR-2-036_p1",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MGS-2-043",
+      "first": "EX18BT/MGS-2-043",
+      "other": "UAPR/MGS-2-043",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【登場時】自分の場の必要エナジーが3以下のキャラを3枚まで選び、このターン中、BP+500。自分のフロントLに必要エナジーが1のキャラと3のキャラがある場合、自分の場の必要エナジーが3以下のキャラを1枚まで選び、このターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ）を与える。",
+          "【登場時】自分の場の必要エナジーが3以下のキャラを3枚まで選び、このターン中、BP+500。自分のフロントLに必要エナジーが1のキャラと3のキャラがある場合、さらに自分の場の必要エナジーが3以下のキャラを1枚まで選び、このターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ）を与える。"
+        ]
+      }
+    },
+    {
+      "id": "MHA-1-034",
+      "first": "UA10BT/MHA-1-034",
+      "other": "UA10ST/MHA-1-034",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MHA-2-026",
+      "first": "EX06BT/MHA-2-026",
+      "other": "UAPR/MHA-2-026",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MHA-2-026",
+      "first": "EX06BT/MHA-2-026",
+      "other": "UAPR/MHA-2-026_p1",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MMM-1-056",
+      "first": "UA31BT/MMM-1-056",
+      "other": "UA31BT/MMM-1-056_p1",
+      "filters": {
+        "keywords": [
+          [
+            9
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MSS-1-021",
+      "first": "UA49BT/MSS-1-021",
+      "other": "UAPR/MSS-1-021",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MSS-1-021",
+      "first": "UA49BT/MSS-1-021",
+      "other": "UAPR/MSS-1-021_p1",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MSS-1-055",
+      "first": "UA49BT/MSS-1-055",
+      "other": "UA49BT/MSS-1-055_p1",
+      "filters": {
+        "keywords": [
+          [
+            3
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MSS-1-070",
+      "first": "UA49BT/MSS-1-070",
+      "other": "UA49BT/MSS-1-070_p1",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          [
+            0,
+            10
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MST-1-054",
+      "first": "UA54BT/MST-1-054",
+      "other": "UAPR/MST-1-054",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "MST-1-054",
+      "first": "UA54BT/MST-1-054",
+      "other": "UAPR/MST-1-054_p1",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "NGR-1-003",
+      "first": "UA33BT/NGR-1-003",
+      "other": "UAPR/NGR-1-003",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "details": {
+        "generatedEnergy": [
+          "【黄+】",
+          "【黄】"
+        ]
+      }
+    },
+    {
+      "id": "NGR-1-020",
+      "first": "UA33BT/NGR-1-020",
+      "other": "UAPR/NGR-1-020",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "OPM-1-018",
+      "first": "UA35BT/OPM-1-018",
+      "other": "UAPR/OPM-1-018",
+      "filters": {
+        "keywords": [
+          [
+            3,
+            11
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "OPM-1-018",
+      "first": "UA35BT/OPM-1-018",
+      "other": "UAPR/OPM-1-018_p1",
+      "filters": {
+        "keywords": [
+          [
+            3,
+            11
+          ],
+          [
+            3
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "REZ-1-029",
+      "first": "UA40BT/REZ-1-029",
+      "other": "UA40ST/REZ-1-029",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "REZ-1-029",
+      "first": "UA40BT/REZ-1-029",
+      "other": "EX17BT/REZ-1-029_p1",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "REZ-1-033",
+      "first": "UA40BT/REZ-1-033",
+      "other": "UA40ST/REZ-1-033",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "REZ-2-011",
+      "first": "EX17BT/REZ-2-011",
+      "other": "UAPR/REZ-2-011",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動する。",
+          "【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動できる。"
+        ]
+      }
+    },
+    {
+      "id": "REZ-2-011",
+      "first": "EX17BT/REZ-2-011",
+      "other": "UAPR/REZ-2-011_p1",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動する。",
+          "【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動できる。"
+        ]
+      }
+    },
+    {
+      "id": "SAO-2-042",
+      "first": "EX08BT/SAO-2-042",
+      "other": "UAPR/SAO-2-042",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SAO-2-042",
+      "first": "EX08BT/SAO-2-042",
+      "other": "UAPR/SAO-2-042_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SHY-1-001",
+      "first": "UA24BT/SHY-1-001",
+      "other": "UAPR/SHY-1-001",
+      "filters": {
+        "keywords": [
+          [
+            10
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SLG-1-022",
+      "first": "UA51BT/SLG-1-022",
+      "other": "UAPR/SLG-1-022",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3,
+            15
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SLG-1-022",
+      "first": "UA51BT/SLG-1-022",
+      "other": "UAPR/SLG-1-022_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3,
+            15
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SNF-1-058",
+      "first": "UA32BT/SNF-1-058",
+      "other": "UAPR/SNF-1-058",
+      "filters": {
+        "keywords": [
+          [
+            3,
+            9
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SNF-1-058",
+      "first": "UA32BT/SNF-1-058",
+      "other": "UAPR/SNF-1-058_p1",
+      "filters": {
+        "keywords": [
+          [
+            3,
+            9
+          ],
+          [
+            9
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "STG-1-029",
+      "first": "UA57BT/STG-1-029",
+      "other": "UAPR/STG-1-029",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "STG-1-029",
+      "first": "UA57BT/STG-1-029",
+      "other": "UAPR/STG-1-029_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "SYN-1-022",
+      "first": "UA16BT/SYN-1-022",
+      "other": "UA16ST/SYN-1-022",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "TKN-1-091",
+      "first": "UA13BT/TKN-1-091",
+      "other": "UAPR/TKN-1-091",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            11
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "TKN-1-091",
+      "first": "UA13BT/TKN-1-091",
+      "other": "UAPR/TKN-1-091_p1",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            11
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "TLR-1-008",
+      "first": "UA45BT/TLR-1-008",
+      "other": "UA45BT/TLR-1-008_p1",
+      "filters": {
+        "gen": [
+          [
+            1
+          ],
+          []
+        ]
+      },
+      "details": {}
+    },
+    {
+      "id": "TOA-1-003",
+      "first": "UA06BT/TOA-1-003",
+      "other": "UAPR/TOA-1-003",
+      "filters": {
+        "keywords": [
+          [
+            0,
+            3
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【レイド】〈アルフェン〉アクティブにし、フロントLに移動できる / 【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、手札に戻す。 / 【起動メイン】【手札を1枚場外に置く】このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。",
+          "【レイド】〈アルフェン〉アクティブにし、フロントLに移動できる【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、手札に戻す。【起動メイン】【手札を1枚場外に置く】このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。"
+        ]
+      }
+    },
+    {
+      "id": "TSK-1-012",
+      "first": "UA07BT/TSK-1-012",
+      "other": "UAPR/TSK-1-012",
+      "filters": {
+        "keywords": [
+          [
+            0
+          ],
+          []
+        ]
+      },
+      "details": {
+        "effect": [
+          "【レイド】〈リムル〉アクティブにし、フロントLに移動できる / 【アタック時】カードを1枚引く。BP3000以上の自分の場の他のキャラを1枚まで選び、このターン中、BP+2000。",
+          "【レイド】〈リムル〉アクティブにし、フロントLに移動できる【アタック時】カードを1枚引く。BP3000以上の自分の場の他のキャラを1枚まで選び、このターン中、BP+2000。"
+        ]
+      }
+    }
+  ],
+  "number_prints": 206,
+  "checked": 206,
+  "remaining": [],
+  "cross_type_duplicates": [
+    [
+      [
+        "RNK-1-060",
+        "角色"
+      ],
+      [
+        "RNK-1-062",
+        "场地"
+      ]
+    ],
+    [
+      [
+        "RNK-1-098",
+        "事件"
+      ],
+      [
+        "RNK-1-106",
+        "角色"
+      ]
+    ]
+  ],
+  "alternate_languages": {
+    "AOT-2-017": {
+      "effect": "【レイド】〈ファルコ・グライス〉アクティブにし、フロントLに移動できる / 【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】［特徴：地鳴らし］以外の必要エナジーが3以下の自分の〔場のキャラか場外のキャラカード〕をそれぞれカード名が異なるように合計3枚まで選び、このキャラの下に裏向きで置く。 / 【起動メイン】【レストにする】このキャラの下の裏向きのカードを見て、その中から1枚まで手札に加える。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【黄4】",
+      "ap": "1",
+      "bp": "3500",
+      "attribute": "巨人継承者",
+      "generatedEnergy": "【黄黄】",
+      "category": "キャラクター",
+      "id": "AOT-2-017",
+      "printing": "EX10BT/AOT-2-017",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-017",
+      "collected": "2026-12-26T17:15:20+00:00"
+    },
+    "AOT-2-048": {
+      "effect": "自分の山札の上から4枚見る。その中からキャラカードを1枚まで公開し手札に加える。残りを望む順で山札の下に置く。その後、自分の手札から必要エナジーが3以下で消費APが1の青のキャラカードを1枚まで自分の場にレストで登場させる。",
+      "trigger": "【ドロー】カードを1枚引く。",
+      "needEnergy": "【青4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "AOT-2-048",
+      "printing": "EX10BT/AOT-2-048",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-048",
+      "collected": "2026-12-26T17:15:21+00:00"
+    },
+    "AOT-2-049": {
+      "effect": "BP2500以下かBP4500以上の相手のフロントLのキャラを1枚選び、退場させる。",
+      "trigger": "-",
+      "needEnergy": "【青5】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "AOT-2-049",
+      "printing": "EX10BT/AOT-2-049",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-049",
+      "collected": "2026-12-26T17:15:23+00:00"
+    },
+    "AOT-2-061": {
+      "effect": "自分の場のカード名に「ピーク・フィンガー」を含むキャラを1枚まで退場させる。『BP3000以下』の相手のフロントLのキャラを1枚まで選び、退場させる。自分の場外にカード名に「ピーク・フィンガー」を含むキャラカードがある場合、『BP5000以下』に代わる。その後、このカードの効果で自分の場のキャラを退場させていた場合、自分の場外からカード名に「ピーク・フィンガー」を含むキャラカードを1枚まで手札に加える。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【緑4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "AOT-2-061",
+      "printing": "EX10BT/AOT-2-061",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-061",
+      "collected": "2026-12-26T17:15:25+00:00"
+    },
+    "ARK-2-022": {
+      "effect": "【アタック時】BP1500以下の相手のフロントLのキャラを1枚まで選び、レストにする。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "2000",
+      "attribute": "ロドス・アイランド製薬／エリートオペレーター",
+      "generatedEnergy": "【青青】",
+      "category": "キャラクター",
+      "id": "ARK-2-022",
+      "printing": "EX11BT/ARK-2-022",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX11BT/ARK-2-022",
+      "collected": "2026-12-26T17:15:26+00:00"
+    },
+    "FMA-1-044": {
+      "effect": "【登場時】自分の山札の上から3枚見る。その中から〈リザ・ホークアイ〉か〈ケイン・フュリー〉を1枚まで公開し手札に加える。残りを望む順で自分の山札の下に置く。手札に加えた場合、自分の手札を1枚場外に置く。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【青-】",
+      "ap": "1",
+      "bp": "500",
+      "attribute": "-",
+      "generatedEnergy": "【青】",
+      "category": "キャラクター",
+      "id": "FMA-1-044",
+      "printing": "UA37BT/FMA-1-044",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA37BT/FMA-1-044",
+      "collected": "2026-12-26T17:15:56+00:00"
+    },
+    "FMA-1-073": {
+      "effect": "【レイド】〈ゾルフ・J・キンブリー〉アクティブにし、フロントLに移動できる / 【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、退場させる。 / 【起動メイン】【ターン1】自分の場外の〈賢者の石〉を1枚リムーブエリアに置く。そうした場合、このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。",
+      "trigger": "【ゲット】このカードを手札に加える。",
+      "needEnergy": "【紫5】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "人間",
+      "generatedEnergy": "【紫】",
+      "category": "キャラクター",
+      "id": "FMA-1-073",
+      "printing": "UA37BT/FMA-1-073",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA37BT/FMA-1-073",
+      "collected": "2026-12-26T17:15:57+00:00"
+    },
+    "GIM-2-047": {
+      "effect": "【レイド】〈篠澤 広〉アクティブにし、フロントLに移動できる / 【登場時】【フロントLにある場合】自分の場に〈倉本 千奈〉がある場合、カードを3枚引く。 / 【自分のターン中】自分のフロントLに元々のBPが2500以下の他のキャラがある場合、このキャラはBP+1500。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【青2】",
+      "ap": "1",
+      "bp": "1000+",
+      "attribute": "-",
+      "generatedEnergy": "【青】",
+      "category": "キャラクター",
+      "id": "GIM-2-047",
+      "printing": "EX13BT/GIM-2-047",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX13BT/GIM-2-047",
+      "collected": "2026-12-26T17:16:00+00:00"
+    },
+    "IMS-2-009": {
+      "effect": "【フロントLにある場合】〈八宮 めぐる〉以外の自分の場のキャラは、相手が手札から使用したイベントカードの効果で選ばれない。",
+      "trigger": "-",
+      "needEnergy": "【黄1】",
+      "ap": "1",
+      "bp": "1500",
+      "attribute": "illumination STARS",
+      "generatedEnergy": "【黄】",
+      "category": "キャラクター",
+      "id": "IMS-2-009",
+      "printing": "EX03BT/IMS-2-009",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX03BT/IMS-2-009",
+      "collected": "2026-12-26T17:16:15+00:00"
+    },
+    "KMR-2-049": {
+      "effect": "【レイド】カード名に「Ｗ」と「ジョーカー」を含むキャラ アクティブにし、フロントLに移動できる / 【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ） / 【登場時】自分の場に必要エナジーが異なるカード名に「Ｗ」を含むキャラが4種類以上ある場合、相手のフロントLのキャラを1枚まで選び、エナジーLに移動させ、次の自分のターン開始時まで、元々の効果を全て失わせる。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【緑4】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【緑】",
+      "category": "キャラクター",
+      "id": "KMR-2-049",
+      "printing": "EX12BT/KMR-2-049",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-049",
+      "collected": "2026-12-26T17:16:51+00:00"
+    },
+    "KMR-2-055": {
+      "effect": "このキャラはレイド以外で登場できない。 / 【アタック時】【ターン1】自分のフロントLのアクティブのカード名に「Ｗ」を含むキャラを1枚レストにしてもよい。そうした場合、このキャラをアクティブにし、このターン中、BP+500。 / 【レイド】カード名に「Ｗ」と「ジョーカー」を含むキャラ アクティブにし、フロントLに移動できる / 【登場時】このキャラのレイド元のカードを1枚手札に戻し、自分の手札を1枚場外に置く。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【緑3】",
+      "ap": "1",
+      "bp": "3500+",
+      "attribute": "-",
+      "generatedEnergy": "【緑】",
+      "category": "キャラクター",
+      "id": "KMR-2-055",
+      "printing": "EX12BT/KMR-2-055",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-055",
+      "collected": "2026-12-26T17:16:53+00:00"
+    },
+    "MGS-1-091": {
+      "effect": "このフィールドはアクティブで場に登場させる。 / 【起動メイン】【レストにする】自分の場のキャラ全ては、このターン中、BP+500。",
+      "trigger": "【ゲット】このカードを手札に加える。",
+      "needEnergy": "【赤2】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "【赤】",
+      "category": "フィールド",
+      "id": "MGS-1-091",
+      "printing": "UA42BT/MGS-1-091",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA42BT/MGS-1-091",
+      "collected": "2026-12-26T17:16:58+00:00"
+    },
+    "MGS-1-101": {
+      "effect": "【レイド】〈阿良々木 暦〉アクティブにし、フロントLに移動できる / 【登場時】このキャラはこのターン中、BP+1000と「相手はこのキャラのアタックを可能ならブロックしなければならない。」を得る。 / 【退場時】自分の場に〈キスショット・アセロラオリオン・ハートアンダーブレード〉がある場合、このキャラのレイド元のカードを1枚まで自分の場にレストで登場させてもよい。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【紫4】",
+      "ap": "1",
+      "bp": "4000+",
+      "attribute": "-",
+      "generatedEnergy": "【紫】",
+      "category": "キャラクター",
+      "id": "MGS-1-101",
+      "printing": "UA42ST/MGS-1-101",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA42ST/MGS-1-101",
+      "collected": "2026-12-26T17:17:00+00:00"
+    },
+    "REZ-1-029": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【黄3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-029",
+      "printing": "UA40BT/REZ-1-029",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-029",
+      "collected": "2026-12-26T17:19:42+00:00"
+    },
+    "REZ-1-030": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【黄3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-030",
+      "printing": "UA40BT/REZ-1-030",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-030",
+      "collected": "2026-12-26T17:19:45+00:00"
+    },
+    "REZ-1-031": {
+      "effect": "『BP3000以下』の相手のフロントLのキャラを1枚選び、退場させる。自分の場に〈レム〉がある場合、『BP5000以下』に代わる。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【黄4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-031",
+      "printing": "UA40BT/REZ-1-031",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-031",
+      "collected": "2026-12-26T17:19:46+00:00"
+    },
+    "REZ-1-032": {
+      "effect": "自分の場の〈パック〉を1枚まで選び、『このターン中』、BP+2000と【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を与える。自分の場外に他のイベントカードが6枚以上ある場合、『次の自分のターン開始時まで』に代わる。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【黄3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-032",
+      "printing": "UA40BT/REZ-1-032",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-032",
+      "collected": "2026-12-26T17:19:48+00:00"
+    },
+    "REZ-1-033": {
+      "effect": "BP5000以下の相手のフロントLのキャラを1枚選び、『レストにする』。自分の場に〈エミリア〉がある場合、『退場させる』に代わる。その後、自分の場に〈エミリア〉と〈パック〉がある場合、自分の山札の上から1枚見る。そのカードを山札の上か場外に置く。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【黄4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-033",
+      "printing": "UA40BT/REZ-1-033",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-033",
+      "collected": "2026-12-26T17:19:49+00:00"
+    },
+    "REZ-1-041": {
+      "effect": "【自分のターン中】自分のフロントLに必要エナジーが0の青の〈ナツキ・スバル〉がある場合、このキャラはBP+1000。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "3000+",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-041",
+      "printing": "UA40BT/REZ-1-041",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-041",
+      "collected": "2026-12-26T17:19:52+00:00"
+    },
+    "REZ-1-047": {
+      "effect": "【起動メイン】【APを1支払う】このカードが自分の手札にあり、必要エナジーを満たす場合のみ発動できる。このカードを公開し、BPが4000以上の場合、自分の場にこのカードをレストで登場させ、自分の場の他のキャラを1枚まで選び、アクティブにする。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-047",
+      "printing": "UA40BT/REZ-1-047",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-047",
+      "collected": "2026-12-26T17:19:54+00:00"
+    },
+    "REZ-1-050": {
+      "effect": "【登場時】自分の山札の上から2枚見る。その中から望む枚数を望む順で山札の上に置き、残りを場外に置く。",
+      "trigger": "【カラー】BP3500以下の相手のフロントLのキャラを1枚選び、手札に戻す。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-050",
+      "printing": "UA40BT/REZ-1-050",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-050",
+      "collected": "2026-12-26T17:19:55+00:00"
+    },
+    "REZ-1-054": {
+      "effect": "【登場時】必要エナジーが1以下の自分の場の他のキャラを1枚手札に戻す。戻せない場合、このキャラを手札に戻す。",
+      "trigger": "-",
+      "needEnergy": "【青1】",
+      "ap": "1",
+      "bp": "1500",
+      "attribute": "王選候補者",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-054",
+      "printing": "UA40BT/REZ-1-054",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-054",
+      "collected": "2026-12-26T17:19:56+00:00"
+    },
+    "REZ-1-057": {
+      "effect": "【登場時】自分の山札の上から4枚見る。その中から〈クルシュ・カルステン〉か〈フェリス〉か〈ヴィルヘルム・ヴァン・アストレア〉を1枚まで公開し手札に加える。残りを望む順で山札の下に置く。手札に加えた場合、自分の手札を1枚場外に置く。",
+      "trigger": "【カラー】BP3500以下の相手のフロントLのキャラを1枚選び、手札に戻す。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "王選候補者",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-057",
+      "printing": "UA40BT/REZ-1-057",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-057",
+      "collected": "2026-12-26T17:19:58+00:00"
+    },
+    "REZ-1-059": {
+      "effect": "相手の場に黄か紫のカードがある場合、手札にあるこのカードの必要エナジーを【青×1】減らす。",
+      "trigger": "-",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "王選候補者",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-059",
+      "printing": "UA40BT/REZ-1-059",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-059",
+      "collected": "2026-12-26T17:20:00+00:00"
+    },
+    "REZ-1-061": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-061",
+      "printing": "UA40BT/REZ-1-061",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-061",
+      "collected": "2026-12-26T17:20:01+00:00"
+    },
+    "REZ-1-062": {
+      "effect": "自分の場の〈レム〉を1枚選び、このターン中、BP+1000と【インパクト（+1）】（インパクトの与えるダメージが+1され、インパクトを持たない場合、【インパクト（1）】を得る）を与え、カードを1枚引く。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【青2】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-062",
+      "printing": "UA40BT/REZ-1-062",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-062",
+      "collected": "2026-12-26T17:20:02+00:00"
+    },
+    "REZ-1-063": {
+      "effect": "『BP3000以下』の相手のフロントLのキャラを1枚選び、退場させる。自分の場に〈レム〉がある場合、『BP5000以下』に代わる。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【青4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-063",
+      "printing": "UA40BT/REZ-1-063",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-063",
+      "collected": "2026-12-26T17:20:04+00:00"
+    },
+    "REZ-1-064": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【青3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-064",
+      "printing": "UA40BT/REZ-1-064",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-064",
+      "collected": "2026-12-26T17:20:05+00:00"
+    },
+    "REZ-1-065": {
+      "effect": "自分の効果で自分の手札から公開しているこのカードは元々のBPが4000のキャラカードとしても扱う。 / BP4500以上の相手のフロントLのキャラを1枚選び、退場させる。",
+      "trigger": "【ドロー】カードを1枚引く。",
+      "needEnergy": "【青4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-065",
+      "printing": "UA40BT/REZ-1-065",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-065",
+      "collected": "2026-12-26T17:20:08+00:00"
+    },
+    "REZ-1-066": {
+      "effect": "このカードは自分の場に〈クルシュ・カルステン〉がある場合のみ使用できる。BP5000以下の相手のフロントLのキャラを1枚選び、退場させる。このターン中、自分の効果で自分の手札のキャラカードのBPを参照する場合、BP+1000されたものとして扱ってもよい。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【青4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-066",
+      "printing": "UA40BT/REZ-1-066",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-066",
+      "collected": "2026-12-26T17:20:09+00:00"
+    },
+    "REZ-1-070": {
+      "effect": "【登場時】以下から1つ選ぶ。 / ・カードを1枚引き、自分の手札を1枚自分の山札の上か場外に置く。 / ・APを1支払ってもよい。そうした場合、自分の山札の上から1枚公開し、『手札に加える』。公開したカードが必要エナジーを満たす〈ベアトリス〉の場合、『自分の場にレストで登場させるかレイドさせる』に代えてもよい。",
+      "trigger": "-",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-070",
+      "printing": "UA40BT/REZ-1-070",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-070",
+      "collected": "2026-12-26T17:20:11+00:00"
+    },
+    "REZ-1-079": {
+      "effect": "相手の場に黄か青のカードがある場合、手札にあるこのカードの必要エナジーを【紫×1】減らす。",
+      "trigger": "-",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "3000",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-079",
+      "printing": "UA40BT/REZ-1-079",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-079",
+      "collected": "2026-12-26T17:20:12+00:00"
+    },
+    "REZ-1-080": {
+      "effect": "【登場時】必要エナジーが1以下の自分の場の他のキャラを1枚手札に戻す。戻せない場合、このキャラを手札に戻す。",
+      "trigger": "-",
+      "needEnergy": "【紫1】",
+      "ap": "1",
+      "bp": "1500",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-080",
+      "printing": "UA40BT/REZ-1-080",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-080",
+      "collected": "2026-12-26T17:20:13+00:00"
+    },
+    "REZ-1-088": {
+      "effect": "【起動メイン】【フロントLにある場合】 【ターン1】このターン中にこのキャラが自分の効果でアクティブからレストになったことがある場合のみ発動できる。このキャラをアクティブにし、このキャラは次の自分のターン開始時まで、BP+1000。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "3000+",
+      "attribute": "王選候補者",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-088",
+      "printing": "UA40BT/REZ-1-088",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-088",
+      "collected": "2026-12-26T17:20:15+00:00"
+    },
+    "REZ-1-089": {
+      "effect": "【レイド】〈エミリア〉アクティブにし、フロントLに移動できる / 【インパクト無効】（このキャラとバトルをしたキャラはこのバトル中、【インパクト】を失う） / このキャラはBP2000以下のキャラにブロックされない。 / このキャラがアタックしてブロックされなかった時、相手のフロントLのキャラを1枚まで選び、レストにする。 / 【起動メイン】【エナジーLにある場合】 【ターン1】自分のフロントLのキャラを1枚選び、このキャラと位置を入れ替える。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【紫5】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "王選候補者",
+      "generatedEnergy": "-",
+      "category": "キャラクター",
+      "id": "REZ-1-089",
+      "printing": "UA40BT/REZ-1-089",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-089",
+      "collected": "2026-12-26T17:20:16+00:00"
+    },
+    "REZ-1-094": {
+      "effect": "【登場時】自分の手札を1枚場外に置いてもよい。そうした場合、このフィールドをアクティブにする。 / 【起動メイン】【レストにする】 【ターン1】カードを1枚引き、自分の手札を1枚自分の山札の上に置く。",
+      "trigger": "【ゲット】このカードを手札に加える。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "フィールド",
+      "id": "REZ-1-094",
+      "printing": "UA40BT/REZ-1-094",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-094",
+      "collected": "2026-12-26T17:20:18+00:00"
+    },
+    "REZ-1-095": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-095",
+      "printing": "UA40BT/REZ-1-095",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-095",
+      "collected": "2026-12-26T17:20:19+00:00"
+    },
+    "REZ-1-096": {
+      "effect": "『BP3000以下』の相手のフロントLのキャラを1枚選び、退場させる。自分の場に〈ベアトリス〉がある場合、『BP4000以下』に代わる。自分の場に〈ベアトリス〉と〈ナツキ・スバル〉がある場合、『BP5000以下』に代わる。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-096",
+      "printing": "UA40BT/REZ-1-096",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-096",
+      "collected": "2026-12-26T17:20:21+00:00"
+    },
+    "REZ-1-097": {
+      "effect": "自分の山札の上から3枚見る。その中から望む枚数を望む順で山札の上に置き、残りを場外に置く。その後、自分の山札の上から1枚公開し、『手札に加える』。公開したカードが必要エナジーを満たす〔〈ナツキ・スバル〉か〈ベアトリス〉〕の場合、『自分の場にレストで登場させるかレイドさせる』に代えてもよい。",
+      "trigger": "【ドロー】カードを1枚引く。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-097",
+      "printing": "UA40BT/REZ-1-097",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-097",
+      "collected": "2026-12-26T17:20:22+00:00"
+    },
+    "REZ-1-098": {
+      "effect": "カードを2枚引き、自分の手札を1枚場外に置く。その後、自分のフロントLのアクティブのキャラを1枚レストにしてもよい。そうした場合、自分のAPカードを1枚まで選び、アクティブにする。",
+      "trigger": "【カラー】自分の場外から必要エナジーが2以下で消費APが1の紫のキャラカードを1枚自分のフロントLにアクティブで登場させる。",
+      "needEnergy": "【紫2】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-098",
+      "printing": "UA40BT/REZ-1-098",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-098",
+      "collected": "2026-12-26T17:20:24+00:00"
+    },
+    "REZ-1-099": {
+      "effect": "自分のAPカードを2枚まで選び、アクティブにする。",
+      "trigger": "【ファイナル】自分のライフが無い場合、自分の山札の上から1枚を自分のライフエリアに置く。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-099",
+      "printing": "UA40BT/REZ-1-099",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-099",
+      "collected": "2026-12-26T17:20:25+00:00"
+    },
+    "REZ-1-100": {
+      "effect": "『BP3000以下』の相手のフロントLのキャラを1枚選び、退場させる。自分の場に〈エミリア〉がある場合、『BP5000以下』に代わる。",
+      "trigger": "【スペシャル】相手のフロントLのキャラを1枚選び、退場させる。",
+      "needEnergy": "【紫4】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "REZ-1-100",
+      "printing": "UA40BT/REZ-1-100",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA40BT/REZ-1-100",
+      "collected": "2026-12-26T17:20:26+00:00"
+    },
+    "RNK-1-060": {
+      "effect": "【登場時】自分の場の〈志々雄 真実〉か〈駒形 由美〉か他の［特徴：十本刀］を1枚まで選び、このターン中、BP+1000。",
+      "trigger": "【アクティブ】自分の場のキャラを1枚選び、アクティブにし、このターン中、BP+3000。",
+      "needEnergy": "【紫-】",
+      "ap": "1",
+      "bp": "1000",
+      "attribute": "十本刀",
+      "generatedEnergy": "【紫】",
+      "category": "キャラクター",
+      "id": "RNK-1-060",
+      "printing": "UA41BT/RNK-1-060",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41BT/RNK-1-060",
+      "collected": "2026-12-26T17:20:32+00:00"
+    },
+    "RNK-1-062": {
+      "effect": "【登場時】自分の場の〈志々雄 真実〉を1枚まで選び、このターン中、「このキャラがアタックしてブロックされなかった時、カードを1枚まで引く。」を与える。 / 【起動メイン】【レストにする】このフィールドを退場させる。 / 【退場時】カードを2枚引く。",
+      "trigger": "【ゲット】このカードを手札に加える。",
+      "needEnergy": "【紫3】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "【紫紫】",
+      "category": "フィールド",
+      "id": "RNK-1-062",
+      "printing": "UA41BT/RNK-1-062",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41BT/RNK-1-062",
+      "collected": "2026-12-26T17:20:33+00:00"
+    },
+    "RNK-1-098": {
+      "effect": "相手のフロントLのキャラを1枚選び、レストにする。 / / このカードが自分の場の赤の〈緋村 剣心〉の効果で自分の手札から場外に置かれた時、カードを1枚引く。",
+      "trigger": "-",
+      "needEnergy": "【赤2】",
+      "ap": "1",
+      "bp": "-",
+      "attribute": "-",
+      "generatedEnergy": "-",
+      "category": "イベント",
+      "id": "RNK-1-098",
+      "printing": "UA41BT/RNK-1-098",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41BT/RNK-1-098",
+      "collected": "2026-12-26T17:20:35+00:00"
+    },
+    "RNK-1-106": {
+      "effect": "【自分のターン中】このキャラとのバトルで敗北した相手のキャラは、退場する代わりにエナジーLに移動する。 / 【レイド】〈緋村 剣心〉アクティブにし、フロントLに移動できる / 【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ） / 【登場時】相手のフロントLのキャラを1枚まで選び、エナジーLに移動させる。（移動させる時にエナジーLに空きがない場合、相手はエナジーLのカードを1枚選んでリムーブエリアに置いてから移動させる）",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【赤4】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【赤】",
+      "category": "キャラクター",
+      "id": "RNK-1-106",
+      "printing": "UA41ST/RNK-1-106",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-106",
+      "collected": "2026-12-26T17:20:36+00:00"
+    },
+    "RNK-1-112": {
+      "effect": "【登場時】自分の手札を1枚自分の山札の上に置く。",
+      "trigger": "【ドロー】カードを1枚引く。",
+      "needEnergy": "【紫2】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【紫】",
+      "category": "キャラクター",
+      "id": "RNK-1-112",
+      "printing": "UA41ST/RNK-1-112",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-112",
+      "collected": "2026-12-26T17:20:38+00:00"
+    },
+    "RNK-1-113": {
+      "effect": "【アタック時】カードを1枚引いてもよい。そうした場合、このキャラは、次の1回アクティブにならない。",
+      "trigger": "【ドロー】カードを1枚引く。",
+      "needEnergy": "【紫4】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【紫】",
+      "category": "キャラクター",
+      "id": "RNK-1-113",
+      "printing": "UA41ST/RNK-1-113",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-113",
+      "collected": "2026-12-26T17:20:39+00:00"
+    },
+    "SMD-1-008": {
+      "effect": "【レイド】〈眞霜 平助〉アクティブにし、フロントLに移動できる / 【登場時】このキャラはこのターン中、【狙い撃ち】を得る。自分のライフを1枚まで表向きにする。相手は自身のライフを1枚選び、それが裏向きの場合、表向きにする。 / 【起動メイン】【ターン1】自分と相手の山札とライフに表向きのカードが合計3枚以上ある場合、このキャラはこのターン中、【インパクト（1）】を得る。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【黄5】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【黄】",
+      "category": "キャラクター",
+      "id": "SMD-1-008",
+      "printing": "UA43BT/SMD-1-008",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA43BT/SMD-1-008",
+      "collected": "2026-12-26T17:20:48+00:00"
+    },
+    "UPD-1-080": {
+      "effect": "自分のフロントLに〈サイレンススズカ〉以外のカードがない場合、このキャラは発生エナジー+【緑】と「このキャラはフロントLでもエナジーを発生させる。」を得る。",
+      "trigger": "【カラー】自分の手札から必要エナジーが2以下で消費APが1の緑のキャラカードを1枚自分の場にアクティブで登場させる。",
+      "needEnergy": "【緑1】",
+      "ap": "1",
+      "bp": "2500",
+      "attribute": "-",
+      "generatedEnergy": "【+】",
+      "category": "キャラクター",
+      "id": "UPD-1-080",
+      "printing": "UA59BT/UPD-1-080",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA59BT/UPD-1-080",
+      "collected": "2026-12-26T17:21:07+00:00"
+    },
+    "UPD-1-081": {
+      "effect": "【レイド】〈サイレンススズカ〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】元々の発生エナジーが0の自分の場のカード全ては、発生エナジー+【緑】と「このキャラはフロントLでもエナジーを発生させる。」を得る。 / 【退場時】このキャラのレイド元を1枚まで自分の場にレストで登場させる。",
+      "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+      "needEnergy": "【緑3】",
+      "ap": "1",
+      "bp": "4000",
+      "attribute": "-",
+      "generatedEnergy": "【+】",
+      "category": "キャラクター",
+      "id": "UPD-1-081",
+      "printing": "UA59BT/UPD-1-081",
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA59BT/UPD-1-081",
+      "collected": "2026-12-26T17:21:09+00:00"
+    }
+  },
+  "localized_raid": {
+    "AOT-2-017": {
+      "local": {
+        "status": "unresolved",
+        "labels": [
+          "法爾可・葛萊斯"
+        ],
+        "targets": [],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "法爾可・葛萊斯",
+            "targets": [],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-017",
+        "language": "tc",
+        "selectorText": "〈法爾可・葛萊斯〉",
+        "reason": "unmatched_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "ファルコ・グライス"
+        ],
+        "targets": [
+          "AOT-2-015",
+          "AOT-2-016",
+          "AOT-2-051"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "ファルコ・グライス",
+            "targets": [
+              "AOT-2-015",
+              "AOT-2-016",
+              "AOT-2-051"
+            ],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [
+          "AOT-2-015",
+          "AOT-2-016",
+          "AOT-2-051"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-017",
+        "language": "jp",
+        "selectorText": "〈ファルコ・グライス〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】〈ファルコ・グライス〉アクティブにし、フロントLに移動できる / 【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】［特徴：地鳴らし］以外の必要エナジーが3以下の自分の〔場のキャラか場外のキャラカード〕をそれぞれカード名が異なるように合計3枚まで選び、このキャラの下に裏向きで置く。 / 【起動メイン】【レストにする】このキャラの下の裏向きのカードを見て、その中から1枚まで手札に加える。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【黄4】",
+        "ap": "1",
+        "bp": "3500",
+        "attribute": "巨人継承者",
+        "generatedEnergy": "【黄黄】",
+        "category": "キャラクター",
+        "id": "AOT-2-017",
+        "printing": "EX10BT/AOT-2-017",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX10BT/AOT-2-017",
+        "collected": "2026-12-26T17:15:20+00:00"
+      }
+    },
+    "FMA-1-073": {
+      "local": {
+        "status": "unresolved",
+        "labels": [
+          "佐爾夫・J・金普利"
+        ],
+        "targets": [],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "佐爾夫・J・金普利",
+            "targets": [],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=UA37BT/FMA-1-073",
+        "language": "tc",
+        "selectorText": "〈佐爾夫・J・金普利〉",
+        "reason": "unmatched_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "ゾルフ・J・キンブリー"
+        ],
+        "targets": [
+          "FMA-1-070",
+          "FMA-1-071",
+          "FMA-1-072"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "ゾルフ・J・キンブリー",
+            "targets": [
+              "FMA-1-070",
+              "FMA-1-071",
+              "FMA-1-072"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "FMA-1-070",
+          "FMA-1-071",
+          "FMA-1-072"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA37BT/FMA-1-073",
+        "language": "jp",
+        "selectorText": "〈ゾルフ・J・キンブリー〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】〈ゾルフ・J・キンブリー〉アクティブにし、フロントLに移動できる / 【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、退場させる。 / 【起動メイン】【ターン1】自分の場外の〈賢者の石〉を1枚リムーブエリアに置く。そうした場合、このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。",
+        "trigger": "【ゲット】このカードを手札に加える。",
+        "needEnergy": "【紫5】",
+        "ap": "1",
+        "bp": "4000",
+        "attribute": "人間",
+        "generatedEnergy": "【紫】",
+        "category": "キャラクター",
+        "id": "FMA-1-073",
+        "printing": "UA37BT/FMA-1-073",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA37BT/FMA-1-073",
+        "collected": "2026-12-26T17:15:57+00:00"
+      }
+    },
+    "GIM-2-047": {
+      "local": {
+        "status": "unresolved",
+        "labels": [
+          "篠澤 廣"
+        ],
+        "targets": [],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "篠澤 廣",
+            "targets": [],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=EX13BT/GIM-2-047",
+        "language": "tc",
+        "selectorText": "〈篠澤 廣〉",
+        "reason": "unmatched_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "篠澤 広"
+        ],
+        "targets": [
+          "GIM-1-008",
+          "GIM-1-009",
+          "GIM-1-010",
+          "GIM-1-011",
+          "GIM-1-054",
+          "GIM-2-008",
+          "GIM-2-045",
+          "GIM-2-046"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "篠澤 広",
+            "targets": [
+              "GIM-1-008",
+              "GIM-1-009",
+              "GIM-1-010",
+              "GIM-1-011",
+              "GIM-1-054",
+              "GIM-2-008",
+              "GIM-2-045",
+              "GIM-2-046"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "GIM-1-008",
+          "GIM-2-046"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX13BT/GIM-2-047",
+        "language": "jp",
+        "selectorText": "〈篠澤 広〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】〈篠澤 広〉アクティブにし、フロントLに移動できる / 【登場時】【フロントLにある場合】自分の場に〈倉本 千奈〉がある場合、カードを3枚引く。 / 【自分のターン中】自分のフロントLに元々のBPが2500以下の他のキャラがある場合、このキャラはBP+1500。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【青2】",
+        "ap": "1",
+        "bp": "1000+",
+        "attribute": "-",
+        "generatedEnergy": "【青】",
+        "category": "キャラクター",
+        "id": "GIM-2-047",
+        "printing": "EX13BT/GIM-2-047",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX13BT/GIM-2-047",
+        "collected": "2026-12-26T17:16:00+00:00"
+      }
+    },
+    "KMR-2-049": {
+      "local": {
+        "status": "conditional",
+        "labels": [],
+        "targets": [],
+        "groups": [],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-049",
+        "language": "tc",
+        "selectorText": "卡片名稱包含「W」與「王牌」的角色卡",
+        "reason": "unsupported_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "カード名に「Ｗ」と「ジョーカー」を含むキャラ"
+        ],
+        "targets": [
+          "KMR-2-048",
+          "KMR-2-052",
+          "KMR-2-055",
+          "KMR-2-056"
+        ],
+        "groups": [
+          {
+            "mode": "contains_both",
+            "label": "カード名に「Ｗ」と「ジョーカー」を含むキャラ",
+            "targets": [
+              "KMR-2-048",
+              "KMR-2-052",
+              "KMR-2-055",
+              "KMR-2-056"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "KMR-2-048",
+          "KMR-2-052",
+          "KMR-2-055",
+          "KMR-2-056"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-049",
+        "language": "jp",
+        "selectorText": "カード名に「Ｗ」と「ジョーカー」を含むキャラ",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】カード名に「Ｗ」と「ジョーカー」を含むキャラ アクティブにし、フロントLに移動できる / 【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ） / 【登場時】自分の場に必要エナジーが異なるカード名に「Ｗ」を含むキャラが4種類以上ある場合、相手のフロントLのキャラを1枚まで選び、エナジーLに移動させ、次の自分のターン開始時まで、元々の効果を全て失わせる。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【緑4】",
+        "ap": "1",
+        "bp": "4000",
+        "attribute": "-",
+        "generatedEnergy": "【緑】",
+        "category": "キャラクター",
+        "id": "KMR-2-049",
+        "printing": "EX12BT/KMR-2-049",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-049",
+        "collected": "2026-12-26T17:16:51+00:00"
+      }
+    },
+    "KMR-2-055": {
+      "local": {
+        "status": "conditional",
+        "labels": [],
+        "targets": [],
+        "groups": [],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-055",
+        "language": "tc",
+        "selectorText": "卡片名稱包含「W」與「王牌」的角色卡",
+        "reason": "unsupported_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "カード名に「Ｗ」と「ジョーカー」を含むキャラ"
+        ],
+        "targets": [
+          "KMR-2-048",
+          "KMR-2-049",
+          "KMR-2-052",
+          "KMR-2-056"
+        ],
+        "groups": [
+          {
+            "mode": "contains_both",
+            "label": "カード名に「Ｗ」と「ジョーカー」を含むキャラ",
+            "targets": [
+              "KMR-2-048",
+              "KMR-2-049",
+              "KMR-2-052",
+              "KMR-2-056"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "KMR-2-048",
+          "KMR-2-052",
+          "KMR-2-056"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-055",
+        "language": "jp",
+        "selectorText": "カード名に「Ｗ」と「ジョーカー」を含むキャラ",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "このキャラはレイド以外で登場できない。 / 【アタック時】【ターン1】自分のフロントLのアクティブのカード名に「Ｗ」を含むキャラを1枚レストにしてもよい。そうした場合、このキャラをアクティブにし、このターン中、BP+500。 / 【レイド】カード名に「Ｗ」と「ジョーカー」を含むキャラ アクティブにし、フロントLに移動できる / 【登場時】このキャラのレイド元のカードを1枚手札に戻し、自分の手札を1枚場外に置く。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【緑3】",
+        "ap": "1",
+        "bp": "3500+",
+        "attribute": "-",
+        "generatedEnergy": "【緑】",
+        "category": "キャラクター",
+        "id": "KMR-2-055",
+        "printing": "EX12BT/KMR-2-055",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX12BT/KMR-2-055",
+        "collected": "2026-12-26T17:16:53+00:00"
+      }
+    },
+    "MGS-1-101": {
+      "local": {
+        "status": "unresolved",
+        "labels": [
+          "阿良良木暦"
+        ],
+        "targets": [],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "阿良良木暦",
+            "targets": [],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=UA42ST/MGS-1-101",
+        "language": "tc",
+        "selectorText": "〈阿良良木暦〉",
+        "reason": "unmatched_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "阿良々木 暦"
+        ],
+        "targets": [
+          "MGS-1-001",
+          "MGS-1-002",
+          "MGS-1-035",
+          "MGS-1-036",
+          "MGS-1-037",
+          "MGS-1-038",
+          "MGS-1-039",
+          "MGS-1-068",
+          "MGS-1-069",
+          "MGS-2-013",
+          "MGS-2-014",
+          "MGS-2-025",
+          "MGS-2-026",
+          "MGS-2-027"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "阿良々木 暦",
+            "targets": [
+              "MGS-1-001",
+              "MGS-1-002",
+              "MGS-1-035",
+              "MGS-1-036",
+              "MGS-1-037",
+              "MGS-1-038",
+              "MGS-1-039",
+              "MGS-1-068",
+              "MGS-1-069",
+              "MGS-2-013",
+              "MGS-2-014",
+              "MGS-2-025",
+              "MGS-2-026",
+              "MGS-2-027"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "MGS-1-001",
+          "MGS-1-035",
+          "MGS-1-036",
+          "MGS-1-037",
+          "MGS-1-038",
+          "MGS-1-039",
+          "MGS-1-068",
+          "MGS-1-069",
+          "MGS-2-013",
+          "MGS-2-025",
+          "MGS-2-026"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA42ST/MGS-1-101",
+        "language": "jp",
+        "selectorText": "〈阿良々木 暦〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】〈阿良々木 暦〉アクティブにし、フロントLに移動できる / 【登場時】このキャラはこのターン中、BP+1000と「相手はこのキャラのアタックを可能ならブロックしなければならない。」を得る。 / 【退場時】自分の場に〈キスショット・アセロラオリオン・ハートアンダーブレード〉がある場合、このキャラのレイド元のカードを1枚まで自分の場にレストで登場させてもよい。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【紫4】",
+        "ap": "1",
+        "bp": "4000+",
+        "attribute": "-",
+        "generatedEnergy": "【紫】",
+        "category": "キャラクター",
+        "id": "MGS-1-101",
+        "printing": "UA42ST/MGS-1-101",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA42ST/MGS-1-101",
+        "collected": "2026-12-26T17:17:00+00:00"
+      }
+    },
+    "RNK-1-106": {
+      "local": {
+        "status": "unresolved",
+        "labels": [],
+        "targets": [],
+        "groups": [],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-106",
+        "reason": "no_declaration"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "緋村 剣心"
+        ],
+        "targets": [
+          "RNK-1-009",
+          "RNK-1-010",
+          "RNK-1-011",
+          "RNK-1-045",
+          "RNK-1-046",
+          "RNK-1-047",
+          "RNK-1-048",
+          "RNK-1-085",
+          "RNK-1-086",
+          "RNK-1-087",
+          "RNK-1-088",
+          "RNK-1-089",
+          "RNK-1-090",
+          "RNK-1-105"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "緋村 剣心",
+            "targets": [
+              "RNK-1-009",
+              "RNK-1-010",
+              "RNK-1-011",
+              "RNK-1-045",
+              "RNK-1-046",
+              "RNK-1-047",
+              "RNK-1-048",
+              "RNK-1-085",
+              "RNK-1-086",
+              "RNK-1-087",
+              "RNK-1-088",
+              "RNK-1-089",
+              "RNK-1-090",
+              "RNK-1-105"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "RNK-1-009",
+          "RNK-1-010",
+          "RNK-1-045",
+          "RNK-1-046",
+          "RNK-1-047",
+          "RNK-1-085",
+          "RNK-1-086",
+          "RNK-1-087",
+          "RNK-1-088",
+          "RNK-1-105"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-106",
+        "language": "jp",
+        "selectorText": "〈緋村 剣心〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【自分のターン中】このキャラとのバトルで敗北した相手のキャラは、退場する代わりにエナジーLに移動する。 / 【レイド】〈緋村 剣心〉アクティブにし、フロントLに移動できる / 【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ） / 【登場時】相手のフロントLのキャラを1枚まで選び、エナジーLに移動させる。（移動させる時にエナジーLに空きがない場合、相手はエナジーLのカードを1枚選んでリムーブエリアに置いてから移動させる）",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【赤4】",
+        "ap": "1",
+        "bp": "4000",
+        "attribute": "-",
+        "generatedEnergy": "【赤】",
+        "category": "キャラクター",
+        "id": "RNK-1-106",
+        "printing": "UA41ST/RNK-1-106",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA41ST/RNK-1-106",
+        "collected": "2026-12-26T17:20:36+00:00"
+      }
+    },
+    "SMD-1-008": {
+      "local": {
+        "status": "unresolved",
+        "labels": [
+          "眞霜平助"
+        ],
+        "targets": [],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "眞霜平助",
+            "targets": [],
+            "sameNumber": false,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": false,
+        "lowerTargets": [],
+        "url": "https://www.unionarena-tcg.com/tc/cardlist/detail_iframe.php?card_no=UA43BT/SMD-1-008",
+        "language": "tc",
+        "selectorText": "〈眞霜平助〉",
+        "reason": "unmatched_selector"
+      },
+      "jp": {
+        "status": "exact",
+        "labels": [
+          "眞霜 平助"
+        ],
+        "targets": [
+          "SMD-1-004",
+          "SMD-1-005",
+          "SMD-1-006",
+          "SMD-1-007"
+        ],
+        "groups": [
+          {
+            "mode": "name",
+            "label": "眞霜 平助",
+            "targets": [
+              "SMD-1-004",
+              "SMD-1-005",
+              "SMD-1-006",
+              "SMD-1-007"
+            ],
+            "sameNumber": true,
+            "ambiguous": false,
+            "aliasTargets": []
+          }
+        ],
+        "sameNumber": true,
+        "lowerTargets": [
+          "SMD-1-004",
+          "SMD-1-005",
+          "SMD-1-006",
+          "SMD-1-007"
+        ],
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA43BT/SMD-1-008",
+        "language": "jp",
+        "selectorText": "〈眞霜 平助〉",
+        "reason": "static_selectors"
+      },
+      "jp_detail": {
+        "effect": "【レイド】〈眞霜 平助〉アクティブにし、フロントLに移動できる / 【登場時】このキャラはこのターン中、【狙い撃ち】を得る。自分のライフを1枚まで表向きにする。相手は自身のライフを1枚選び、それが裏向きの場合、表向きにする。 / 【起動メイン】【ターン1】自分と相手の山札とライフに表向きのカードが合計3枚以上ある場合、このキャラはこのターン中、【インパクト（1）】を得る。",
+        "trigger": "【レイド】このカードを手札に加えるか、必要エナジーを満たしている場合、レイドさせる。",
+        "needEnergy": "【黄5】",
+        "ap": "1",
+        "bp": "4000",
+        "attribute": "-",
+        "generatedEnergy": "【黄】",
+        "category": "キャラクター",
+        "id": "SMD-1-008",
+        "printing": "UA43BT/SMD-1-008",
+        "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA43BT/SMD-1-008",
+        "collected": "2026-12-26T17:20:48+00:00"
+      }
+    }
+  },
+  "jp_differences": [
+    {
+      "id": "AOT-2-048",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "AOT-2-049",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "AOT-2-061",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "IMS-2-009",
+      "field": "generatedEnergy",
+      "expected": 2,
+      "actual": 1,
+      "reason": "mismatch",
+      "raw": "【黄】"
+    },
+    {
+      "id": "REZ-1-029",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-030",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-031",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-032",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-033",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-041",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-047",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-050",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-054",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-057",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-059",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-061",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-062",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-063",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-064",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-065",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-066",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-070",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-079",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-080",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-088",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-089",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-094",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-095",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-096",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-097",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-098",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-099",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "REZ-1-100",
+      "field": "generatedEnergy",
+      "expected": 1,
+      "actual": 0,
+      "reason": "mismatch",
+      "raw": "-"
+    },
+    {
+      "id": "UPD-1-080",
+      "field": "generatedEnergy",
+      "expected": "energy icons or -",
+      "actual": "【+】",
+      "reason": "invalid",
+      "raw": "【+】"
+    },
+    {
+      "id": "UPD-1-081",
+      "field": "generatedEnergy",
+      "expected": "energy icons or -",
+      "actual": "【+】",
+      "reason": "invalid",
+      "raw": "【+】"
+    }
+  ],
+  "errors": []
+}

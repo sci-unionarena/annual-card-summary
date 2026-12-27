@@ -1,0 +1,114 @@
+{
+  "id": "KMY-1-011",
+  "changedFields": [
+    "raid",
+    "review"
+  ],
+  "unchangedRows": 7453,
+  "sourceSha256": "fcbdbac470eb096733f4dfe333cb37680c7c5d4cc4a6f00f18e2fd6c9aaa914f",
+  "sourceAuditSha256": "b303c941469767483adb43d2203889816051ef11703dfc59832d443d2a617ba3",
+  "sha256": "fea843c0c76f85840ba8460a32b6cfaf700536b5aefc6c07b80ff97b8ab9fdfa",
+  "before": {
+    "raid": {
+      "groups": [
+        {
+          "aliasTargets": [],
+          "ambiguous": false,
+          "label": "竈門 襧豆子",
+          "mode": "name",
+          "sameNumber": false,
+          "targets": []
+        }
+      ],
+      "labels": [
+        "竈門 襧豆子"
+      ],
+      "language": "jp",
+      "lowerTargets": [],
+      "reason": "unmatched_selector",
+      "sameNumber": false,
+      "selectorText": "〈竈門 襧豆子〉",
+      "status": "unresolved",
+      "targets": [],
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA05BT/KMY-1-011"
+    },
+    "review": [
+      "正文语境",
+      "触发语境",
+      "突袭条件"
+    ]
+  },
+  "after": {
+    "raid": {
+      "status": "exact",
+      "labels": [
+        "竈門 襧豆子"
+      ],
+      "targets": [
+        "KMY-1-009",
+        "KMY-1-010",
+        "KMY-1-074",
+        "KMY-1-104",
+        "KMY-2-002",
+        "KMY-3-003",
+        "KMY-3-018",
+        "KMY-3-019",
+        "KMY-3-020",
+        "KMY-3-021",
+        "KMY-P-001"
+      ],
+      "groups": [
+        {
+          "mode": "name",
+          "label": "竈門 襧豆子",
+          "targets": [
+            "KMY-1-009",
+            "KMY-1-010",
+            "KMY-1-074",
+            "KMY-1-104",
+            "KMY-2-002",
+            "KMY-3-003",
+            "KMY-3-018",
+            "KMY-3-019",
+            "KMY-3-020",
+            "KMY-3-021",
+            "KMY-P-001"
+          ],
+          "sameNumber": true,
+          "ambiguous": false,
+          "aliasTargets": []
+        }
+      ],
+      "sameNumber": true,
+      "lowerTargets": [
+        "KMY-1-009",
+        "KMY-1-010",
+        "KMY-1-074",
+        "KMY-2-002",
+        "KMY-3-003",
+        "KMY-3-018",
+        "KMY-3-019",
+        "KMY-3-020",
+        "KMY-P-001"
+      ],
+      "url": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=UA05BT/KMY-1-011",
+      "language": "jp",
+      "selectorText": "〈竈門 襧豆子〉",
+      "reason": "same_work_name_check",
+      "nameResolution": {
+        "sourceLabel": "竈門 襧豆子",
+        "catalogName": "竈門 禰豆子",
+        "peer": "KMY-3-021",
+        "peerLabel": "竈門 禰󠄀豆子",
+        "peerUrl": "https://www.unionarena-tcg.com/jp/cardlist/detail_iframe.php?card_no=EX05BT/KMY-3-021",
+        "officialCorrection": false,
+        "review": "突袭原文用「襧」，按同作同名角色及 KMY-3-021 突袭声明推断为「禰」，待官方确认"
+      }
+    },
+    "review": [
+      "正文语境",
+      "触发语境",
+      "突袭原文用「襧」，按同作同名角色及 KMY-3-021 突袭声明推断为「禰」，待官方确认"
+    ]
+  }
+}

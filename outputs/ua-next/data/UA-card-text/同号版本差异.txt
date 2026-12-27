@@ -1,0 +1,121 @@
+﻿同号印刷版本复核
+
+共核对 77 对官网筛选结果不同的印刷。其中 16 对的详情字段在忽略空白后仍有差异。
+换行、标点和图标文字的不同也会被记录。判断是否改变玩法仍需查阅实际卡面和官方勘误。
+本表不包含所有再版与异画的逐字核对。主卡库按首选印刷取值。
+官网目录　https://www.unionarena-tcg.com/jp/cardlist/
+
+AOT-1-092　UA23BT/AOT-1-092  /  UAPR/AOT-1-092_p1
+  特征
+  首选　104期兵／リヴァイ班／巨人継承者
+  对照　105期兵／リヴァイ班／巨人継承者
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA23BT/AOT-1-092
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/AOT-1-092_p1
+
+BLC-4-027　EX15BT/BLC-4-027  /  UAPR/BLC-4-027
+  触发
+  首选　【ドロー】カードを1枚引く。
+  对照　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX15BT/BLC-4-027
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/BLC-4-027
+
+BLC-4-027　EX15BT/BLC-4-027  /  UAPR/BLC-4-027_p1
+  触发
+  首选　【ドロー】カードを1枚引く。
+  对照　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX15BT/BLC-4-027
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/BLC-4-027_p1
+
+CGH-1-077　UA01BT/CGH-1-077  /  UAPR/CGH-1-077
+  正文
+  首选　自分の場外にある［特徴：ピザ］の枚数により、このキャラは以下の効果を全て得る。 / ・2枚以上：このキャラはアクティブで場に登場させる。 / ・4枚以上：【インパクト（1）】 / ・6枚以上：【自分のターン中】このキャラはBP+1000と【2回アタック】（このキャラがこのターン初めてアタックした時、アクティブにする）
+  对照　自分の場外にある［特徴：ピザ］の枚数により、このキャラは以下の効果を全て得る。・2枚以上：このキャラはアクティブで場に登場させる。・4枚以上：【インパクト（1）】・6枚以上：【自分のターン中】このキャラはBP+1000と【2回アタック】（このキャラがこのターン初めてアタックした時、アクティブにする）
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA01BT/CGH-1-077
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/CGH-1-077
+
+DGM-1-009　UA58BT/DGM-1-009  /  UAPR/DGM-1-009
+  正文
+  首选　【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚まで選び、相手の山札の下に置く。山札の下に置いた場合、相手はカードを1枚まで引く。
+  对照　【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚選び、相手の山札の下に置いてもよい。そうした場合、相手はカードを1枚引いてもよい。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA58BT/DGM-1-009
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/DGM-1-009
+
+DGM-1-009　UA58BT/DGM-1-009  /  UAPR/DGM-1-009_p1
+  正文
+  首选　【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚まで選び、相手の山札の下に置く。山札の下に置いた場合、相手はカードを1枚まで引く。
+  对照　【レイド】〈アレン・ウォーカー〉アクティブにし、フロントLに移動できる / 【フロントLにある場合】〈アレン・ウォーカー〉以外の元々のBPが3500以下の自分のフロントLのキャラは、相手の〔キャラ・イベントカード〕の効果で選ばれない。 / 【登場時】自分の場に［特徴：黒の教団］のカード名が4種類以上ある場合、BP3500以下の相手のフロントLのキャラを1枚選び、相手の山札の下に置いてもよい。そうした場合、相手はカードを1枚引いてもよい。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA58BT/DGM-1-009
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/DGM-1-009_p1
+
+HTR-1-026　UA03BT/HTR-1-026  /  UAPR/HTR-1-026
+  类别
+  首选　フィールド
+  对照　キャラクター
+  正文
+  首选　※このカードはデッキに3枚までしか入れられない。 / 自分の手札の上限は15枚になる。 / 【登場時】カードを1枚引く。
+  对照　※このカードはデッキに3枚までしか入れられない。自分の手札の上限は15枚になる。【登場時】カードを1枚引く。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA03BT/HTR-1-026
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/HTR-1-026
+
+JJK-1-053　UA02BT/JJK-1-053  /  UAPR/JJK-1-053
+  正文
+  首选　自分の山札が15枚以下の場合、このキャラは【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。 / 【登場時】自分の場外にあるカードを7枚リムーブエリアに置いてもよい。そうした場合、カードを3枚引く。
+  对照　自分の山札が15枚以下の場合、このキャラは【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。【登場時】自分の場外にあるカードを7枚リムーブエリアに置いてもよい。そうした場合、カードを3枚引く。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA02BT/JJK-1-053
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/JJK-1-053
+
+KMR-1-021　UA29BT/KMR-1-021  /  UAPR/KMR-1-021
+  特征
+  首选　飛電インテリジェンス
+  对照　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA29BT/KMR-1-021
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/KMR-1-021
+
+KMR-1-021　UA29BT/KMR-1-021  /  UAPR/KMR-1-021_p1
+  特征
+  首选　飛電インテリジェンス
+  对照　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA29BT/KMR-1-021
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/KMR-1-021_p1
+
+MGS-2-043　EX18BT/MGS-2-043  /  UAPR/MGS-2-043
+  正文
+  首选　【登場時】自分の場の必要エナジーが3以下のキャラを3枚まで選び、このターン中、BP+500。自分のフロントLに必要エナジーが1のキャラと3のキャラがある場合、自分の場の必要エナジーが3以下のキャラを1枚まで選び、このターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ）を与える。
+  对照　【登場時】自分の場の必要エナジーが3以下のキャラを3枚まで選び、このターン中、BP+500。自分のフロントLに必要エナジーが1のキャラと3のキャラがある場合、さらに自分の場の必要エナジーが3以下のキャラを1枚まで選び、このターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手に1ダメージ）を与える。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX18BT/MGS-2-043
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/MGS-2-043
+
+NGR-1-003　UA33BT/NGR-1-003  /  UAPR/NGR-1-003
+  产能
+  首选　【黄+】
+  对照　【黄】
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-003
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/NGR-1-003
+
+REZ-2-011　EX17BT/REZ-2-011  /  UAPR/REZ-2-011
+  正文
+  首选　【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動する。
+  对照　【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動できる。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX17BT/REZ-2-011
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/REZ-2-011
+
+REZ-2-011　EX17BT/REZ-2-011  /  UAPR/REZ-2-011_p1
+  正文
+  首选　【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動する。
+  对照　【ステップ】（自分の移動フェイズにフロントLからエナジーLへ移動できる） / 【登場時】このターン中、次に手札から使用する必要エナジーが『1』以下のイベントカードの消費APを-1する。自分の場外にあるイベントカード2枚につき、この効果で消費APを-1するイベントカードの必要エナジーの範囲+1。〈エミリア〉のこの効果は1ターンに1回のみ発動できる。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX17BT/REZ-2-011
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/REZ-2-011_p1
+
+TOA-1-003　UA06BT/TOA-1-003  /  UAPR/TOA-1-003
+  正文
+  首选　【レイド】〈アルフェン〉アクティブにし、フロントLに移動できる / 【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、手札に戻す。 / 【起動メイン】【手札を1枚場外に置く】このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。
+  对照　【レイド】〈アルフェン〉アクティブにし、フロントLに移動できる【登場時】BP3000以下の相手のフロントLのキャラを1枚まで選び、手札に戻す。【起動メイン】【手札を1枚場外に置く】このキャラはこのターン中、【インパクト（1）】（アタックしてバトルに勝利した時、相手プレイヤーに1ダメージ）を得る。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA06BT/TOA-1-003
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/TOA-1-003
+
+TSK-1-012　UA07BT/TSK-1-012  /  UAPR/TSK-1-012
+  正文
+  首选　【レイド】〈リムル〉アクティブにし、フロントLに移動できる / 【アタック時】カードを1枚引く。BP3000以上の自分の場の他のキャラを1枚まで選び、このターン中、BP+2000。
+  对照　【レイド】〈リムル〉アクティブにし、フロントLに移動できる【アタック時】カードを1枚引く。BP3000以上の自分の場の他のキャラを1枚まで選び、このターン中、BP+2000。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA07BT/TSK-1-012
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/TSK-1-012

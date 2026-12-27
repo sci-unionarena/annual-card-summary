@@ -1,0 +1,340 @@
+﻿卡文核对记录
+
+按主卡号列出筛选参数分歧、跨语言取值、重复正文和仍需核实的突袭底座。未列出的卡也可能有待确认的结算条件。
+字段对比中左侧为初始索引，右侧为优先读取的详情。详情的产能图标优先。若使用同号日文版修订，另列采用的值与来源。
+
+AOT-1-035　进击的巨人　肯尼·阿克曼
+  产能数量　1 → 2　【緑緑】
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA23BT/AOT-1-035
+
+AOT-2-048　进击的巨人　甜～甜的糖果
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=EX10BT/AOT-2-048
+
+AOT-2-049　进击的巨人　雷枪
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=EX10BT/AOT-2-049
+
+AOT-2-061　进击的巨人　偷袭
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=EX10BT/AOT-2-061
+
+ARK-2-022　明日方舟　迷迭香
+  产能数量　2 → 1　【藍】
+  产能采用同号日版　【青青】　繁中标记　【藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=EX11BT/ARK-2-022
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=EX11BT/ARK-2-022
+
+BTR-1-028　我与机器妹　再来一份
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-028
+
+BTR-1-029　我与机器妹　桌游女王
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-029
+
+BTR-1-030　我与机器妹　眼部光线
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-030
+
+BTR-1-031　我与机器妹　机器妹问答
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-031
+
+BTR-1-032　我与机器妹　蛋包饭
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-032
+
+BTR-1-033　我与机器妹　厉害的薄力祭
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-033
+
+BTR-1-062　我与机器妹　最终兵器被破！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-062
+
+BTR-1-063　我与机器妹　飞天机器妹
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-063
+
+BTR-1-064　我与机器妹　难问
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-064
+
+BTR-1-065　我与机器妹　萌萌心动
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-065
+
+BTR-1-066　我与机器妹　萌·萌·灭
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-066
+
+BTR-1-067　我与机器妹　机器妹的膝盖
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-067
+
+BTR-1-096　我与机器妹　大猩猩导弹
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-096
+
+BTR-1-097　我与机器妹　熊出没注意
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-097
+
+BTR-1-098　我与机器妹　熊八式亲近
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-098
+
+BTR-1-099　我与机器妹　环机器妹大赛
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-099
+
+BTR-1-100　我与机器妹　机器妹炮
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA09BT/BTR-1-100
+
+FMA-1-044　钢之炼金术师　黑色疾风号
+  产能数量　1 → 0　-
+  产能采用同号日版　【青】　繁中标记　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA37BT/FMA-1-044
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA37BT/FMA-1-044
+
+IMS-2-009　偶像大师 闪耀色彩　八宫巡
+  产能数量　2 → 1　【黃】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=EX03BT/IMS-2-009
+
+IMS-P-002　偶像大师 闪耀色彩　月冈恋钟
+  是否标有特征　无 → 有　
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/IMS-P-002
+
+KMY-1-011　鬼灭之刃　灶门祢豆子
+  本地推断　突袭原文用「襧」，按同作同名角色及 KMY-3-021 突袭声明推断为「禰」，待官方确认
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA05BT/KMY-1-011
+
+MGS-1-091　物语系列　鬼屋
+  产能数量　1 → 0　-
+  产能采用同号日版　【赤】　繁中标记　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA42BT/MGS-1-091
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA42BT/MGS-1-091
+
+MKR-1-059　魔法科高中的劣等生　司波达也
+  是否标有特征　无 → 有　
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UAPR/MKR-1-059
+
+NGR-1-035　2.5次元的诱惑　动画放映会
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-035
+
+NGR-1-036　2.5次元的诱惑　马上回复！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-036
+
+NGR-1-037　2.5次元的诱惑　晶莹剔透的冰辉
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-037
+
+NGR-1-038　2.5次元的诱惑　2.5次元的女孩
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-038
+
+NGR-1-039　2.5次元的诱惑　我最喜欢莉莉艾露了
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-039
+
+NGR-1-040　2.5次元的诱惑　看着我！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA33BT/NGR-1-040
+
+REZ-1-029　Re：从零开始的异世界生活　E.M.T. (爱蜜莉雅真是天使)
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-029
+
+REZ-1-030　Re：从零开始的异世界生活　鬼族姊妹
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-030
+
+REZ-1-031　Re：从零开始的异世界生活　鬼族之力
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-031
+
+REZ-1-032　Re：从零开始的异世界生活　终焉的兽
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-032
+
+REZ-1-033　Re：从零开始的异世界生活　精灵术师
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-033
+
+REZ-1-041　Re：从零开始的异世界生活　帕特拉修
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-041
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-041
+
+REZ-1-047　Re：从零开始的异世界生活　里卡多·威尔金
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-047
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-047
+
+REZ-1-050　Re：从零开始的异世界生活　雷姆
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-050
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-050
+
+REZ-1-054　Re：从零开始的异世界生活　安娜塔西亚·合辛
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-054
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-054
+
+REZ-1-057　Re：从零开始的异世界生活　库珥修·卡尔斯滕
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-057
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-057
+
+REZ-1-059　Re：从零开始的异世界生活　普莉希拉·跋利耶尔
+  产能数量　1 → 2　【藍藍】
+  产能采用同号日版　-　繁中标记　【藍藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-059
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-059
+
+REZ-1-061　Re：从零开始的异世界生活　从一开始……不，是从零开始！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-061
+
+REZ-1-062　Re：从零开始的异世界生活　我拿到你的证词了！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-062
+
+REZ-1-063　Re：从零开始的异世界生活　嗅闻昴君的味道，是雷姆的特权——！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-063
+
+REZ-1-064　Re：从零开始的异世界生活　全员，跟上那群笨蛋！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-064
+
+REZ-1-065　Re：从零开始的异世界生活　区区一个怪物——！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-065
+
+REZ-1-066　Re：从零开始的异世界生活　百人一太刀
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-066
+
+REZ-1-070　Re：从零开始的异世界生活　菜月昴
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-070
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-070
+
+REZ-1-079　Re：从零开始的异世界生活　拉姆
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-079
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-079
+
+REZ-1-080　Re：从零开始的异世界生活　拉姆
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-080
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-080
+
+REZ-1-088　Re：从零开始的异世界生活　爱蜜莉雅
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-088
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-088
+
+REZ-1-089　Re：从零开始的异世界生活　爱蜜莉雅
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-089
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-089
+
+REZ-1-094　Re：从零开始的异世界生活　禁书库
+  产能数量　1 → 2　【紫紫】
+  产能采用同号日版　-　繁中标记　【紫紫】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-094
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA40BT/REZ-1-094
+
+REZ-1-095　Re：从零开始的异世界生活　我爱你，贝子！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-095
+
+REZ-1-096　Re：从零开始的异世界生活　艾尔·米娜
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-096
+
+REZ-1-097　Re：从零开始的异世界生活　选择我吧！碧翠丝！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-097
+
+REZ-1-098　Re：从零开始的异世界生活　”圣域”的”试炼”
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-098
+
+REZ-1-099　Re：从零开始的异世界生活　两个人，我都最喜欢了
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-099
+
+REZ-1-100　Re：从零开始的异世界生活　我不会再让你逃走了！
+  产能数量　1 → 0　-
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA40BT/REZ-1-100
+
+RNK-1-060　浪客剑心　本条镰足
+  跨卡种正文重复，详见对应作品文件中的两版原文。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41BT/RNK-1-060
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41BT/RNK-1-060
+
+RNK-1-062　浪客剑心　大型甲铁舰炼狱
+  跨卡种正文重复，详见对应作品文件中的两版原文。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41BT/RNK-1-062
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41BT/RNK-1-062
+
+RNK-1-098　浪客剑心　飞天御剑流
+  跨卡种正文重复，详见对应作品文件中的两版原文。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41BT/RNK-1-098
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41BT/RNK-1-098
+
+RNK-1-106　浪客剑心　绯村剑心
+  产能数量　1 → 0　-
+  产能采用同号日版　【赤】　繁中标记　-
+  跨卡种正文重复，详见对应作品文件中的两版原文。
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41ST/RNK-1-106
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41ST/RNK-1-106
+
+RNK-1-112　浪客剑心　志志雄真实
+  产能颜色　紫 → 蓝　【藍】
+  产能采用同号日版　【紫】　繁中标记　【藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41ST/RNK-1-112
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41ST/RNK-1-112
+
+RNK-1-113　浪客剑心　斋藤一
+  产能颜色　紫 → 蓝　【藍】
+  产能采用同号日版　【紫】　繁中标记　【藍】
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA41ST/RNK-1-113
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA41ST/RNK-1-113
+
+SYN-1-020　奇异贤伴 黑色天使　兰格
+  产能数量　1 → 2　【黄黄】
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA16BT/SYN-1-020
+
+SYN-1-022　奇异贤伴 黑色天使　安洁
+  产能数量　1 → 2　【黄黄】
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA16BT/SYN-1-022
+
+SYN-1-023　奇异贤伴 黑色天使　安洁
+  产能数量　1 → 2　【黄黄】
+  https://www.unionarena-tcg.com/jp/cardlist/detail.php?card_no=UA16BT/SYN-1-023
+
+UPD-1-080　赛马娘 Pretty Derby　无声铃鹿
+  产能只有加号，基础为零。增加量与适用对象按正文条件判断。
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA59BT/UPD-1-080
+
+UPD-1-081　赛马娘 Pretty Derby　无声铃鹿
+  产能只有加号，基础为零。增加量与适用对象按正文条件判断。
+  https://www.unionarena-tcg.com/tc/cardlist/detail.php?card_no=UA59BT/UPD-1-081
